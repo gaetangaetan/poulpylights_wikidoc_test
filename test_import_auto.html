@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Import QLC+ Auto</title>
+</head>
+<body>
+    <h1>Test Import QLC+ Automatique</h1>
+    <div id="status">En attente...</div>
+    <script>
+        (async () => {
+            const status = document.getElementById('status');
+            try {
+                status.textContent = '🔄 Démarrage de l\'import...';
+                
+                // Attendre que window.dmxApp soit disponible
+                let retries = 0;
+                while (!window.dmxApp && retries < 50) {
+                    await new Promise(r => setTimeout(r, 100));
+                    retries++;
+                }
+                
+                if (!window.dmxApp) {
+                    throw new Error('window.dmxApp non disponible après 5 secondes');
+                }
+                
+                status.textContent = '📂 Import du fichier test_import_small.qxw...';
+                console.log('🚀 Lancement import QLC+ depuis LittleFS...');
+                
+                await window.dmxApp.importQLCFromLittleFS('test_import_small.qxw');
+                
+                status.textContent = '✅ Import terminé avec succès!';
+                status.style.color = 'green';
+                console.log('✅ Import terminé avec succès!');
+            } catch (error) {
+                status.textContent = '❌ Erreur: ' + error.message;
+                status.style.color = 'red';
+                console.error('❌ Erreur lors de l\'import:', error);
+            }
+        })();
+    </script>
+</body>
+</html>
+

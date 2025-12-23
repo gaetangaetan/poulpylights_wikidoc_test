@@ -1,0 +1,39 @@
+{
+	"folders": [
+		{
+			"path": "C:/Users/mrpoulpy/Documents/PlatformIO/Projects/poulpylights_v3.0"
+		},
+		{
+			"name": "poulpylights_minimal_emitter_ESP8266",
+			"path": "C:/Users/mrpoulpy/Documents/PlatformIO/Projects/poulpylights_minimal_emitter_ESP8266"
+		},
+		{
+			"name": "ONIRIGUN juillet 2025",
+			"path": "C:/Users/mrpoulpy/Documents/PlatformIO/Projects/ONIRIGUN juillet 2025"
+		},
+		{
+			"name": "mrLEDTUBEStatic",
+			"path": "C:/Users/mrpoulpy/Documents/PlatformIO/Projects/mrLEDTUBEStatic"
+		},
+		{
+			"name": "mrESPSampler",
+			"path": "C:/Users/mrpoulpy/Documents/PlatformIO/Projects/mrESPSampler"
+		},
+		{
+			"path": "C:/Users/mrpoulpy/Documents/PlatformIO/Projects/ESP audio Kit 1"
+		},
+		{
+			"name": "mrLEDTUBE-receiver",
+			"path": "C:/Users/mrpoulpy/Documents/PlatformIO/Projects/mrLEDTUBE-receiver"
+		},
+		{
+			"path": "midi tests"
+		},
+		{
+			"path": "trash"
+		}
+	],
+	"settings": {
+		"powershell.cwd": "poulpylights_v3.0"
+	}
+}

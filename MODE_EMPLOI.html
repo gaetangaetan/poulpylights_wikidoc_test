@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mode d'emploi - PoulpyLights v3.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(45, 55, 72, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 3em;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header .version {
+            font-size: 1.2em;
+            color: #81c784;
+            font-weight: 600;
+        }
+
+        .nav {
+            background: rgba(45, 55, 72, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .nav a {
+            display: block;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #4a5568, #2d3748);
+            color: #e2e8f0;
+            text-decoration: none;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .section {
+            background: rgba(45, 55, 72, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section h2 {
+            color: #e2e8f0;
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #81c784;
+            padding-bottom: 10px;
+        }
+
+        .section h3 {
+            color: #a0aec0;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .section h4 {
+            color: #81c784;
+            font-size: 1.2em;
+            margin: 20px 0 10px 0;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #4a5568, #2d3748);
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .warning {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .info {
+            background: linear-gradient(135deg, #3182ce, #2c5282);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .code {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .step {
+            background: rgba(129, 199, 132, 0.1);
+            border-left: 4px solid #81c784;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 10px 10px 0;
+            border: 1px solid rgba(129, 199, 132, 0.2);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .feature-card {
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-card h4 {
+            color: #81c784;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .mode-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(45, 55, 72, 0.8);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .mode-table th {
+            background: #4a5568;
+            color: #e2e8f0;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .mode-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+        }
+
+        .mode-table tr:nth-child(even) {
+            background: rgba(74, 85, 104, 0.2);
+        }
+
+        .switch-demo {
+            display: inline-block;
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 8px 16px;
+            border-radius: 6px;
+            margin: 5px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9em;
+        }
+
+        .emoji {
+            font-size: 1.2em;
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+            
+            .nav ul {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============================================
+           STYLES MOCKUPS UI - Illustrations Console DMX
+           ============================================ */
+
+        .ui-mockup-container {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .ui-mockup-container.vertical {
+            flex-direction: column;
+        }
+
+        .ui-mockup-container.horizontal {
+            flex-direction: row;
+        }
+
+        .ui-mockup-label {
+            font-size: 0.9em;
+            color: #81c784;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        /* Fader vertical */
+        .ui-mockup-fader {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 70px;
+            min-width: 70px;
+        }
+
+        .ui-mockup-fader-value {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+            color: #e2e8f0;
+        }
+
+        .ui-mockup-fader-track {
+            position: relative;
+            width: 100%;
+            height: 160px;
+            background: #1a1a1a;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid #2a2a2a;
+        }
+
+        .ui-mockup-fader-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(to top, #667eea, #764ba2);
+            transition: height 0.3s;
+        }
+
+        .ui-mockup-fader-fill.red {
+            background: linear-gradient(to top, #ff0000, #cc0000);
+        }
+
+        .ui-mockup-fader-fill.green {
+            background: linear-gradient(to top, #00ff00, #00cc00);
+        }
+
+        .ui-mockup-fader-fill.blue {
+            background: linear-gradient(to top, #0000ff, #0000cc);
+        }
+
+        .ui-mockup-fader-fill.white {
+            background: linear-gradient(to top, #ffffff, #cccccc);
+        }
+
+        .ui-mockup-fader-fill.amber {
+            background: linear-gradient(to top, #ffaa00, #cc8800);
+        }
+
+        .ui-mockup-fader-fill.dimmer {
+            background: linear-gradient(to top, #e2e8f0, #a0aec0);
+        }
+
+        .ui-mockup-fader-thumb {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 60%;
+            height: 3px;
+            background: #fff;
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.8), 0 1px 3px rgba(0, 0, 0, 0.5);
+            transform: translateY(50%);
+        }
+
+        .ui-mockup-fader-label {
+            font-size: 11px;
+            color: #a0aec0;
+            margin-top: 4px;
+            text-align: center;
+        }
+
+        /* Groupe de fixtures */
+        .ui-mockup-fixture-group {
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 250px;
+        }
+
+        .ui-mockup-fixture-group.linked {
+            background: rgba(255, 0, 255, 0.15);
+            border-color: #ff00ff;
+        }
+
+        .ui-mockup-fixture-group.vd-target {
+            background: rgba(135, 206, 235, 0.15);
+            border-color: #87ceeb;
+        }
+
+        .ui-mockup-fixture-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #e2e8f0;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .ui-mockup-fixture-name.orange {
+            color: #ff6b35;
+        }
+
+        .ui-mockup-fixture-faders {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        /* Bouton scène */
+        .ui-mockup-scene-button {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            position: relative;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 11px;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .ui-mockup-scene-button.update {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 25%;
+            background: rgba(34, 197, 94, 0.7);
+            border-top-left-radius: 6px;
+            border-top-right-radius: 6px;
+            font-size: 9px;
+            padding: 2px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .ui-mockup-scene-button.edit {
+            position: absolute;
+            top: 25%;
+            left: 0;
+            right: 0;
+            height: 25%;
+            background: rgba(59, 130, 246, 0.7);
+            font-size: 9px;
+            padding: 2px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .ui-mockup-scene-button.red {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .ui-mockup-scene-button.blue {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .ui-mockup-scene-button.green {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+
+        .ui-mockup-scene-button.purple {
+            background: linear-gradient(135deg, #a855f7, #9333ea);
+        }
+
+        /* Colonne de scènes */
+        .ui-mockup-scene-column {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 12px;
+            width: 90px;
+        }
+
+        /* Bouton SEL */
+        .ui-mockup-btn-sel {
+            background: #667eea;
+            border: none;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 4px;
+            width: 100%;
+        }
+
+        /* Modal */
+        .ui-mockup-modal {
+            position: relative;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            max-width: 500px;
+            margin: 20px auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .ui-mockup-modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ui-mockup-modal-header h3 {
+            color: #667eea;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .ui-mockup-modal-close {
+            background: transparent;
+            border: none;
+            color: #888;
+            font-size: 24px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .ui-mockup-modal-body {
+            padding: 20px;
+        }
+
+        .ui-mockup-modal-footer {
+            padding: 20px;
+            border-top: 1px solid #333;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .ui-mockup-modal-button {
+            background: #667eea;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .ui-mockup-modal-button.secondary {
+            background: #4a5568;
+        }
+
+        /* Color Picker */
+        .ui-mockup-color-picker {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+
+        .ui-mockup-color-wheel {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background: conic-gradient(
+                red, yellow, lime, cyan, blue, magenta, red
+            );
+            border: 3px solid #333;
+            position: relative;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+        }
+
+        .ui-mockup-color-wheel::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40%;
+            height: 40%;
+            border-radius: 50%;
+            background: radial-gradient(circle, #333 0%, #1a1a1a 100%);
+        }
+
+        .ui-mockup-intensity-fader {
+            margin-top: 20px;
+        }
+
+        /* Patch DMX Grid */
+        .ui-mockup-patch-grid {
+            display: grid;
+            grid-template-columns: repeat(24, 1fr);
+            gap: 2px;
+            background: #1a1a1a;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            margin: 20px 0;
+        }
+
+        .ui-mockup-patch-cell {
+            aspect-ratio: 1;
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            color: #666;
+            position: relative;
+        }
+
+        .ui-mockup-patch-cell.occupied {
+            background: #333;
+            border-color: #555;
+        }
+
+        .ui-mockup-patch-fixture {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: row;
+            gap: 1px;
+        }
+
+        .ui-mockup-patch-segment {
+            flex: 1;
+            border-radius: 2px;
+        }
+
+        .ui-mockup-patch-segment.red {
+            background: #ff0000;
+        }
+
+        .ui-mockup-patch-segment.green {
+            background: #00ff00;
+        }
+
+        .ui-mockup-patch-segment.blue {
+            background: #0000ff;
+        }
+
+        .ui-mockup-patch-segment.white {
+            background: #ffffff;
+        }
+
+        .ui-mockup-patch-segment.amber {
+            background: #ffaa00;
+        }
+
+        .ui-mockup-patch-segment.dimmer {
+            background: #888;
+        }
+
+        /* Monitor 2D */
+        .ui-mockup-monitor2d {
+            background: #1a1a1a;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8), 0 0 40px rgba(102, 126, 234, 0.3);
+            max-width: 400px;
+            margin: 20px auto;
+        }
+
+        .ui-mockup-monitor2d-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #333;
+        }
+
+        .ui-mockup-monitor2d-content {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: #0a0a0a;
+            overflow: hidden;
+        }
+
+        .ui-mockup-monitor2d-fixture {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .ui-mockup-monitor2d-fixture.red {
+            background: radial-gradient(circle, #ff0000, #cc0000);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+        }
+
+        .ui-mockup-monitor2d-fixture.green {
+            background: radial-gradient(circle, #00ff00, #00cc00);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.6);
+        }
+
+        .ui-mockup-monitor2d-fixture.blue {
+            background: radial-gradient(circle, #0000ff, #0000cc);
+            box-shadow: 0 0 20px rgba(0, 0, 255, 0.6);
+        }
+
+        /* Boutons SAVE/LOAD */
+        .ui-mockup-save-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        .ui-mockup-load-btn {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+        }
+
+        /* Interface console complète */
+        .ui-mockup-console-header {
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ui-mockup-console-header-left {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .ui-mockup-console-button {
+            background: #2a2a2a;
+            border: 2px solid #666;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .ui-mockup-console-button.active {
+            border-color: #dc2626;
+            background: #dc2626;
+            box-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+        }
+
+        .ui-mockup-console-button.live {
+            border-color: #22c55e;
+            background: #22c55e;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+        }
+
+        .ui-mockup-websocket-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .ui-mockup-fixtures-grid {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 PoulpyLights v3.0</h1>
+            <p class="version">Mode d'emploi - Console DMX Professionnelle - FW: 20251103_020204 | FS: 20251103_020204 (03/11/2025)</p>
+            <p>Système de contrôle DMX/ArtNet/ESP-NOW avec console web avancée</p>
+        </div>
+
+        <nav class="nav">
+            <ul>
+                <li><a href="#introduction">🎯 Introduction</a></li>
+                <li><a href="#modes">🔧 Modes de Fonctionnement</a></li>
+                <li><a href="#console-dmx">🎛️ Console DMX Avancée</a></li>
+                <li><a href="#fixtures">💡 Gestion Fixtures</a></li>
+                <li><a href="#scenes">🎬 Système de Scènes</a></li>
+                <li><a href="#links">🔗 Système Links</a></li>
+                <li><a href="#virtual-dimmers">🎚️ Virtual Dimmers</a></li>
+                <li><a href="#patch">📍 Patch DMX</a></li>
+                <li><a href="#monitor2d">📺 Monitor 2D</a></li>
+                <li><a href="#snapshots">💾 Sauvegarde/Restauration</a></li>
+                <li><a href="#hardware">🔌 Installation Hardware</a></li>
+                <li><a href="#depannage">🔧 Dépannage</a></li>
+            </ul>
+        </nav>
+
+        <section id="introduction" class="section">
+            <h2>🎯 Introduction</h2>
+            
+            <div class="highlight">
+                <h3>PoulpyLights v3.0 - Console DMX Professionnelle</h3>
+                <p>PoulpyLights v3.0 est un système de contrôle d'éclairage professionnel pour ESP32-S3 offrant une <strong>console DMX avancée accessible par navigateur web</strong>. Le système supporte les protocoles DMX512, ArtNet et ESP-NOW, avec une interface moderne et intuitive.</p>
+            </div>
+
+            <h3>✨ Points Forts</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>🎛️ Console Web Professionnelle</h4>
+                    <p>Interface complète avec gestion de fixtures, scènes, links, virtual dimmers, patch visuel et plus encore.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>🔧 6 Modes de Fonctionnement</h4>
+                    <p>Configurables via 4 switches hardware pour s'adapter à tous les scénarios d'utilisation.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>📡 Multi-Protocoles</h4>
+                    <p>Support DMX512, ArtNet (WiFi) et ESP-NOW (sans-fil) avec commutation automatique.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>💾 Persistance Complète</h4>
+                    <p>Snapshots embarqués et fichiers JSON pour sauvegarder configurations complètes.</p>
+                </div>
+            </div>
+
+            <h3>🎯 Cas d'Usage Principaux</h3>
+            <div class="step">
+                <h4>1. Mini-Console DMX Portable</h4>
+                <p>Contrôlez jusqu'à 512 canaux DMX depuis un smartphone ou tablette, sans console physique.</p>
+            </div>
+            
+            <div class="step">
+                <h4>2. Pont ArtNet → DMX</h4>
+                <p>Connectez votre logiciel d'éclairage (QLC+, MadMapper, etc.) à vos projecteurs DMX.</p>
+            </div>
+            
+            <div class="step">
+                <h4>3. Émetteur DMX → ESP-NOW</h4>
+                <p>Diffusez un signal DMX filaire vers des récepteurs sans-fil ESP-NOW.</p>
+            </div>
+        </section>
+
+        <section id="modes" class="section">
+            <h2>🔧 Modes de Fonctionnement</h2>
+            
+            <div class="highlight">
+                <h3>Configuration via Switches</h3>
+                <p>PoulpyLights v3.0 utilise 4 switches hardware pour sélectionner parmi 6 modes de fonctionnement. Le changement de switches provoque un redémarrage automatique.</p>
+            </div>
+
+            <h3>📊 Table des Modes</h3>
+            <table class="mode-table">
+                <thead>
+                    <tr>
+                        <th>Mode</th>
+                        <th>Switches (1234)</th>
+                        <th>Nom</th>
+                        <th>Entrée</th>
+                        <th>Sortie</th>
+                        <th>Web</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>0</strong></td>
+                        <td><span class="switch-demo">0000</span></td>
+                        <td>DMX → ESP-NOW</td>
+                        <td>DMX (pin 18)</td>
+                        <td>ESP-NOW</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1</strong></td>
+                        <td><span class="switch-demo">0001</span></td>
+                        <td>Web (WiFi) → DMX</td>
+                        <td>Interface Web</td>
+                        <td>DMX (pin 17)</td>
+                        <td>✓ STA</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2</strong></td>
+                        <td><span class="switch-demo">0010</span></td>
+                        <td>Web (WiFi) → DMX + ESP-NOW</td>
+                        <td>Interface Web</td>
+                        <td>DMX + ESP-NOW</td>
+                        <td>✓ STA</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3</strong></td>
+                        <td><span class="switch-demo">0011</span></td>
+                        <td>Web (AP) → DMX</td>
+                        <td>Interface Web</td>
+                        <td>DMX (pin 17)</td>
+                        <td>✓ AP</td>
+                    </tr>
+                    <tr>
+                        <td><strong>4</strong></td>
+                        <td><span class="switch-demo">0100</span></td>
+                        <td>Web (AP) → DMX + ESP-NOW</td>
+                        <td>Interface Web</td>
+                        <td>DMX + ESP-NOW</td>
+                        <td>✓ AP</td>
+                    </tr>
+                    <tr>
+                        <td><strong>5</strong></td>
+                        <td><span class="switch-demo">0101</span></td>
+                        <td>ArtNet → DMX</td>
+                        <td>ArtNet (WiFi)</td>
+                        <td>DMX (pin 17)</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>6</strong></td>
+                        <td><span class="switch-demo">0110</span></td>
+                        <td>ArtNet → DMX + ESP-NOW</td>
+                        <td>ArtNet (WiFi)</td>
+                        <td>DMX + ESP-NOW</td>
+                        <td>-</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>🎯 Modes Recommandés</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>👍 Mode 1 - Pour Débuter</h4>
+                    <p><strong>Switches :</strong> 0001 (OFF, OFF, OFF, ON)</p>
+                    <p><strong>Usage :</strong> Console DMX depuis smartphone/tablette sur WiFi local</p>
+                    <p><strong>Accès :</strong> http://poulpylights.local/dmx-console</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>🎭 Mode 3 - Autonome</h4>
+                    <p><strong>Switches :</strong> 0011 (OFF, OFF, ON, ON)</p>
+                    <p><strong>Usage :</strong> Pas de WiFi externe, crée son propre AP</p>
+                    <p><strong>Accès :</strong> http://192.168.4.1/dmx-console</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>💻 Mode 5 - Professionnel</h4>
+                    <p><strong>Switches :</strong> 0101 (OFF, ON, OFF, ON)</p>
+                    <p><strong>Usage :</strong> Pont ArtNet depuis QLC+, MadMapper, etc.</p>
+                    <p><strong>Accès :</strong> Contrôle uniquement via logiciel externe</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>📡 Mode 2/4/6 - Hybride</h4>
+                    <p><strong>Usage :</strong> DMX filaire + diffusion ESP-NOW sans-fil</p>
+                    <p><strong>Avantage :</strong> Contrôle projecteurs DMX + récepteurs ESP-NOW</p>
+                </div>
+            </div>
+
+            <div class="info">
+                <h4>💡 Accès Console DMX</h4>
+                <p><strong>Modes 1, 2, 5, 6 (WiFi STA) :</strong> http://poulpylights.local/dmx-console</p>
+                <p><strong>Modes 3, 4 (Access Point) :</strong> http://192.168.4.1/dmx-console</p>
+                <p><strong>Mot de passe AP :</strong> 12345678</p>
+            </div>
+        </section>
+
+        <section id="console-dmx" class="section">
+            <h2>🎛️ Console DMX Avancée</h2>
+            
+            <div class="highlight">
+                <h3>Interface Web Professionnelle</h3>
+                <p>La console DMX est le <strong>cœur de PoulpyLights v3.0</strong>. C'est une interface web complète accessible depuis n'importe quel navigateur (PC, smartphone, tablette) offrant un contrôle professionnel de l'éclairage DMX.</p>
+            </div>
+
+            <h3>🎨 Modes d'Utilisation</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>📝 Mode EDIT</h4>
+                    <p><strong>Usage :</strong> Configuration et programmation</p>
+                    <p><strong>Fonctions :</strong></p>
+                    <ul>
+                        <li>Ajout/suppression de fixtures</li>
+                        <li>Création et modification de scènes</li>
+                        <li>Configuration links et virtual dimmers</li>
+                        <li>Gestion du patch DMX</li>
+                        <li>Sauvegarde/chargement configurations</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>🎭 Mode LIVE</h4>
+                    <p><strong>Usage :</strong> Performances et événements</p>
+                    <p><strong>Avantages :</strong></p>
+                    <ul>
+                        <li>Interface épurée (faders + scènes)</li>
+                        <li>Navigation masquée (plus d'espace)</li>
+                        <li>Rappel de scènes rapide</li>
+                        <li>Virtual dimmers accessibles</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>🚀 Démarrage Rapide</h3>
+            <div class="step">
+                <h4>1. Accéder à la Console</h4>
+                <p>Ouvrez votre navigateur et allez sur :</p>
+                <div class="code">http://poulpylights.local/dmx-console
+ou
+http://192.168.4.1/dmx-console (mode AP)</div>
+            </div>
+            
+            <div class="step">
+                <h4>2. Mode EDIT Actif</h4>
+                <p>Par défaut, vous êtes en mode EDIT. Vous verrez :</p>
+                <ul>
+                    <li>Bouton "Add Fixture" en haut</li>
+                    <li>Boutons "LINKS" et "VIRTUAL FADERS"</li>
+                    <li>Boutons de sauvegarde (snapshots)</li>
+                    <li>Onglets : Fixtures / Full Universe / Patch</li>
+                </ul>
+            </div>
+            
+            <div class="step">
+                <h4>3. Ajouter des Fixtures</h4>
+                <p>Cliquez sur "Add Fixture" et sélectionnez un type (Dimmer, RGB, RGBW, RGBAW, etc.)</p>
+            </div>
+            
+            <div class="step">
+                <h4>4. Créer une Scène</h4>
+                <p>Ajustez les faders, puis cliquez sur le bouton "+" pour capturer une scène</p>
+            </div>
+            
+            <div class="step">
+                <h4>5. Passer en Mode LIVE</h4>
+                <p>Cliquez sur "LIVE" en haut à droite pour l'interface épurée</p>
+            </div>
+
+            <div class="success">
+                <h4>✅ Connexion WebSocket</h4>
+                <p>Un indicateur vert dans le coin supérieur droit confirme la connexion temps réel avec l'ESP32. Les changements sont envoyés instantanément (latence < 20ms).</p>
+            </div>
+
+            <h3>🎨 Interface Complète</h3>
+            <div class="highlight">
+                <h4>Exemple d'Interface Console DMX</h4>
+                <div class="ui-mockup-console-header">
+                    <div class="ui-mockup-console-header-left">
+                        <button class="ui-mockup-console-button active">Add Fixture</button>
+                        <button class="ui-mockup-console-button active">LINKS</button>
+                        <button class="ui-mockup-console-button active">VIRTUAL FADERS</button>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <button class="ui-mockup-console-button">EDIT</button>
+                        <button class="ui-mockup-console-button live">LIVE</button>
+                        <div class="ui-mockup-websocket-indicator" title="WebSocket connecté"></div>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Header de la console avec boutons de configuration et indicateur WebSocket
+                </p>
+            </div>
+
+            <h3>🖼️ Grille de Fixtures</h3>
+            <div class="highlight">
+                <h4>Exemple de Grille avec Fixtures RGB et Scènes</h4>
+                <div class="ui-mockup-fixtures-grid">
+                    <div class="ui-mockup-fixture-group">
+                        <div class="ui-mockup-fixture-name">RGB #1</div>
+                        <div class="ui-mockup-fixture-faders">
+                            <div class="ui-mockup-fader">
+                                <div class="ui-mockup-fader-value">180</div>
+                                <div class="ui-mockup-fader-track">
+                                    <div class="ui-mockup-fader-fill red"></div>
+                                    <div class="ui-mockup-fader-thumb"></div>
+                                </div>
+                                <div class="ui-mockup-fader-label">Red</div>
+                            </div>
+                            <div class="ui-mockup-fader">
+                                <div class="ui-mockup-fader-value">120</div>
+                                <div class="ui-mockup-fader-track">
+                                    <div class="ui-mockup-fader-fill green" style="height: 47%;"></div>
+                                    <div class="ui-mockup-fader-thumb" style="bottom: 47%;"></div>
+                                </div>
+                                <div class="ui-mockup-fader-label">Green</div>
+                            </div>
+                            <div class="ui-mockup-fader">
+                                <div class="ui-mockup-fader-value">80</div>
+                                <div class="ui-mockup-fader-track">
+                                    <div class="ui-mockup-fader-fill blue" style="height: 31%;"></div>
+                                    <div class="ui-mockup-fader-thumb" style="bottom: 31%;"></div>
+                                </div>
+                                <div class="ui-mockup-fader-label">Blue</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ui-mockup-fixture-group">
+                        <div class="ui-mockup-fixture-name">Dimmer #1</div>
+                        <div class="ui-mockup-fixture-faders">
+                            <div class="ui-mockup-fader">
+                                <div class="ui-mockup-fader-value">200</div>
+                                <div class="ui-mockup-fader-track">
+                                    <div class="ui-mockup-fader-fill dimmer" style="height: 78%;"></div>
+                                    <div class="ui-mockup-fader-thumb" style="bottom: 78%;"></div>
+                                </div>
+                                <div class="ui-mockup-fader-label">Dimmer</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ui-mockup-scene-column">
+                        <div class="ui-mockup-scene-button red">
+                            <div class="ui-mockup-scene-button update">UPDATE</div>
+                            <div class="ui-mockup-scene-button edit">EDIT</div>
+                            <div style="margin-top: auto; text-align: center;">Rouge</div>
+                        </div>
+                        <div class="ui-mockup-scene-button blue">
+                            <div class="ui-mockup-scene-button update">UPDATE</div>
+                            <div class="ui-mockup-scene-button edit">EDIT</div>
+                            <div style="margin-top: auto; text-align: center;">Bleu</div>
+                        </div>
+                        <div class="ui-mockup-scene-button green">
+                            <div class="ui-mockup-scene-button update">UPDATE</div>
+                            <div class="ui-mockup-scene-button edit">EDIT</div>
+                            <div style="margin-top: auto; text-align: center;">Vert</div>
+                        </div>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Grille typique avec fixtures RGB/Dimmer et colonnes de scènes intégrées
+                </p>
+            </div>
+        </section>
+
+        <section id="fixtures" class="section">
+            <h2>💡 Gestion des Fixtures</h2>
+            
+            <h3>🎯 Types de Fixtures Disponibles</h3>
+            <table class="mode-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Canaux</th>
+                        <th>Description</th>
+                        <th>Couleur</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Dimmer</strong></td>
+                        <td>1</td>
+                        <td>Gradateur simple (intensité uniquement)</td>
+                        <td>Gris</td>
+                    </tr>
+                    <tr>
+                        <td><strong>RGB</strong></td>
+                        <td>3</td>
+                        <td>Rouge, Vert, Bleu</td>
+                        <td>Rouge/Vert/Bleu</td>
+                    </tr>
+                    <tr>
+                        <td><strong>RGBW</strong></td>
+                        <td>4</td>
+                        <td>Rouge, Vert, Bleu, Blanc</td>
+                        <td>RGB + Blanc</td>
+                    </tr>
+                    <tr>
+                        <td><strong>RGBAW</strong></td>
+                        <td>5</td>
+                        <td>Rouge, Vert, Bleu, Ambre, Blanc</td>
+                        <td>RGB + Ambre + Blanc</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Custom</strong></td>
+                        <td>Variable</td>
+                        <td>Fixtures personnalisées (SlimPar, SixPar, etc.)</td>
+                        <td>Selon définition</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Virtual Dimmer</strong></td>
+                        <td>0 (virtuel)</td>
+                        <td>Master dimmer multiplicateur</td>
+                        <td>Orange</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>➕ Ajouter une Fixture</h3>
+            <div class="step">
+                <h4>1. Ouvrir le Modal</h4>
+                <p>En mode EDIT, cliquez sur "Add Fixture"</p>
+            </div>
+            
+            <div class="step">
+                <h4>2. Sélectionner le Type</h4>
+                <p>Cliquez sur la carte du type souhaité (Dimmer, RGB, RGBW, etc.)</p>
+            </div>
+            
+            <div class="step">
+                <h4>3. Configurer</h4>
+                <p><strong>Nom :</strong> Optionnel (auto-généré si vide : "RGB #1", "RGB #2"...)</p>
+                <p><strong>Adresse DMX :</strong> Canal de départ (1-512)</p>
+                <p><strong>Nombre d'instances :</strong> Créer plusieurs fixtures d'un coup (1-99)</p>
+            </div>
+            
+            <div class="step">
+                <h4>4. Valider</h4>
+                <p>Cliquez sur "Add" - Les fixtures apparaissent dans la grille</p>
+            </div>
+
+            <h3>🎨 Color Picker (RGB/RGBW/RGBAW)</h3>
+            <div class="feature-card">
+                <h4>Sélection de Couleur Intuitive</h4>
+                <p>Pour les fixtures RGB/RGBW/RGBAW, cliquez sur le bouton pleine largeur au-dessus des faders pour ouvrir le color picker :</p>
+                <ul>
+                    <li><strong>Roue chromatique :</strong> Sélection teinte et saturation</li>
+                    <li><strong>Fader intensité :</strong> Contrôle luminosité globale</li>
+                    <li><strong>Modèle HSV :</strong> Conversion automatique vers RGB/RGBW/RGBAW</li>
+                    <li><strong>Temps réel :</strong> Changements appliqués instantanément</li>
+                </ul>
+            </div>
+
+            <h3>✏️ Édition des Fixtures (Mode EDIT)</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>Déplacement</h4>
+                    <p><strong>Boutons ◀ ▶ :</strong> Déplacer à gauche/droite dans la grille</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>Renommer</h4>
+                    <p><strong>Bouton ✏️ :</strong> Édition inline du nom</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>Supprimer</h4>
+                    <p><strong>Bouton 🗑️ :</strong> Suppression (avec confirmation)</p>
+                </div>
+            </div>
+
+            <h3>🎨 Exemples Visuels de Faders</h3>
+            <div class="highlight">
+                <h4>Fader RGB avec Red, Green, Blue</h4>
+                <div class="ui-mockup-container horizontal">
+                    <div class="ui-mockup-fader">
+                        <div class="ui-mockup-fader-value">255</div>
+                        <div class="ui-mockup-fader-track">
+                            <div class="ui-mockup-fader-fill red" style="height: 100%;"></div>
+                            <div class="ui-mockup-fader-thumb" style="bottom: 100%;"></div>
+                        </div>
+                        <div class="ui-mockup-fader-label">Red</div>
+                    </div>
+                    <div class="ui-mockup-fader">
+                        <div class="ui-mockup-fader-value">180</div>
+                        <div class="ui-mockup-fader-track">
+                            <div class="ui-mockup-fader-fill green" style="height: 71%;"></div>
+                            <div class="ui-mockup-fader-thumb" style="bottom: 71%;"></div>
+                        </div>
+                        <div class="ui-mockup-fader-label">Green</div>
+                    </div>
+                    <div class="ui-mockup-fader">
+                        <div class="ui-mockup-fader-value">120</div>
+                        <div class="ui-mockup-fader-track">
+                            <div class="ui-mockup-fader-fill blue" style="height: 47%;"></div>
+                            <div class="ui-mockup-fader-thumb" style="bottom: 47%;"></div>
+                        </div>
+                        <div class="ui-mockup-fader-label">Blue</div>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Faders RGB avec couleurs distinctes et valeurs numériques
+                </p>
+            </div>
+
+            <div class="highlight">
+                <h4>Fader Dimmer Simple</h4>
+                <div class="ui-mockup-container horizontal">
+                    <div class="ui-mockup-fader">
+                        <div class="ui-mockup-fader-value">200</div>
+                        <div class="ui-mockup-fader-track">
+                            <div class="ui-mockup-fader-fill dimmer" style="height: 78%;"></div>
+                            <div class="ui-mockup-fader-thumb" style="bottom: 78%;"></div>
+                        </div>
+                        <div class="ui-mockup-fader-label">Dimmer</div>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Fader Dimmer avec gradient gris (intensité uniquement)
+                </p>
+            </div>
+
+            <h3>📋 Modal "Add Fixture"</h3>
+            <div class="highlight">
+                <h4>Exemple de Modal de Sélection</h4>
+                <div class="ui-mockup-modal">
+                    <div class="ui-mockup-modal-header">
+                        <h3>Ajouter une Fixture</h3>
+                        <button class="ui-mockup-modal-close">×</button>
+                    </div>
+                    <div class="ui-mockup-modal-body">
+                        <p style="color: #a0aec0; margin-bottom: 20px;">Sélectionnez le type de fixture :</p>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                            <div style="background: #222; border: 2px solid #333; border-radius: 8px; padding: 15px; text-align: center; cursor: pointer;">
+                                <div style="font-weight: 600; color: #667eea; margin-bottom: 10px;">Dimmer</div>
+                                <div style="font-size: 0.85em; color: #888;">1 canal</div>
+                            </div>
+                            <div style="background: #222; border: 2px solid #667eea; border-radius: 8px; padding: 15px; text-align: center; cursor: pointer;">
+                                <div style="font-weight: 600; color: #667eea; margin-bottom: 10px;">RGB</div>
+                                <div style="font-size: 0.85em; color: #888;">3 canaux</div>
+                            </div>
+                            <div style="background: #222; border: 2px solid #333; border-radius: 8px; padding: 15px; text-align: center; cursor: pointer;">
+                                <div style="font-weight: 600; color: #667eea; margin-bottom: 10px;">RGBW</div>
+                                <div style="font-size: 0.85em; color: #888;">4 canaux</div>
+                            </div>
+                            <div style="background: #222; border: 2px solid #333; border-radius: 8px; padding: 15px; text-align: center; cursor: pointer;">
+                                <div style="font-weight: 600; color: #667eea; margin-bottom: 10px;">RGBAW</div>
+                                <div style="font-size: 0.85em; color: #888;">5 canaux</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ui-mockup-modal-footer">
+                        <button class="ui-mockup-modal-button secondary">Annuler</button>
+                        <button class="ui-mockup-modal-button">Ajouter</button>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Modal de sélection du type de fixture avec cartes cliquables
+                </p>
+            </div>
+
+            <h3>🌈 Color Picker HSV</h3>
+            <div class="highlight">
+                <h4>Exemple de Color Picker</h4>
+                <div class="ui-mockup-color-picker">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 style="color: #667eea; margin: 0; font-size: 18px;">Color Picker</h3>
+                        <button class="ui-mockup-modal-close">×</button>
+                    </div>
+                    <div class="ui-mockup-color-wheel"></div>
+                    <div class="ui-mockup-intensity-fader">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="color: #a0aec0; font-size: 13px;">Intensité</span>
+                            <span style="color: #e2e8f0; font-weight: 700; font-size: 14px;">85%</span>
+                        </div>
+                        <div class="ui-mockup-fader-track" style="width: 100%; height: 40px;">
+                            <div class="ui-mockup-fader-fill" style="height: 85%;"></div>
+                            <div class="ui-mockup-fader-thumb" style="bottom: 85%; height: 100%; border-radius: 3px;"></div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <div style="flex: 1; text-align: center;">
+                            <div style="font-size: 11px; color: #888; margin-bottom: 5px;">RGB</div>
+                            <div style="font-family: monospace; color: #e2e8f0;">255, 180, 120</div>
+                        </div>
+                        <div style="flex: 1; text-align: center;">
+                            <div style="font-size: 11px; color: #888; margin-bottom: 5px;">HSV</div>
+                            <div style="font-family: monospace; color: #e2e8f0;">25°, 53%, 100%</div>
+                        </div>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Color picker avec roue chromatique, fader d'intensité et valeurs RGB/HSV
+                </p>
+            </div>
+        </section>
+
+        <section id="scenes" class="section">
+            <h2>🎬 Système de Scènes</h2>
+            
+            <div class="highlight">
+                <h3>Capture et Rappel Instantané</h3>
+                <p>Les scènes permettent de sauvegarder et rappeler instantanément des états d'éclairage complets. Elles sont affichées sous forme de boutons carrés colorés directement dans la grille de fixtures.</p>
+            </div>
+
+            <h3>➕ Créer une Scène</h3>
+            <div class="step">
+                <h4>1. Programmer l'Éclairage</h4>
+                <p>Ajustez tous les faders (fixtures et virtual dimmers) selon l'effet désiré</p>
+            </div>
+            
+            <div class="step">
+                <h4>2. Ouvrir le Modal de Création</h4>
+                <p>Cliquez sur le bouton "+" (dernière colonne de scènes)</p>
+            </div>
+            
+            <div class="step">
+                <h4>3. Configurer</h4>
+                <p><strong>Nom :</strong> Nom descriptif (ex: "Rouge Ambiance")</p>
+                <p><strong>Couleur :</strong> Couleur du bouton (picker de couleur)</p>
+                <p><strong>Fade Time :</strong> Durée de transition en secondes (0-10s)</p>
+            </div>
+            
+            <div class="step">
+                <h4>4. Sauvegarder</h4>
+                <p>La scène capture automatiquement :</p>
+                <ul>
+                    <li>États de toutes les fixtures (valeurs des paramètres)</li>
+                    <li>Configuration des <strong>Links</strong></li>
+                    <li>Configuration des <strong>Virtual Dimmers</strong> (associations + valeurs)</li>
+                </ul>
+            </div>
+
+            <h3>🎭 Rappeler une Scène</h3>
+            <div class="step">
+                <h4>Simple Clic</h4>
+                <p>Cliquez sur le bouton de scène → Transition fluide vers l'état sauvegardé</p>
+                <p><strong>Restauration automatique :</strong></p>
+                <ul>
+                    <li>Valeurs de toutes les fixtures</li>
+                    <li>Configuration des links (synchronisations)</li>
+                    <li>Associations et valeurs des virtual dimmers</li>
+                </ul>
+            </div>
+
+            <h3>✏️ Éditer une Scène (Mode EDIT)</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>Bouton "Update"</h4>
+                    <p><strong>Position :</strong> Haut du bouton (25%)</p>
+                    <p><strong>Fonction :</strong> Met à jour la scène avec l'état actuel</p>
+                    <p><strong>Usage :</strong> Raccourci rapide sans ouvrir le modal</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>Bouton "Edit"</h4>
+                    <p><strong>Position :</strong> Milieu du bouton (25%)</p>
+                    <p><strong>Fonction :</strong> Modifier nom, couleur, fade time</p>
+                    <p><strong>Note :</strong> Ne change pas les valeurs DMX capturées</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>Suppression</h4>
+                    <p><strong>Action :</strong> Clic droit sur le bouton</p>
+                    <p><strong>Confirmation :</strong> Popup de confirmation</p>
+                </div>
+            </div>
+
+            <h3>🔄 Transposition Automatique</h3>
+            <div class="success">
+                <h4>✅ Scènes Portables</h4>
+                <p>Les scènes utilisent une structure <strong>fixture-based</strong> (pas DMX brut). Si vous changez les adresses DMX d'une fixture dans le patch, les scènes sont <strong>automatiquement transposées</strong> vers les nouvelles adresses !</p>
+            </div>
+
+            <h3>🎨 Organisation Visuelle</h3>
+            <div class="info">
+                <h4>💡 Disposition en Colonnes</h4>
+                <p><strong>5 boutons carrés par colonne</strong> (70px de largeur)</p>
+                <p><strong>Intégration directe :</strong> Les scènes apparaissent dans la grille des fixtures, sans séparation</p>
+                <p><strong>Dernière ligne de faders :</strong> Les scènes commencent à côté du dernier fader</p>
+            </div>
+
+            <h3>🖼️ Exemples Visuels de Scènes</h3>
+            <div class="highlight">
+                <h4>Bouton Scène avec Zones Update/Edit/Play</h4>
+                <div class="ui-mockup-container horizontal">
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <div class="ui-mockup-scene-button red">
+                            <div class="ui-mockup-scene-button update">UPDATE</div>
+                            <div class="ui-mockup-scene-button edit">EDIT</div>
+                            <div style="margin-top: auto; text-align: center; padding-top: 10px;">Rouge</div>
+                        </div>
+                        <p style="text-align: center; font-size: 0.85em; color: #a0aec0; margin-top: -5px;">
+                            Bouton avec zones interactives (haut/milieu/bas)
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight">
+                <h4>Colonne de Scènes (4-5 Boutons Empilés)</h4>
+                <div class="ui-mockup-container horizontal">
+                    <div class="ui-mockup-scene-column">
+                        <div class="ui-mockup-scene-button red">
+                            <div class="ui-mockup-scene-button update">UPDATE</div>
+                            <div class="ui-mockup-scene-button edit">EDIT</div>
+                            <div style="margin-top: auto; text-align: center;">Rouge</div>
+                        </div>
+                        <div class="ui-mockup-scene-button blue">
+                            <div class="ui-mockup-scene-button update">UPDATE</div>
+                            <div class="ui-mockup-scene-button edit">EDIT</div>
+                            <div style="margin-top: auto; text-align: center;">Bleu</div>
+                        </div>
+                        <div class="ui-mockup-scene-button green">
+                            <div class="ui-mockup-scene-button update">UPDATE</div>
+                            <div class="ui-mockup-scene-button edit">EDIT</div>
+                            <div style="margin-top: auto; text-align: center;">Vert</div>
+                        </div>
+                        <div class="ui-mockup-scene-button purple">
+                            <div class="ui-mockup-scene-button update">UPDATE</div>
+                            <div class="ui-mockup-scene-button edit">EDIT</div>
+                            <div style="margin-top: auto; text-align: center;">Violet</div>
+                        </div>
+                        <div style="width: 70px; height: 70px; border: 2px dashed #666; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #888; font-size: 24px;">+</div>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Colonne de scènes avec 4 scènes et bouton "+" pour en créer une nouvelle
+                </p>
+            </div>
+
+            <h3>📋 Modal de Création/Édition de Scène</h3>
+            <div class="highlight">
+                <h4>Exemple de Modal de Scène</h4>
+                <div class="ui-mockup-modal">
+                    <div class="ui-mockup-modal-header">
+                        <h3>Créer une Scène</h3>
+                        <button class="ui-mockup-modal-close">×</button>
+                    </div>
+                    <div class="ui-mockup-modal-body">
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; color: #888; font-size: 13px; margin-bottom: 5px;">Nom</label>
+                            <input type="text" value="Rouge Ambiance" style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; border-radius: 6px; color: #e0e0e0; font-size: 14px;">
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; color: #888; font-size: 13px; margin-bottom: 5px;">Couleur</label>
+                            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #ef4444, #dc2626); border-radius: 8px; border: 2px solid rgba(255, 255, 255, 0.2); cursor: pointer;"></div>
+                        </div>
+                        <div>
+                            <label style="display: block; color: #888; font-size: 13px; margin-bottom: 5px;">Fade Time (secondes)</label>
+                            <input type="number" value="2.5" min="0" max="10" step="0.1" style="width: 100%; padding: 10px; background: #222; border: 1px solid #444; border-radius: 6px; color: #e0e0e0; font-size: 14px;">
+                        </div>
+                    </div>
+                    <div class="ui-mockup-modal-footer">
+                        <button class="ui-mockup-modal-button secondary">Annuler</button>
+                        <button class="ui-mockup-modal-button">Créer</button>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Modal de création/édition de scène avec nom, couleur et fade time
+                </p>
+            </div>
+        </section>
+
+        <section id="links" class="section">
+            <h2>🔗 Système Links (Synchronisation Fixtures)</h2>
+            
+            <div class="highlight">
+                <h3>Synchronisation Automatique</h3>
+                <p>Les <strong>Links</strong> permettent de créer des groupes de fixtures dont les paramètres se synchronisent automatiquement. Modifier un fader d'une fixture liée met à jour instantanément toutes les autres fixtures du groupe.</p>
+            </div>
+
+            <h3>🎯 Activation du Mode Links</h3>
+            <div class="step">
+                <h4>1. Entrer en Mode Links</h4>
+                <p>En mode EDIT, cliquez sur le bouton "LINKS" (haut de l'interface)</p>
+                <p><strong>Effet :</strong> Le bouton passe en surbrillance, des boutons "SEL" apparaissent sur chaque fixture</p>
+            </div>
+            
+            <div class="step">
+                <h4>2. Créer un Link</h4>
+                <p><strong>a.</strong> Cliquez "SEL" sur la <strong>première fixture</strong></p>
+                <p><strong>Effet :</strong> Fond devient <strong>fuschia</strong>, définit le type de base du link</p>
+                <p><strong>b.</strong> Cliquez "SEL" sur d'autres fixtures pour les ajouter</p>
+                <p><strong>Même type :</strong> Ajout direct avec fond fuschia</p>
+                <p><strong>Type différent :</strong> Modal de <strong>mapping de paramètres</strong> s'affiche</p>
+            </div>
+            
+            <div class="step">
+                <h4>3. Mapping de Paramètres (Types Différents)</h4>
+                <p>Si vous ajoutez un RGB à un link de type RGBAW :</p>
+                <ul>
+                    <li>Pour chaque paramètre du type de base (RGBAW)</li>
+                    <li>Sélectionnez le paramètre correspondant dans la nouvelle fixture (RGB)</li>
+                    <li>Ou choisissez "none" si pas de correspondance</li>
+                </ul>
+                <p><strong>Exemple :</strong> RGBAW.Red → RGB.Red, RGBAW.Amber → none</p>
+            </div>
+            
+            <div class="step">
+                <h4>4. Modifier un Link Existant</h4>
+                <p>Cliquez "SEL" sur une fixture déjà dans un link → Toutes les fixtures du link s'affichent en fuschia</p>
+                <p><strong>Toggle :</strong> Cliquer "SEL" sur une fixture = Ajouter si absente, Retirer si présente</p>
+            </div>
+            
+            <div class="step">
+                <h4>5. Sortir du Mode Links</h4>
+                <p>Cliquez à nouveau sur "LINKS" → Les fonds fuschia disparaissent, les liens restent actifs</p>
+            </div>
+
+            <h3>⚡ Fonctionnement en Temps Réel</h3>
+            <div class="success">
+                <h4>✅ Synchronisation Instantanée</h4>
+                <p>Une fois un link créé :</p>
+                <ul>
+                    <li>Modifier un fader d'une fixture liée</li>
+                    <li><strong>Toutes les fixtures du link</strong> sont mises à jour instantanément</li>
+                    <li>Selon leur mapping de paramètres défini</li>
+                </ul>
+            </div>
+
+            <h3>💾 Sauvegarde dans Scènes</h3>
+            <div class="info">
+                <h4>💡 Persistance</h4>
+                <p>Les configurations de links sont <strong>sauvegardées dans chaque scène</strong>. Rappeler une scène restaure la configuration des links de cette scène.</p>
+            </div>
+
+            <h3>🖼️ Exemples Visuels de Links</h3>
+            <div class="highlight">
+                <h4>Fixture avec Bouton SEL Visible</h4>
+                <div class="ui-mockup-container horizontal">
+                    <div class="ui-mockup-fixture-group">
+                        <div class="ui-mockup-fixture-name">RGB #1</div>
+                        <div class="ui-mockup-fixture-faders">
+                            <div class="ui-mockup-fader">
+                                <div class="ui-mockup-fader-value">255</div>
+                                <div class="ui-mockup-fader-track">
+                                    <div class="ui-mockup-fader-fill red" style="height: 100%;"></div>
+                                    <div class="ui-mockup-fader-thumb" style="bottom: 100%;"></div>
+                                </div>
+                                <div class="ui-mockup-fader-label">Red</div>
+                            </div>
+                            <div class="ui-mockup-fader">
+                                <div class="ui-mockup-fader-value">180</div>
+                                <div class="ui-mockup-fader-track">
+                                    <div class="ui-mockup-fader-fill green" style="height: 71%;"></div>
+                                    <div class="ui-mockup-fader-thumb" style="bottom: 71%;"></div>
+                                </div>
+                                <div class="ui-mockup-fader-label">Green</div>
+                            </div>
+                            <div class="ui-mockup-fader">
+                                <div class="ui-mockup-fader-value">120</div>
+                                <div class="ui-mockup-fader-track">
+                                    <div class="ui-mockup-fader-fill blue" style="height: 47%;"></div>
+                                    <div class="ui-mockup-fader-thumb" style="bottom: 47%;"></div>
+                                </div>
+                                <div class="ui-mockup-fader-label">Blue</div>
+                            </div>
+                        </div>
+                        <button class="ui-mockup-btn-sel">SEL</button>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Fixture en mode Links avec bouton SEL visible pour sélection
+                </p>
+            </div>
+
+            <div class="highlight">
+                <h4>Groupe de Fixtures Liées (Fonds Fuschia)</h4>
+                <div class="ui-mockup-container horizontal">
+                    <div class="ui-mockup-fixture-group linked">
+                        <div class="ui-mockup-fixture-name">RGB #1</div>
+                        <div class="ui-mockup-fixture-faders">
+                            <div class="ui-mockup-fader">
+                                <div class="ui-mockup-fader-value">255</div>
+                                <div class="ui-mockup-fader-track">
+                                    <div class="ui-mockup-fader-fill red" style="height: 100%;"></div>
+                                    <div class="ui-mockup-fader-thumb" style="bottom: 100%;"></div>
+                                </div>
+                                <div class="ui-mockup-fader-label">Red</div>
+                            </div>
+                            <div class="ui-mockup-fader">
+                                <div class="ui-mockup-fader-value">180</div>
+                                <div class="ui-mockup-fader-track">
+                                    <div class="ui-mockup-fader-fill green" style="height: 71%;"></div>
+                                    <div class="ui-mockup-fader-thumb" style="bottom: 71%;"></div>
+                                </div>
+                                <div class="ui-mockup-fader-label">Green</div>
+                            </div>
+                            <div class="ui-mockup-fader">
+                                <div class="ui-mockup-fader-value">120</div>
+                                <div class="ui-mockup-fader-track">
+                                    <div class="ui-mockup-fader-fill blue" style="height: 47%;"></div>
+                                    <div class="ui-mockup-fader-thumb" style="bottom: 47%;"></div>
+                                </div>
+                                <div class="ui-mockup-fader-label">Blue</div>
+                            </div>
+                        </div>
+                        <button class="ui-mockup-btn-sel">SEL</button>
+                    </div>
+                    <div class="ui-mockup-fixture-group linked">
+                        <div class="ui-mockup-fixture-name">RGB #2</div>
+                        <div class="ui-mockup-fixture-faders">
+                            <div class="ui-mockup-fader">
+                                <div class="ui-mockup-fader-value">255</div>
+                                <div class="ui-mockup-fader-track">
+                                    <div class="ui-mockup-fader-fill red" style="height: 100%;"></div>
+                                    <div class="ui-mockup-fader-thumb" style="bottom: 100%;"></div>
+                                </div>
+                                <div class="ui-mockup-fader-label">Red</div>
+                            </div>
+                            <div class="ui-mockup-fader">
+                                <div class="ui-mockup-fader-value">180</div>
+                                <div class="ui-mockup-fader-track">
+                                    <div class="ui-mockup-fader-fill green" style="height: 71%;"></div>
+                                    <div class="ui-mockup-fader-thumb" style="bottom: 71%;"></div>
+                                </div>
+                                <div class="ui-mockup-fader-label">Green</div>
+                            </div>
+                            <div class="ui-mockup-fader">
+                                <div class="ui-mockup-fader-value">120</div>
+                                <div class="ui-mockup-fader-track">
+                                    <div class="ui-mockup-fader-fill blue" style="height: 47%;"></div>
+                                    <div class="ui-mockup-fader-thumb" style="bottom: 47%;"></div>
+                                </div>
+                                <div class="ui-mockup-fader-label">Blue</div>
+                            </div>
+                        </div>
+                        <button class="ui-mockup-btn-sel">SEL</button>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Deux fixtures liées avec fonds fuschia pour visualiser la synchronisation
+                </p>
+            </div>
+
+            <h3>📋 Modal de Mapping de Paramètres</h3>
+            <div class="highlight">
+                <h4>Exemple de Mapping (Types Différents)</h4>
+                <div class="ui-mockup-modal">
+                    <div class="ui-mockup-modal-header">
+                        <h3>Mapping de Paramètres</h3>
+                        <button class="ui-mockup-modal-close">×</button>
+                    </div>
+                    <div class="ui-mockup-modal-body">
+                        <p style="color: #a0aec0; margin-bottom: 20px;">Mappez les paramètres de RGBAW vers RGB :</p>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #222; border-radius: 6px;">
+                                <span style="color: #e2e8f0; font-weight: 600;">RGBAW.Red</span>
+                                <select style="padding: 6px 12px; background: #1a1a1a; border: 1px solid #444; border-radius: 4px; color: #e0e0e0; font-size: 13px;">
+                                    <option>RGB.Red</option>
+                                    <option>none</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #222; border-radius: 6px;">
+                                <span style="color: #e2e8f0; font-weight: 600;">RGBAW.Green</span>
+                                <select style="padding: 6px 12px; background: #1a1a1a; border: 1px solid #444; border-radius: 4px; color: #e0e0e0; font-size: 13px;">
+                                    <option>RGB.Green</option>
+                                    <option>none</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #222; border-radius: 6px;">
+                                <span style="color: #e2e8f0; font-weight: 600;">RGBAW.Blue</span>
+                                <select style="padding: 6px 12px; background: #1a1a1a; border: 1px solid #444; border-radius: 4px; color: #e0e0e0; font-size: 13px;">
+                                    <option>RGB.Blue</option>
+                                    <option>none</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #222; border-radius: 6px;">
+                                <span style="color: #e2e8f0; font-weight: 600;">RGBAW.Amber</span>
+                                <select style="padding: 6px 12px; background: #1a1a1a; border: 1px solid #444; border-radius: 4px; color: #e0e0e0; font-size: 13px;">
+                                    <option selected>none</option>
+                                    <option>RGB.Red</option>
+                                    <option>RGB.Green</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #222; border-radius: 6px;">
+                                <span style="color: #e2e8f0; font-weight: 600;">RGBAW.White</span>
+                                <select style="padding: 6px 12px; background: #1a1a1a; border: 1px solid #444; border-radius: 4px; color: #e0e0e0; font-size: 13px;">
+                                    <option selected>none</option>
+                                    <option>RGB.Red</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ui-mockup-modal-footer">
+                        <button class="ui-mockup-modal-button secondary">Annuler</button>
+                        <button class="ui-mockup-modal-button">Appliquer</button>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Modal de mapping de paramètres pour fixtures de types différents
+                </p>
+            </div>
+        </section>
+
+        <section id="virtual-dimmers" class="section">
+            <h2>🎚️ Virtual Dimmers (Master Dimmers)</h2>
+            
+            <div class="highlight">
+                <h3>Master Dimmers Multiplicateurs</h3>
+                <p>Les <strong>Virtual Dimmers</strong> sont des faders virtuels qui <strong>multiplient</strong> les valeurs de leurs paramètres cibles sans modifier leurs valeurs logiques. Ils agissent comme des <strong>master dimmers</strong> programmables avec support de la cascade.</p>
+            </div>
+
+            <h3>🎯 Concept Clé : Master Dimmer</h3>
+            <div class="warning">
+                <h4>⚠️ Important : Préservation des Valeurs Logiques</h4>
+                <p><strong>Les Virtual Dimmers modifient uniquement les valeurs DMX de sortie, pas les valeurs logiques affichées sur les faders.</strong></p>
+                <p><strong>Exemple :</strong></p>
+                <div class="code">RGB1.Red programmé à 200 (valeur logique)
+VD1 assigné à RGB1.Red, réglé à 50% (128/255)
+
+→ Fader RGB1.Red affiche <strong>200</strong> (inchangé)
+→ Sortie DMX effective : 200 × 0.5 = <strong>100</strong>
+
+<strong>Avantage :</strong> Préserver les programmations lors de variations d'intensité</div>
+            </div>
+
+            <h3>➕ Créer un Virtual Dimmer</h3>
+            <div class="step">
+                <h4>1. Ouvrir "Add Fixture"</h4>
+                <p>En mode EDIT, cliquez sur "Add Fixture"</p>
+            </div>
+            
+            <div class="step">
+                <h4>2. Sélectionner "Virtual Dimmer"</h4>
+                <p>Carte orange en haut de la liste</p>
+            </div>
+            
+            <div class="step">
+                <h4>3. Configurer</h4>
+                <p><strong>Nom :</strong> Optionnel (auto-généré : "VD #1", "VD #2"...)</p>
+                <p><strong>Nombre d'instances :</strong> Créer plusieurs VDs d'un coup</p>
+                <p><strong>Note :</strong> Pas d'adresse DMX (virtuel)</p>
+            </div>
+            
+            <div class="step">
+                <h4>4. Valider</h4>
+                <p>Le VD apparaît dans la grille avec nom en <strong>orange</strong> et 1 fader "Master"</p>
+            </div>
+
+            <h3>🎯 Assigner des Cibles</h3>
+            <div class="step">
+                <h4>1. Entrer en Mode Virtual Dimmers</h4>
+                <p>En mode EDIT, cliquez sur "VIRTUAL FADERS"</p>
+                <p><strong>Effet :</strong> Boutons "SEL" apparaissent sur toutes les fixtures et VDs</p>
+            </div>
+            
+            <div class="step">
+                <h4>2. Sélectionner le VD à Configurer</h4>
+                <p>Cliquez "SEL" sur le Virtual Dimmer</p>
+                <p><strong>Effet :</strong> Fond du VD devient <strong>orange</strong></p>
+            </div>
+            
+            <div class="step">
+                <h4>3. Ajouter des Cibles</h4>
+                <p>Cliquez "SEL" sur les fixtures cibles</p>
+                <p><strong>Effet :</strong> Fond de chaque fixture cible devient <strong>bleu ciel</strong></p>
+                <p><strong>Toggle :</strong> Cliquer à nouveau "SEL" pour retirer une cible</p>
+            </div>
+            
+            <div class="step">
+                <h4>4. Cibles Possibles</h4>
+                <p><strong>Paramètre de fixture :</strong> RGB1.Red, RGB2.Dimmer, etc.</p>
+                <p><strong>Autre Virtual Dimmer :</strong> Pour effet de <strong>cascade</strong></p>
+            </div>
+            
+            <div class="step">
+                <h4>5. Sortir du Mode VD</h4>
+                <p>Cliquez à nouveau sur "VIRTUAL FADERS" → Fonds redeviennent normaux, associations restent actives</p>
+            </div>
+
+            <h3>🌊 Effet de Cascade</h3>
+            <div class="feature-card">
+                <h4>Multiplication en Chaîne</h4>
+                <p>Les Virtual Dimmers peuvent être <strong>empilés</strong> :</p>
+                <div class="code">VD1 (100%) → VD2 (80%) → RGB1.Red (255)
+Résultat DMX : 255 × 1.0 × 0.8 = <strong>204</strong>
+
+VD1 (50%) → VD2 (80%) → RGB1.Red (255)
+Résultat DMX : 255 × 0.5 × 0.8 = <strong>102</strong></div>
+                <p><strong>Usage :</strong> Créer des niveaux d'intensité (Master général, Master zone, etc.)</p>
+            </div>
+
+            <h3>💾 Sauvegarde dans Scènes</h3>
+            <div class="info">
+                <h4>💡 Persistance Complète</h4>
+                <p>Les Virtual Dimmers sont sauvegardés dans les scènes avec :</p>
+                <ul>
+                    <li><strong>Leurs associations/cibles</strong> (quels paramètres ils contrôlent)</li>
+                    <li><strong>Leurs valeurs</strong> au moment de la capture</li>
+                </ul>
+                <p><strong>Flexibilité :</strong> Les VD peuvent contrôler <strong>différents paramètres</strong> selon la scène !</p>
+            </div>
+
+            <h3>📊 Ordre de Calcul Global</h3>
+            <div class="success">
+                <h4>✅ Séquence d'Application</h4>
+                <p>Pour chaque canal DMX, le calcul final est :</p>
+                <ol>
+                    <li><strong>Valeur logique :</strong> fixture.params[paramName]</li>
+                    <li><strong>Application Links :</strong> Synchronisation entre fixtures liées</li>
+                    <li><strong>Application Virtual Dimmers :</strong> Multiplication en cascade</li>
+                    <li><strong>Envoi DMX hardware :</strong> Valeur finale</li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="patch" class="section">
+            <h2>📍 Patch DMX (Gestion Adresses)</h2>
+            
+            <div class="highlight">
+                <h3>Représentation Visuelle de l'Univers DMX</h3>
+                <p>Le <strong>Patch</strong> offre une vue graphique complète des 512 adresses DMX avec possibilité de déplacer les fixtures par drag & drop et détection automatique des collisions.</p>
+            </div>
+
+            <h3>🎯 Accès au Patch</h3>
+            <div class="step">
+                <h4>Ouvrir le Patch</h4>
+                <p>En mode EDIT, cliquez sur l'onglet "Patch"</p>
+                <p><strong>Interface :</strong> Grille de 512 adresses (24 colonnes par ligne)</p>
+            </div>
+
+            <h3>🎨 Représentation Visuelle</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>Dimmer</h4>
+                    <p>Icône de fader gris</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>RGB</h4>
+                    <p>3 segments : Rouge, Vert, Bleu</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>RGBW</h4>
+                    <p>4 segments : Rouge, Vert, Bleu, Blanc</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>RGBAW</h4>
+                    <p>5 segments : Rouge, Vert, Bleu, Ambre, Blanc</p>
+                </div>
+            </div>
+
+            <h3>🖱️ Déplacer une Fixture</h3>
+            <div class="step">
+                <h4>1. Drag & Drop</h4>
+                <p>Cliquez et maintenez sur une fixture</p>
+            </div>
+            
+            <div class="step">
+                <h4>2. Glisser vers Nouvelle Position</h4>
+                <p><strong>Vert :</strong> Adresses libres, déplacement autorisé</p>
+                <p><strong>Rouge :</strong> Collision détectée, déplacement refusé</p>
+            </div>
+            
+            <div class="step">
+                <h4>3. Relâcher pour Valider</h4>
+                <p>La fixture occupe ses nouvelles adresses (si pas de collision)</p>
+            </div>
+
+            <h3>✏️ Éditer dans le Patch</h3>
+            <div class="feature-card">
+                <h4>Menu Contextuel</h4>
+                <p><strong>Clic droit</strong> sur une fixture → Menu contextuel :</p>
+                <ul>
+                    <li><strong>Renommer :</strong> Édition du nom</li>
+                    <li><strong>Supprimer :</strong> Avec confirmation</li>
+                </ul>
+            </div>
+
+            <h3>💾 Validation et Fermeture</h3>
+            <div class="step">
+                <h4>Bouton "Apply and Close"</h4>
+                <p><strong>Si aucune collision :</strong> Applique les changements, ferme le patch</p>
+                <p><strong>Si collision :</strong> Affiche erreur, patch reste ouvert pour correction</p>
+            </div>
+            
+            <div class="step">
+                <h4>Bouton "Cancel"</h4>
+                <p><strong>Si modifications non sauvegardées :</strong> Confirmation requise</p>
+                <p><strong>Choix :</strong> Annuler les changements ou continuer l'édition</p>
+            </div>
+
+            <h3>🔄 Transposition Automatique des Scènes</h3>
+            <div class="success">
+                <h4>✅ Scènes Portables</h4>
+                <p>Grâce au système <strong>fixture-based</strong>, changer les adresses DMX dans le patch <strong>transpose automatiquement toutes les scènes</strong> !</p>
+                <p><strong>Exemple :</strong></p>
+                <div class="code">Scène "Rouge" : RGB1.Red = 255
+
+Patch initial : RGB1 @ adresse 10
+
+            <h3>🖼️ Exemples Visuels du Patch DMX</h3>
+            <div class="highlight">
+                <h4>Grille DMX avec Fixtures</h4>
+                <div class="ui-mockup-patch-grid" style="grid-template-columns: repeat(24, 1fr); max-width: 100%;">
+                    <!-- Ligne 1 (canaux 1-24) -->
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">1</div>
+                    <div class="ui-mockup-patch-cell occupied" style="grid-column: span 3;">
+                        <div class="ui-mockup-patch-fixture">
+                            <div class="ui-mockup-patch-segment red"></div>
+                            <div class="ui-mockup-patch-segment green"></div>
+                            <div class="ui-mockup-patch-segment blue"></div>
+                        </div>
+                    </div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">5</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">6</div>
+                    <div class="ui-mockup-patch-cell occupied" style="grid-column: span 1;">
+                        <div class="ui-mockup-patch-fixture">
+                            <div class="ui-mockup-patch-segment dimmer" style="width: 100%; height: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">8</div>
+                    <div class="ui-mockup-patch-cell occupied" style="grid-column: span 5;">
+                        <div class="ui-mockup-patch-fixture">
+                            <div class="ui-mockup-patch-segment red"></div>
+                            <div class="ui-mockup-patch-segment green"></div>
+                            <div class="ui-mockup-patch-segment blue"></div>
+                            <div class="ui-mockup-patch-segment white"></div>
+                            <div class="ui-mockup-patch-segment amber"></div>
+                        </div>
+                    </div>
+                    <!-- Remplir le reste avec des cellules vides -->
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">14</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">15</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">16</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">17</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">18</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">19</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">20</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">21</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">22</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">23</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">24</div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Grille DMX : RGB @ 2-4, Dimmer @ 7, RGBAW @ 9-13, canaux libres en gris
+                </p>
+            </div>
+
+            <div class="highlight">
+                <h4>Illustration Drag & Drop avec Zones Vertes/Rouges</h4>
+                <div class="ui-mockup-patch-grid" style="grid-template-columns: repeat(16, 1fr); max-width: 80%;">
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">1</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1; background: rgba(34, 197, 94, 0.2); border-color: #22c55e;">2</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1; background: rgba(34, 197, 94, 0.2); border-color: #22c55e;">3</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1; background: rgba(34, 197, 94, 0.2); border-color: #22c55e;">4</div>
+                    <div class="ui-mockup-patch-cell occupied" style="grid-column: span 3;">
+                        <div class="ui-mockup-patch-fixture">
+                            <div class="ui-mockup-patch-segment red"></div>
+                            <div class="ui-mockup-patch-segment green"></div>
+                            <div class="ui-mockup-patch-segment blue"></div>
+                        </div>
+                    </div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1; background: rgba(239, 68, 68, 0.2); border-color: #ef4444;">8</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">9</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">10</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">11</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">12</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">13</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">14</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">15</div>
+                    <div class="ui-mockup-patch-cell" style="grid-column: span 1;">16</div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Zones vertes (libres) et rouge (collision) pendant le drag & drop
+                </p>
+            </div>
+        </section>
+
+        <section id="monitor2d" class="section">
+            <h2>📺 Monitor 2D - Visualisation Spatiale</h2>
+            
+            <div class="highlight">
+                <h3>Visualisation 2D des Fixtures</h3>
+                <p>Le <strong>Monitor 2D</strong> affiche les fixtures dans un espace 2D, permettant de visualiser leur position spatiale et leur état en temps réel. C'est un outil puissant pour comprendre la disposition physique de votre installation.</p>
+            </div>
+
+            <h3>🎯 Trois Modes d'Affichage</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>Mode OFF</h4>
+                    <p>Le monitor est complètement masqué. Aucune fenêtre n'est affichée.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>Mode SPLIT</h4>
+                    <p>Le monitor apparaît dans une colonne à droite de la page DESK. La grille de fixtures est réduite à 60% de largeur.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>Mode FLOAT</h4>
+                    <p>Le monitor est une fenêtre flottante draggable (déplaçable) dans le coin supérieur droit. Elle peut être repositionnée à volonté.</p>
+                </div>
+            </div>
+
+            <h3>🎨 Interface du Monitor 2D</h3>
+            <div class="highlight">
+                <h4>Exemple de Fenêtre 2D Monitor (Mode FLOAT)</h4>
+                <div class="ui-mockup-monitor2d">
+                    <div class="ui-mockup-monitor2d-header">
+                        <span>MONITOR 2D</span>
+                        <div style="display: flex; gap: 8px;">
+                            <button style="background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 6px; color: #fff; cursor: pointer; padding: 4px 8px; font-size: 12px;">−</button>
+                            <button style="background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 6px; color: #fff; cursor: pointer; padding: 4px 8px; font-size: 12px;">×</button>
+                        </div>
+                    </div>
+                    <div class="ui-mockup-monitor2d-content">
+                        <div class="ui-mockup-monitor2d-fixture red" style="top: 50px; left: 50px;">RGB1</div>
+                        <div class="ui-mockup-monitor2d-fixture green" style="top: 120px; left: 150px;">RGB2</div>
+                        <div class="ui-mockup-monitor2d-fixture blue" style="top: 80px; left: 250px;">RGB3</div>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Fenêtre 2D Monitor avec fixtures positionnées dans l'espace (mode FLOAT)
+                </p>
+            </div>
+
+            <h3>🖱️ Contrôles et Fonctionnalités</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>Déplacement de Fenêtre</h4>
+                    <p><strong>Mode FLOAT :</strong> Cliquer et maintenir sur le header pour déplacer la fenêtre</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>Zoom et Pan</h4>
+                    <p>Contrôles disponibles pour zoomer et naviguer dans l'espace 2D</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>Positionnement Fixtures</h4>
+                    <p>Les fixtures peuvent être positionnées manuellement dans l'espace 2D</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>Indicateurs Couleur</h4>
+                    <p>Les fixtures affichent leur couleur actuelle (rouge, vert, bleu, etc.) avec effet lumineux</p>
+                </div>
+            </div>
+
+            <h3>💡 Utilisation Pratique</h3>
+            <div class="info">
+                <h4>💡 Visualisation Spatiale</h4>
+                <p>Le Monitor 2D est particulièrement utile pour :</p>
+                <ul>
+                    <li><strong>Visualiser la disposition physique</strong> de votre installation</li>
+                    <li><strong>Comprendre les relations spatiales</strong> entre fixtures</li>
+                    <li><strong>Détecter des problèmes</strong> de configuration ou de positionnement</li>
+                    <li><strong>Prévisualiser les effets</strong> avant l'application réelle</li>
+                </ul>
+            </div>
+
+            <div class="warning">
+                <h4>⚠️ Mode LIVE</h4>
+                <p>En mode LIVE, la barre de header du monitor est masquée pour gagner de la place. La fenêtre reste fonctionnelle mais les contrôles sont minimisés.</p>
+            </div>
+        </section>
+
+        <section id="snapshots" class="section">
+            <h2>💾 Sauvegarde et Restauration</h2>
+            
+            <div class="highlight">
+                <h3>Snapshots Complets de Configuration</h3>
+                <p>Le système de snapshots permet de sauvegarder et restaurer l'intégralité de la configuration (fixtures, scènes, links, virtual dimmers, valeurs DMX) via deux méthodes : <strong>snapshots embarqués</strong> dans l'ESP32 ou <strong>fichiers JSON locaux</strong>.</p>
+            </div>
+
+            <h3>🔴 Snapshots Embarqués (LittleFS)</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>3 Emplacements Disponibles</h4>
+                    <p><strong>Stockage :</strong> Dans l'ESP32 (LittleFS)</p>
+                    <p><strong>Fichiers :</strong> /dmx/snapshot1.json, snapshot2.json, snapshot3.json</p>
+                    <p><strong>Persistance :</strong> Conservés après redémarrage</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>Boutons SAVE (Rouges)</h4>
+                    <p><strong>Boutons :</strong> 1, 2, 3 (coin supérieur droit, mode EDIT)</p>
+                    <p><strong>Action :</strong> Sauvegarder dans l'emplacement correspondant</p>
+                    <p><strong>Confirmation :</strong> Popup de confirmation requise</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>Boutons LOAD (Verts)</h4>
+                    <p><strong>Boutons :</strong> 1, 2, 3 (coin supérieur droit, mode EDIT)</p>
+                    <p><strong>Action :</strong> Charger depuis l'emplacement correspondant</p>
+                    <p><strong>Effet :</strong> Remplacement complet de la configuration actuelle</p>
+                </div>
+            </div>
+
+            <h3>📁 Fichiers Locaux (Client-side)</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>Bouton "Save File"</h4>
+                    <p><strong>Action :</strong> Télécharge un fichier JSON sur l'ordinateur</p>
+                    <p><strong>Nom suggéré :</strong> poulpylights-config-YYYY-MM-DD.json</p>
+                    <p><strong>Avantage :</strong> Backup externe, transférable entre appareils</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h4>Bouton "Load File"</h4>
+                    <p><strong>Action :</strong> Sélectionner un fichier JSON local</p>
+                    <p><strong>Validation :</strong> Vérification du format</p>
+                    <p><strong>Effet :</strong> Upload et chargement dans le système</p>
+                </div>
+            </div>
+
+            <h3>📦 Contenu Sauvegardé</h3>
+            <div class="step">
+                <h4>Chaque Snapshot Inclut</h4>
+                <ul>
+                    <li><strong>Toutes les fixtures</strong> instanciées (noms, types, adresses, paramètres)</li>
+                    <li><strong>Toutes les scènes</strong> (configurations, fade times, couleurs, états de fixtures)</li>
+                    <li><strong>Valeurs DMX actuelles</strong> (512 canaux)</li>
+                    <li><strong>Configuration des Links</strong> (groupes et mappings)</li>
+                    <li><strong>Configuration des Virtual Dimmers</strong> (associations et valeurs)</li>
+                    <li><strong>Métadonnées</strong> : Version, timestamp, nom du snapshot</li>
+                </ul>
+            </div>
+
+            <h3>🔄 Chargement (Load)</h3>
+            <div class="warning">
+                <h4>⚠️ Remplacement Complet</h4>
+                <p><strong>Processus de chargement :</strong></p>
+                <ol>
+                    <li>Confirmation de l'utilisateur</li>
+                    <li><strong>Suppression</strong> de toutes fixtures et scènes actuelles</li>
+                    <li><strong>Reconstruction</strong> depuis le snapshot</li>
+                    <li>Rafraîchissement de l'interface</li>
+                    <li>Envoi DMX pour mise à jour immédiate</li>
+                </ol>
+            </div>
+
+            <div class="info">
+                <h4>💡 Conseil d'Utilisation</h4>
+                <p><strong>Snapshots embarqués :</strong> Pour usage quotidien, accès rapide sans ordinateur</p>
+                <p><strong>Fichiers JSON locaux :</strong> Pour backups externes, archivage, transfert entre appareils</p>
+            </div>
+
+            <h3>🖼️ Exemples Visuels de Boutons SAVE/LOAD</h3>
+            <div class="highlight">
+                <h4>Boutons SAVE et LOAD</h4>
+                <div class="ui-mockup-container horizontal">
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                        <button class="ui-mockup-save-btn">SAVE</button>
+                        <p style="text-align: center; font-size: 0.85em; color: #a0aec0; margin: 0;">
+                            Sauvegarde<br/>rouge
+                        </p>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                        <button class="ui-mockup-load-btn">LOAD</button>
+                        <p style="text-align: center; font-size: 0.85em; color: #a0aec0; margin: 0;">
+                            Restauration<br/>verte
+                        </p>
+                    </div>
+                </div>
+                <p style="text-align: center; font-size: 0.9em; color: #a0aec0; margin-top: 10px;">
+                    Boutons SAVE (rouge) et LOAD (vert) pour sauvegarder et restaurer des snapshots
+                </p>
+            </div>
+        </section>
+
+        <section id="hardware" class="section">
+            <h2>🔌 Installation Hardware</h2>
+            
+            <h3>🖥️ ESP32-S3 DevKitC-1</h3>
+            <div class="info">
+                <h4>💡 Matériel Requis</h4>
+                <p><strong>Microcontrôleur :</strong> ESP32-S3-DevKitC-1 (8MB Flash recommandé)</p>
+                <p><strong>Alimentation :</strong> 5V via USB ou externe</p>
+            </div>
+
+            <h3>🔧 Configuration des Switches</h3>
+            <table class="mode-table">
+                <thead>
+                    <tr>
+                        <th>Switch</th>
+                        <th>GPIO</th>
+                        <th>Fonction</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Switch 1</strong></td>
+                        <td>GPIO 1</td>
+                        <td>Bit 0 du mode (lecture binaire)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Switch 2</strong></td>
+                        <td>GPIO 2</td>
+                        <td>Bit 1 du mode</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Switch 3</strong></td>
+                        <td>GPIO 10</td>
+                        <td>Bit 2 du mode</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Switch 4</strong></td>
+                        <td>GPIO 11</td>
+                        <td>Bit 3 du mode (non utilisé actuellement)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>📡 Interface DMX (Optionnel)</h3>
+            <div class="step">
+                <h4>Module MAX485 (RS485)</h4>
+                <div class="code">DMX_DIR (Direction) → GPIO 21
+DMX_RX (Réception)  → GPIO 18
+DMX_TX (Émission)   → GPIO 17
+VCC → 5V
+GND → GND</div>
+                <p><strong>Note :</strong> Requis uniquement pour modes 0, 1, 2, 3, 4</p>
+            </div>
+
+            <h3>📱 Écran OLED (Optionnel)</h3>
+            <div class="step">
+                <h4>SSD1306 128x64 I2C</h4>
+                <div class="code">SDA → GPIO 8
+SCL → GPIO 9
+VCC → 3.3V
+GND → GND</div>
+                <p><strong>Affichage :</strong> Mode actuel, WiFi, IP, valeurs DMX</p>
+            </div>
+
+            <h3>🎛️ Boutons de Navigation (Optionnel)</h3>
+            <table class="mode-table">
+                <thead>
+                    <tr>
+                        <th>Bouton</th>
+                        <th>GPIO</th>
+                        <th>Fonction</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Bouton 1</strong></td>
+                        <td>GPIO 4</td>
+                        <td>MENU (Entre/Sort du menu)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bouton 2</strong></td>
+                        <td>GPIO 5</td>
+                        <td>UP (Monte dans la liste)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bouton 3</strong></td>
+                        <td>GPIO 6</td>
+                        <td>DOWN (Descend dans la liste)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bouton 4</strong></td>
+                        <td>GPIO 7</td>
+                        <td>ENTER (Affiche détails du mode)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>⚡ Compilation et Upload</h3>
+            <div class="step">
+                <h4>Via PlatformIO</h4>
+                <div class="code"># Compilation
+pio run
+
+# Upload firmware
+pio run --target upload
+
+# Upload système de fichiers (LittleFS)
+pio run --target uploadfs</div>
+            </div>
+        </section>
+
+        <section id="depannage" class="section">
+            <h2>🔧 Dépannage</h2>
+            
+            <h3>🌐 WebSocket ne se connecte pas</h3>
+            <div class="warning">
+                <h4>❌ Indicateur rouge dans coin supérieur droit</h4>
+                <p><strong>Causes possibles :</strong></p>
+                <ul>
+                    <li>URL incorrecte (doit être ws://poulpylights.local/ws)</li>
+                    <li>Firewall bloque le port 80</li>
+                    <li>Cache navigateur</li>
+                </ul>
+                <p><strong>Solutions :</strong></p>
+                <ul>
+                    <li>Vérifier URL : ws://poulpylights.local/ws ou ws://192.168.4.1/ws</li>
+                    <li>Autoriser WebSocket dans firewall (port 80)</li>
+                    <li>Recharger page avec Ctrl+F5 (vider cache)</li>
+                    <li>Vérifier logs Serial Monitor de l'ESP32</li>
+                </ul>
+            </div>
+
+            <h3>💡 Fixtures ne répondent pas</h3>
+            <div class="warning">
+                <h4>❌ Faders sans effet</h4>
+                <p><strong>Causes possibles :</strong></p>
+                <ul>
+                    <li>Mode édition Links ou VD actif</li>
+                    <li>WebSocket déconnecté</li>
+                    <li>Adresses DMX en collision</li>
+                    <li>Fixtures pas sauvegardées</li>
+                </ul>
+                <p><strong>Solutions :</strong></p>
+                <ul>
+                    <li>Sortir du mode Links/Virtual Dimmers</li>
+                    <li>Vérifier indicateur vert WebSocket</li>
+                    <li>Vérifier onglet Patch (pas de segments rouges)</li>
+                    <li>Recharger page et vérifier que fixtures persistent</li>
+                </ul>
+            </div>
+
+            <h3>🎬 Scènes ne rappellent pas</h3>
+            <div class="warning">
+                <h4>❌ Scène ne s'applique pas correctement</h4>
+                <p><strong>Diagnostic (Console F12) :</strong></p>
+                <ul>
+                    <li>"Scene recalled (fixture-based)" = OK</li>
+                    <li>"Scene has neither fixtureStates nor values" = Problème</li>
+                </ul>
+                <p><strong>Solutions :</strong></p>
+                <ul>
+                    <li>Re-capturer la scène (bouton Update)</li>
+                    <li>Vérifier que fixtures existent toujours</li>
+                    <li>Re-créer fixtures avant rappel si supprimées</li>
+                </ul>
+            </div>
+
+            <h3>🎚️ Virtual Dimmers sans effet</h3>
+            <div class="warning">
+                <h4>❌ VD ne modifie pas les fixtures</h4>
+                <p><strong>Checklist :</strong></p>
+                <ul>
+                    <li>☐ VD a des cibles assignées (nombre > 0)</li>
+                    <li>☐ Valeur VD > 0 (255 = 100%)</li>
+                    <li>☐ Fixtures cibles ont valeurs > 0</li>
+                    <li>☐ Pas en mode édition VD (fond bleu ciel)</li>
+                    <li>☐ WebSocket connecté</li>
+                </ul>
+            </div>
+
+            <h3>🔄 Solution Universelle</h3>
+            <div class="success">
+                <h4>✅ Redémarrage</h4>
+                <p>En cas de problème persistant :</p>
+                <ol>
+                    <li><strong>Recharger la page web :</strong> Ctrl+Shift+R (vider cache)</li>
+                    <li><strong>Redémarrer l'ESP32 :</strong> Bouton reset ou power cycle</li>
+                    <li><strong>Vérifier Serial Monitor :</strong> Logs de diagnostic (115200 baud)</li>
+                </ol>
+            </div>
+
+            <h3>📚 Documentation Complète</h3>
+            <div class="info">
+                <h4>💡 Plus d'Informations</h4>
+                <p>Pour des guides détaillés et troubleshooting avancé, consultez la documentation technique dans le dossier <strong>docs/</strong> :</p>
+                <ul>
+                    <li><strong>09-DMX-CONSOLE.md :</strong> Guide complet de la console (27 pages)</li>
+                    <li><strong>07-TROUBLESHOOTING.md :</strong> Dépannage approfondi</li>
+                    <li><strong>03-ARCHITECTURE.md :</strong> Architecture technique</li>
+                    <li><strong>05-MODES.md :</strong> Description détaillée des modes</li>
+                </ul>
+            </div>
+        </section>
+
+        <div class="footer">
+            <p>🎨 PoulpyLights v3.0 - Console DMX Professionnelle</p>
+            <p>Système de contrôle d'éclairage DMX/ArtNet/ESP-NOW pour ESP32-S3</p>
+            <p>Mode d'emploi complet - FW: 20251103_020204 | FS: 20251103_020204 (03/11/2025)</p>
+        </div>
+    </div>
+</body>
+</html>

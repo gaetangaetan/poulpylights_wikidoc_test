@@ -1,0 +1,16 @@
+{
+  "name": "PoulpyLights Receiver",
+  "version": "3.1.0-2025-12-21_145029",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP8266",
+      "parts": [
+        {
+          "path": "receiver_firmware.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

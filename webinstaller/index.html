@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Installation PoulpyLights v3.1</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem;
+        }
+        .main-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .main-title h1 {
+            color: #00bcd4;
+            margin-bottom: 0.5rem;
+        }
+        .main-title p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        .device-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            justify-content: center;
+        }
+        .device-card {
+            background: #2d2d2d;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            text-align: center;
+            width: 280px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .device-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.4);
+        }
+        .device-card.emitter {
+            border-top: 4px solid #00bcd4;
+        }
+        .device-card.receiver {
+            border-top: 4px solid #ff9800;
+        }
+        .device-card h2 {
+            margin-top: 0;
+            font-size: 1.3rem;
+        }
+        .device-card.emitter h2 {
+            color: #00bcd4;
+        }
+        .device-card.receiver h2 {
+            color: #ff9800;
+        }
+        .device-card .chip {
+            display: inline-block;
+            background: #444;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-bottom: 1rem;
+        }
+        .device-card p {
+            color: #b0b0b0;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .instructions {
+            margin-top: 2rem;
+            text-align: center;
+            color: #666;
+            font-size: 0.85rem;
+            max-width: 500px;
+        }
+        .instructions ol {
+            text-align: left;
+            padding-left: 1.5rem;
+        }
+        .instructions li {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+    <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+</head>
+<body>
+
+    <div class="main-title">
+        <h1>PoulpyLights Installer</h1>
+        <p>Choisissez le type d'appareil à flasher</p>
+    </div>
+
+    <div class="device-selector">
+        <div class="device-card emitter">
+            <h2>Émetteur</h2>
+            <span class="chip">ESP32-S3</span>
+            <p>Carte principale avec écran OLED, entrée DMX et boutons de navigation</p>
+            <esp-web-install-button manifest="manifest_emitter.json"></esp-web-install-button>
+        </div>
+        
+        <div class="device-card receiver">
+            <h2>Récepteur</h2>
+            <span class="chip">ESP8266 D1 Mini</span>
+            <p>Module récepteur pour contrôler les rubans LED via ESP-NOW</p>
+            <esp-web-install-button manifest="manifest_receiver.json"></esp-web-install-button>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <p><strong>Instructions :</strong></p>
+        <ol>
+            <li>Connectez votre appareil via USB</li>
+            <li>Cliquez sur le bouton correspondant</li>
+            <li>Sélectionnez le port série dans la fenêtre</li>
+            <li>Attendez la fin de l'installation</li>
+        </ol>
+    </div>
+
+</body>
+</html>

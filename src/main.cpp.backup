@@ -1,0 +1,4810 @@
+#define VERSION 42 // numéro de version pour m'y retrouver pendant le développement
+#define VERSION_DATE "20251015" // date de la version - Ajout mode Web-to-DMX 
+
+#define SIGNATURE_A 0x3C // 0011 1100
+#define SIGNATURE_B 0x61 // 0110 0001
+#define SIGNATURE_C 0x05 // 0000 0101
+
+
+// Codes de commande 
+#define OTA_UPDATE_CMD 0xFA // Code de commande pour lancer une mise à jour firmware
+#define REQUEST_MAC_CMD 0xFB // Code de commande pour demander l'adresse MAC
+#define RESPONSE_MAC_CMD 0xFC // Code de commande pour envoyer l'adresse MAC
+#define ENTER_REMOTE_SETUP_CMD 0xFD // Code de commande pour entrer en setup à distance
+#define EXIT_REMOTE_SETUP_CMD 0xFE // Code de commande pour sortir du setup à distance
+#define SET_GROUP_NUMBER_CMD 0xFF // Code de commande pour définir le numéro de groupe
+#define PANIC_RESTART_CMD 0xF9 // Code de commande pour redémarrer tous les récepteurs
+
+// NE PAS OUBLIER D'ALLER MODIFIER LE FICHIER .pio/libdeps/esp32-s3-devkitc-1/ESP32-DMX-RX/src/dmx.cpp pour changer les pins DMX
+//#define DMX_SERIAL_INPUT_PIN    18          // pin for dmx rx
+//#define DMX_SERIAL_OUTPUT_PIN   17          // pin for dmx tx
+// IMPORTANT: La bibliothèque ESP32-DMX-RX a été modifiée pour utiliser le pin 18 au lieu de 16
+// Fichier modifié: .pio/libdeps/esp32-s3-devkitc-1/ESP32-DMX-RX/src/dmx.cpp
+// Changement: #define DMX_SERIAL_INPUT_PIN    16 vers #define DMX_SERIAL_INPUT_PIN    18
+// Cette modification est nécessaire pour la compatibilité avec le hardware utilisé
+
+#define DMX_DIR_PIN 21     // Pin de contrôle direction RS485
+
+// Configuration des switches et boutons
+#define SWITCH_1_PIN 1     // Switch 1 (sélection mode DMX/ArtNet)
+#define SWITCH_2_PIN 2     // Switch 2 (réservé usage futur)
+#define SWITCH_3_PIN 10    // Switch 3 (réservé usage futur)
+#define SWITCH_4_PIN 11    // Switch 4 (réservé usage futur)
+
+#define BUTTON_1_PIN 4     // Bouton 1
+#define BUTTON_2_PIN 5     // Bouton 2
+#define BUTTON_3_PIN 6     // Bouton 3
+#define BUTTON_4_PIN 7     // Bouton 4
+
+// Configuration OLED
+#define OLED_SDA_PIN 8     // SDA OLED
+#define OLED_SCL_PIN 9     // SCL OLED
+#define SCREEN_WIDTH 128   // Largeur OLED en pixels
+#define SCREEN_HEIGHT 64   // Hauteur OLED en pixels
+#define OLED_RESET -1      // Pin reset (ou -1 si partagé avec reset Arduino)
+
+// Indices pour les données étendues :
+// 0 = SIGNATURE_A (premier byte de la signature)
+// 1 = SIGNATURE_B (deuxième byte de la signature) 
+// 2 = SIGNATURE_C (troisième byte de la signature)
+// 3 = (libre pour usage futur) 
+
+#include <Arduino.h>
+#include <EEPROM.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+// ========== GESTION DÉCOUVERTE RÉCEPTEURS ==========
+#define MAX_RECEIVERS 64  // Nombre maximum de récepteurs découverts
+
+// Structure pour stocker les informations d'un récepteur découvert
+struct DiscoveredReceiver {
+  uint8_t macAddress[6];  // Adresse MAC du récepteur
+  bool isValid;           // true si cette entrée contient une MAC valide
+  uint32_t lastSeen;      // Timestamp de dernière détection (millis())
+  uint8_t groupNumber;    // Numéro de groupe actuel du récepteur
+};
+
+// Prototypes liés à la découverte (utilisés avant définition)
+void initDiscoveredReceivers();
+bool addDiscoveredReceiver(const uint8_t* macAddress, uint8_t groupNumber);
+void startReceiversDiscovery();
+void sendMACRequest();
+void processReceiversDiscovery();
+String getMACString(const uint8_t* macAddress);
+
+// Prototypes pour la configuration des récepteurs
+void sendEnterRemoteSetup(const uint8_t* targetMac);
+void sendExitRemoteSetup(const uint8_t* targetMac);
+void sendSetGroupNumber(const uint8_t* targetMac, uint8_t groupNumber);
+void sendPanicRestart(); // Redémarrer tous les récepteurs
+
+// Prototypes pour la prévisualisation
+void updateReceiverPreview(int newSelectedIndex);
+void stopReceiverPreview();
+
+// Prototypes pour le serveur web
+void checkSwitch4StateChange();
+void startWebServerOnMainWiFi();
+void startWebServerAsAP();
+void stopWebServer();
+void setupWebRoutes();
+void handleRoot();
+void handleDMXAPI();
+void handleConfigAPI();
+void handleStatusAPI();
+void handleWebControlStatusAPI();
+void handleGroupsAPI();           // Nouveau: API pour la gestion des groupes
+void handleNotFound();
+uint8_t myDMXRead(uint8_t channel);
+void savePresetToEEPROM(int presetId);
+void loadPresetFromEEPROM(int presetId);
+
+String readLittleFSVersion();
+
+// Variables globales pour la découverte des récepteurs
+extern bool isTransmitterMode; // existe déjà dans le projet
+DiscoveredReceiver discoveredReceivers[MAX_RECEIVERS];
+int receiverCount = 0;                    // Nombre de récepteurs découverts
+int selectedReceiver = 0;                 // Index du récepteur sélectionné
+unsigned long lastDiscoveryRequest = 0;  // Dernier envoi de REQUEST_MAC_CMD
+unsigned long discoveryStartTime = 0;    // Début de la découverte
+bool discoveryActive = false;             // true si découverte en cours
+bool discoveryComplete = false;           // true si découverte terminée
+
+// Variables pour la configuration d'un récepteur
+int configuredReceiverIndex = -1;        // Index du récepteur en cours de configuration (-1 = aucun)
+int editingGroupNumber = 0;              // Numéro de groupe en cours d'édition
+bool receiverConfigActive = false;       // true si un récepteur est en configuration
+
+// Variables pour la prévisualisation lors de la navigation
+int previewedReceiverIndex = -1;         // Index du récepteur actuellement prévisualisé (-1 = aucun)
+
+#define EEPROM_SIZE 2048  // Taille optimisée : 128 (OTA) + ~1920 (presets) = suffisant pour NVS
+
+#include "OneButton.h"
+
+#include <esp_now.h>
+#include <WiFi.h>
+#include <WiFiManager.h> // https://github.com/tzapu/WiFiManager
+#include <ArtnetWifi.h>
+#include <HTTPUpdate.h>
+#include <WebServer.h>
+#include <ESPmDNS.h>
+#include <ArduinoJson.h>
+#include <LittleFS.h>
+
+// Inclure ESP32-DMX-RX
+#include <dmx.h>
+
+#include <Adafruit_NeoPixel.h>
+
+
+const int numChannels = 512; // Total number of channels in the universe
+
+#define MAX_LEDS 144  // Nombre maximum de LEDs (constante)
+#define NBGROUPS 10 // nombre de groupes possibles (cf. modes de fonctionnement)
+#define LED_PIN 16
+#define DEGRADE_FACTOR 0.5 // chatgpt - Proportion du segment utilisée pour le dégradé (0.5 = moitié du segment)
+#define FADE_SPEED 0.02 // chatgpt -  Vitesse de transition : plus petit = transitions plus longues
+
+#define RUNNING true
+#define SETUP false
+
+#define DMXMODE true
+#define ARTNETMODE false
+
+#define TRANSMITTER_MODE true
+#define RECEIVER_MODE false
+
+bool etat = RUNNING;
+bool mode = DMXMODE;
+bool manualMode = true;
+bool isTransmitterMode = TRANSMITTER_MODE;  // Mode émetteur/récepteur contrôlé par switch 3
+
+// Variables pour le contrôle du switch 2 (LEDs locales)
+bool localLedEnabled = true;      // État actuel du switch 2 (LEDs activées/désactivées)
+bool prevLocalLedEnabled = true;  // État précédent pour détecter les changements
+
+// Variables pour le contrôle du switch 1 (détection changement mode DMX/ArtNet)
+bool initialSwitch1State = false;     // État initial du switch 1 lu au démarrage
+bool lastSwitch1State = false;        // Dernier état lu du switch 1
+unsigned long lastSwitch1Check = 0;   // Timestamp de la dernière vérification
+const unsigned long SWITCH1_CHECK_INTERVAL = 500; // Intervalle de vérification (500ms)
+
+// Variables pour le contrôle du switch 3 (mode émetteur/récepteur)
+bool initialSwitch3State = false;     // État initial du switch 3 lu au démarrage
+bool lastSwitch3State = false;        // Dernier état lu du switch 3
+unsigned long lastSwitch3Check = 0;   // Timestamp de la dernière vérification
+const unsigned long SWITCH3_CHECK_INTERVAL = 500; // Intervalle de vérification (500ms)
+
+// Variables pour le nombre de LEDs (sauvegardé en EEPROM)
+int activeLeds = 10;  // Nombre de LEDs configurable (valeur par défaut)
+
+int flashInterval;
+int DMXuniverse = 1;// The Art-Net universe you want to receive
+int DMXoffset = 0;  // Offset DMX/ArtNet (nouveau paramètre)
+
+uint8_t artnetvalues[512];
+
+// Variables pour la gestion intelligente de la fréquence d'envoi
+bool newDataAvailable = false;          // Flag pour indiquer de nouvelles données
+unsigned long lastDataCheck = 0;       // Timestamp de la dernière vérification
+uint8_t lastDMXValues[512];            // Sauvegarde des dernières valeurs DMX
+uint8_t lastArtNetValues[512];         // Sauvegarde des dernières valeurs ArtNet
+const unsigned long FAST_SEND_INTERVAL = 20;   // 50Hz - envoi rapide si changements
+const unsigned long SLOW_SEND_INTERVAL = 200;  // 5Hz - envoi lent si pas de changements
+const uint8_t CHANGE_THRESHOLD = 1;    // Seuil de changement pour éviter le bruit
+
+// Instance ArtNet
+ArtnetWifi artnet;
+
+
+
+typedef struct struct_dmx_packet {
+  uint8_t blockNumber;
+  uint8_t dmxvalues[128];
+  uint8_t data[100];
+} struct_dmx_packet;
+
+struct_dmx_packet outgoingDMXPacket;
+
+// Variables pour le mode récepteur ESP-NOW -> DMX
+uint8_t receivedDMXData[512] = {0};     // Buffer pour les données DMX reçues via ESP-NOW
+bool newESPNOWDataReceived = false;     // Flag pour indiquer des nouvelles données ESP-NOW
+unsigned long lastESPNOWDataTime = 0;   // Timestamp de la dernière réception ESP-NOW
+unsigned long totalESPNOWFramesReceived = 0;  // Compteur total de trames ESP-NOW reçues
+
+uint8_t broadcastAddress[] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+
+esp_now_peer_info_t peerInfo;
+
+// Objets pour l'interface utilisateur
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+Adafruit_NeoPixel strip(MAX_LEDS, LED_PIN, NEO_GRB + NEO_KHZ800);
+
+// ========== SERVEUR WEB ET INTERFACE ==========
+WebServer webServer(80);
+bool webInterfaceEnabled = false;
+bool prevWebInterfaceEnabled = false;
+bool webServerStarted = false;
+bool webServerOnMainWiFi = false;
+unsigned long lastSwitch4Check = 0;
+const unsigned long SWITCH4_CHECK_INTERVAL = 100; // Vérification toutes les 100ms
+bool initialSwitch4State = false;
+bool lastSwitch4State = false;
+
+// Variables pour le contrôle DMX via interface web
+bool webDMXControlEnabled = false;        // true = interface web contrôle les lumières
+uint8_t myDMX[513] = {0};               // Buffer central pour toutes les valeurs DMX (web + DMX IN) - 1-indexé
+unsigned long lastWebDMXUpdate = 0;      // Timestamp de la dernière mise à jour web
+
+// Variables pour la configuration WiFi et ESP-NOW
+bool espnowEnabled = true;               // true = ESP-NOW activé, false = désactivé pour libérer WiFi
+bool connectToLocalWiFi = true;          // true = se connecter au réseau WiFi local même en mode DMX
+WiFiManager wifiManager;                 // Instance globale du WiFiManager
+
+// Système de presets DMX
+#define MAX_PRESETS 10                    // Nombre de presets (optimisé avec 100 canaux)
+#define PRESET_SIZE 100                   // Taille d'un preset (canaux DMX 1-100 seulement)
+#define EEPROM_PRESET_START 200           // Adresse de début des presets dans EEPROM (après OTA)
+// Chaque preset occupe 100 bytes dans EEPROM (canaux 1-100)
+// Preset 0: EEPROM[200-299], Preset 1: EEPROM[300-399], ..., Preset 9: EEPROM[1100-1199]
+// Total utilisé: 1200 bytes (< 2048 bytes disponibles) ✅
+
+// Variables pour les opérations EEPROM différées (éviter les plantages dans les callbacks HTTP)
+volatile bool pendingSavePreset = false;
+volatile bool pendingLoadPreset = false;
+volatile int pendingPresetId = -1;
+
+// Note: Le switch 1 est utilisé au démarrage pour la sélection du mode
+// Déclarations forward des fonctions helper
+void safeSerialPrint(const char* message);
+void safeSerialPrintln(const char* message);
+void safeSerialPrint(int value);
+void safeSerialPrintln(int value);
+
+void sendOTAUpdateCommand(const uint8_t* targetMac = nullptr) ;
+void configureWiFiForOTA();
+bool loadOTACredentials(String& ssid, String& password);
+void saveOTACredentials(const String& ssid, const String& password);
+void markEmitterOTAPending();
+void clearEmitterOTAPending();
+bool isEmitterOTAPending();
+void executeEmitterOTAUpdate();
+void configureWiFiForEmitterOTA();
+
+// Nouvelles fonctions pour OTA dual (firmware + LittleFS)
+void markOTAUpdateType(uint8_t updateType);  // 0=firmware only, 1=firmware+littlefs
+uint8_t getOTAUpdateType();
+void markLittleFSPending();
+void clearLittleFSPending();
+bool isLittleFSPending();
+void executeLittleFSOTAUpdate();  
+
+
+void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status)
+{
+  // Protection contre les adresses nulles
+  if (!mac_addr) {
+    return;
+  }
+  
+  // Compteurs de diagnostic (optionnel)
+  static unsigned long successCount = 0;
+  static unsigned long failCount = 0;
+  static unsigned long lastDiagnostic = 0;
+  
+  if (status == ESP_NOW_SEND_SUCCESS) {
+    successCount++;
+  } else {
+    failCount++;
+  }
+  
+  // Affichage des stats toutes les minutes en cas de problème
+  if (millis() - lastDiagnostic > 60000 && failCount > 0) {
+    safeSerialPrint("ESP-NOW Stats - Success: ");
+    safeSerialPrint(successCount);
+    safeSerialPrint(", Fail: ");
+    safeSerialPrintln(failCount);
+    lastDiagnostic = millis();
+  }
+}
+
+// Structure pour le message d'animation reçu de l'onirigun
+typedef struct {
+  uint8_t type;            // 0xA0 = animation trigger
+  uint8_t animationNumber; // numéro d'animation à déclencher
+} AnimationTriggerMessage;
+
+// Variables d'état pour l'animation spéciale
+bool animationActive = false;
+unsigned long animationStartTime = 0;
+uint8_t currentAnimation = 0;
+const unsigned long ANIMATION_DURATION = 2000; // 2 secondes
+
+// Variables pour le fade-in après animation
+const unsigned long POST_ANIMATION_FADE_IN_TIME = 3000; // 3 secondes
+bool postAnimationFadeActive = false;
+unsigned long postAnimationFadeStartTime = 0;
+
+// Variables de diagnostic ArtNet
+unsigned long artnetFrameCount = 0;
+unsigned long lastArtnetInfo = 0;
+
+static unsigned long lastArtnetSend = 0;
+static unsigned long lastDisplayUpdate = 0;
+static unsigned long lastMemCheck = 0;
+
+// Variables de diagnostic ESP-NOW
+int espnowErrorCount = 0;
+int artnetErrorCount = 0;  // Compteur d'erreurs spécifiques au mode ArtNet
+int artnetCycleCount = 0;  // Compteur de cycles ArtNet pour diagnostic
+bool disableSerialInArtNet = false;  // Option pour désactiver Serial en mode ArtNet
+
+// Fonctions helper pour les messages Serial (désactivés en mode ArtNet)
+void safeSerialPrint(const char* message) {
+  if (mode != ARTNETMODE || !disableSerialInArtNet) {
+    Serial.print(message);
+  }
+}
+
+void safeSerialPrintln(const char* message) {
+  if (mode != ARTNETMODE || !disableSerialInArtNet) {
+    Serial.println(message);
+  }
+}
+
+void safeSerialPrint(int value) {
+  if (mode != ARTNETMODE || !disableSerialInArtNet) {
+    Serial.print(value);
+  }
+}
+
+void safeSerialPrintln(int value) {
+  if (mode != ARTNETMODE || !disableSerialInArtNet) {
+    Serial.println(value);
+  }
+}
+
+// Système de menu
+enum MenuState {
+  MENU_MAIN,
+  MENU_OFFSET,
+  MENU_WIFI_SETUP,
+  MENU_LEDS_CONFIG,
+  MENU_STATUS,
+  MENU_REMOTE_RECV_SETUP,
+  MENU_OTA_UPDATE,
+  MENU_OTA_SELECT,
+  MENU_GROUPS_SETUP,
+  MENU_RECEIVER_CONFIG,  // Configuration d'un récepteur sélectionné
+  MENU_OTA_CONFIRM,
+  MENU_EMITTER_OTA_WIFI, // Menu pour choisir WiFi existant ou portail captif pour OTA émetteur
+  MENU_RUNNING
+};
+
+MenuState currentMenu = MENU_RUNNING;
+int menuSelection = 0;
+bool menuChanged = true;
+
+// Variables pour les credentials WiFi temporaires (OTA)
+String tempSSID = "";
+String tempPassword = "";
+bool otaWiFiConfigured = false;
+
+// Variables pour la gestion des boutons
+bool buttonStates[4] = {false, false, false, false};
+bool lastButtonStates[4] = {false, false, false, false};
+unsigned long lastButtonPress[4] = {0, 0, 0, 0};
+const unsigned long DEBOUNCE_DELAY = 200; // 200ms debounce
+
+// Variables pour l'incrémentation rapide des valeurs numériques
+unsigned long buttonHoldStart[4] = {0, 0, 0, 0}; // Timestamp du début d'appui long
+bool buttonHeld[4] = {false, false, false, false}; // État d'appui long
+const unsigned long HOLD_THRESHOLD = 1000; // 1 seconde pour activer l'incrémentation rapide
+const unsigned long FAST_INCREMENT_INTERVAL = 100; // 100ms entre chaque incrémentation rapide
+
+// Adresses EEPROM
+#define EEPROM_DMX_UNIVERSE 0     // 4 bytes (int)
+#define EEPROM_DMX_OFFSET 4      // 4 bytes (int)
+#define EEPROM_MAX_LEDS 8        // 4 bytes (int) - nombre de LEDs
+#define EEPROM_SETUP_TUBE_NUMBER 12  // 4 bytes (int) - numéro de tube
+#define EEPROM_INITIALIZED 16    // 1 byte (marqueur d'initialisation)
+#define EEPROM_FORCE_WIFI_CONFIG 17  // 1 byte (flag pour forcer config WiFi)
+#define EEPROM_OTA_SSID_LENGTH 18    // 1 byte (longueur SSID OTA)
+#define EEPROM_OTA_SSID 19           // 32 bytes (SSID OTA)
+#define EEPROM_OTA_PASSWORD_LENGTH 51 // 1 byte (longueur password OTA)
+#define EEPROM_OTA_PASSWORD 52       // 63 bytes (password OTA)
+#define EEPROM_OTA_PENDING 115       // 1 byte (flag OTA en attente pour l'émetteur)
+#define EEPROM_OTA_LITTLEFS_PENDING 116  // 1 byte (flag OTA LittleFS en attente après firmware)
+#define EEPROM_OTA_UPDATE_TYPE 117   // 1 byte (type de mise à jour: 0=firmware only, 1=firmware+littlefs)
+#define EEPROM_ESPNOW_ENABLED 118    // 1 byte (ESP-NOW activé/désactivé)
+#define EEPROM_CONNECT_LOCAL_WIFI 119 // 1 byte (connexion WiFi locale activée/désactivée)
+
+// Tailles maximales pour les credentials WiFi OTA
+#define MAX_SSID_LENGTH 32
+#define MAX_PASSWORD_LENGTH 63
+
+int setupMode = 0;
+int setupTubeNumber = 0;
+int hueOffset = 0;
+
+struct Color
+{ // type utilisé par la fonction convertToColor
+  uint8_t r;
+  uint8_t g;
+  uint8_t b;
+};
+
+Color convertToColor(uint8_t index)
+{ // fonction permettant de mapper les couleurs de manière continue sur 256 valeurs (pour pouvoir utilier un seul canal DMX pour représenter une couleur dans certains modes)
+  Color color;
+
+  if (index < 85)
+  {
+    color.r = index * 3;
+    color.g = 255 - index * 3;
+    color.b = 0;
+  }
+  else if (index < 170)
+  {
+    index -= 85;
+    color.r = 255 - index * 3;
+    color.g = 0;
+    color.b = index * 3;
+  }
+  else
+  {
+    index -= 170;
+    color.r = 0;
+    color.g = index * 3;
+    color.b = 255 - index * 3;
+  }
+
+  return color;
+}
+
+// Fonction pour vérifier si les données DMX ont changé
+bool checkDMXDataChanged() {
+  // En mode récepteur, pas de vérification DMX (on ne lit pas de DMX)
+  if (!isTransmitterMode) {
+    return false;
+  }
+  
+  bool hasChanged = false;
+  
+  for (int i = 1; i <= 512; i++) { // DMX channels start at 1
+    uint8_t newValue = myDMXRead(i);
+    if (abs(lastDMXValues[i-1] - newValue) > CHANGE_THRESHOLD) {
+      hasChanged = true;
+    }
+    lastDMXValues[i-1] = newValue;
+  }
+  
+  return hasChanged;
+}
+
+// Fonction pour vérifier si les données ArtNet ont changé
+bool checkArtNetDataChanged() {
+  bool hasChanged = false;
+  
+  for (int i = 0; i < 512; i++) {
+    if (abs(lastArtNetValues[i] - artnetvalues[i]) > CHANGE_THRESHOLD) {
+      hasChanged = true;
+    }
+    lastArtNetValues[i] = artnetvalues[i];
+  }
+  
+  return hasChanged;
+}
+
+void DMX2LEDSTRIP()
+{
+  // Cette fonction ne doit être appelée qu'en mode émetteur
+  if (!isTransmitterMode) {
+    return;
+  }
+  
+  strip.clear();
+
+          setupMode = myDMXRead(1); // le canal 1 précise le mode des ledstrips
+
+  double ledDimmer;
+  int onLength;
+  int offLength;
+  double fxSpeed;
+  double speedFactor;
+  int ir = 3 * setupTubeNumber + 2;
+  int ig = 3 * setupTubeNumber + 3;
+  int ib = 3 * setupTubeNumber + 4;
+
+  int segmentLength;
+  
+  Color rgbcolor;
+
+// Offset utilisé par plusieurs modes
+if (setupMode != 1) {
+    hueOffset = 0;
+} 
+
+  switch (setupMode)
+  {
+  case 0: // Une seule couleur pour tous les pixels et tous les groupes. Les canaux 2 3 4 représentent les composantes R G B
+
+    for (int j = 0; j < activeLeds; j++)
+    {
+        strip.setPixelColor(j, myDMXRead(2), myDMXRead(3), myDMXRead(4));
+    }
+    strip.show();
+    break;
+
+case 1: // Mode Rainbow défilant avec contrôle du décalage, de la densité des couleurs (distance entre chaque couleur) et de la vitesse de défilement
+{
+    uint8_t colorDensity = myDMXRead(3)/2; // Canal 3 pour la densité des couleurs (distance entre pixels de même couleur)
+    uint8_t rainbowSpeed = myDMXRead(4); // Canal 4 pour la vitesse de déplacement
+    
+    // Calculer la densité des couleurs
+    uint8_t deltaHue = map(colorDensity, 0, 255, 1, 50); // Plus colorDensity est élevé, plus les couleurs sont espacées
+
+    // Générer un arc-en-ciel avec la densité contrôlée
+    strip.rainbow(hueOffset + (setupTubeNumber * myDMXRead(2)), deltaHue);
+
+    // Ajuster l'offset en fonction de la vitesse
+    hueOffset += map(rainbowSpeed, 0, 255, -5, 5); // Contrôle de la vitesse et de la direction (-5 à 5)
+
+    // Afficher les LEDs
+    strip.show();
+    break;
+}
+
+case 2: // Mode Rainbow avec intensité ajustable
+{
+    uint8_t colorDensity = myDMXRead(3) / 2; // Canal 3 pour la densité des couleurs (distance entre pixels de même couleur)
+    uint8_t rainbowSpeed = myDMXRead(4);    // Canal 4 pour la vitesse de déplacement
+    uint8_t intensity = myDMXRead(5);       // Canal 5 pour l'intensité générale des LEDs (0–255)
+
+    // Calculer la densité des couleurs
+    uint8_t deltaHue = map(colorDensity, 0, 255, 1, 50); // Plus colorDensity est élevé, plus les couleurs sont espacées
+
+    // Générer un arc-en-ciel avec la densité contrôlée
+    strip.rainbow(hueOffset + (setupTubeNumber * myDMXRead(2)), deltaHue);
+
+    // Appliquer l'intensité générale
+    for (int i = 0; i < activeLeds; i++) {
+        strip.setPixelColor(i, strip.getPixelColor(i) * (255 - intensity) / 255); // Réduire la luminosité en fonction de l'intensité
+    }
+
+    // Ajuster l'offset en fonction de la vitesse
+    hueOffset += map(rainbowSpeed, 0, 255, -5, 5); // Contrôle de la vitesse et de la direction (-5 à 5)
+
+    // Afficher les LEDs
+    strip.show();
+    break;
+}
+
+  case 6: // Chaque groupe a une couleur unique pour tous ses pixels. Cette couleur est définie par trois canaux représentant ses valeurs RGB. 
+         // Groupe 0 : RGB = 2 3 4, groupe 1 : RGB = 5 6 7, etc. 
+    for (int j = 0; j < activeLeds; j++)
+    {
+      strip.setPixelColor(j, myDMXRead(ir), myDMXRead(ig), myDMXRead(ib));
+    }
+    strip.show();
+    break;
+
+  case 255: // affichage du numéro de groupe
+    for (int j = 0; j < setupTubeNumber; j++)
+    {
+      strip.setPixelColor(10 * j, 255, 0, 0);
+    }
+    strip.show();
+    break;
+
+  default:     
+    for (int j = 0; j < activeLeds; j++)
+    {
+        strip.setPixelColor(j, myDMXRead(2), myDMXRead(3), myDMXRead(4));
+    }
+    strip.show();
+    break;
+  }
+  
+  delay(5);
+}
+
+void ARTNET2LEDSTRIP()
+{
+  artnetCycleCount++; // Incrémenter le compteur de cycles
+
+  strip.clear();
+
+  // Protection contre les débordements de tableau
+  if (artnetvalues == nullptr) {
+    safeSerialPrintln("Erreur: artnetvalues est null");
+    artnetErrorCount++;
+    return;
+  }
+
+  setupMode = artnetvalues[0]; // le canal 1 précise le mode des ledstrips
+
+  double ledDimmer;
+  int onLength;
+  int offLength;
+  double fxSpeed;
+  double speedFactor;
+  int ir = 3 * setupTubeNumber + 1;
+  int ig = 3 * setupTubeNumber + 2;
+  int ib = 3 * setupTubeNumber + 3;
+
+  int segmentLength;
+  
+  Color rgbcolor;
+
+// Offset utilisé par plusieurs modes
+if (setupMode != 1) {
+    hueOffset = 0;
+} 
+
+  switch (setupMode)
+  {
+  case 0: // Une seule couleur pour tous les pixels et tous les groupes. Les canaux 2 3 4 représentent les composantes R G B
+
+    for (int j = 0; j < activeLeds; j++)
+    {
+        // Protection contre les débordements de tableau
+        uint8_t r = (1 < 512) ? artnetvalues[1] : 0;
+        uint8_t g = (2 < 512) ? artnetvalues[2] : 0;
+        uint8_t b = (3 < 512) ? artnetvalues[3] : 0;
+        strip.setPixelColor(j, r, g, b);
+    }
+    strip.show();
+    break;
+
+case 1: // Mode Rainbow défilant avec contrôle du décalage, de la densité des couleurs (distance entre chaque couleur) et de la vitesse de défilement
+{
+    // Protection contre les débordements de tableau
+    uint8_t colorDensity = (2 < 512) ? artnetvalues[2]/2 : 0; // Canal 3 pour la densité des couleurs (distance entre pixels de même couleur)
+    uint8_t rainbowSpeed = (3 < 512) ? artnetvalues[3] : 0; // Canal 4 pour la vitesse de déplacement
+
+    // Calculer la densité des couleurs
+    uint8_t deltaHue = map(colorDensity, 0, 255, 1, 50); // Plus colorDensity est élevé, plus les couleurs sont espacées
+
+    // Générer un arc-en-ciel avec la densité contrôlée
+    uint8_t rainbowOffset = (2 < 512) ? artnetvalues[1] : 0;
+    strip.rainbow(hueOffset + (setupTubeNumber * rainbowOffset), deltaHue);
+
+    // Ajuster l'offset en fonction de la vitesse
+    hueOffset += map(rainbowSpeed, 0, 255, -5, 5); // Contrôle de la vitesse et de la direction (-5 à 5)
+
+    // Afficher les LEDs
+    strip.show();
+    break;
+}
+
+case 2: // Mode Rainbow avec intensité ajustable
+{
+    // Protection contre les débordements de tableau
+    uint8_t colorDensity = (2 < 512) ? artnetvalues[2] / 2 : 0; // Canal 3 pour la densité des couleurs (distance entre pixels de même couleur)
+    uint8_t rainbowSpeed = (3 < 512) ? artnetvalues[3] : 0;    // Canal 4 pour la vitesse de déplacement
+    uint8_t intensity = (4 < 512) ? artnetvalues[4] : 0;       // Canal 5 pour l'intensité générale des LEDs (0–255)
+
+    // Calculer la densité des couleurs
+    uint8_t deltaHue = map(colorDensity, 0, 255, 1, 50); // Plus colorDensity est élevé, plus les couleurs sont espacées
+
+    // Générer un arc-en-ciel avec la densité contrôlée
+    uint8_t rainbowOffset = (1 < 512) ? artnetvalues[1] : 0;
+    strip.rainbow(hueOffset + (setupTubeNumber * rainbowOffset), deltaHue);
+
+    // Appliquer l'intensité générale
+    for (int i = 0; i < activeLeds; i++) {
+        strip.setPixelColor(i, strip.getPixelColor(i) * (255 - intensity) / 255); // Réduire la luminosité en fonction de l'intensité
+    }
+
+    // Ajuster l'offset en fonction de la vitesse
+    hueOffset += map(rainbowSpeed, 0, 255, -5, 5); // Contrôle de la vitesse et de la direction (-5 à 5)
+
+    // Afficher les LEDs
+    strip.show();
+    break;
+}
+
+  case 6: // Chaque groupe a une couleur unique pour tous ses pixels. Cette couleur est définie par trois canaux représentant ses valeurs RGB. 
+         // Groupe 0 : RGB = 2 3 4, groupe 1 : RGB = 5 6 7, etc. 
+    for (int j = 0; j < activeLeds; j++)
+    {
+      // Protection contre les débordements de tableau
+      uint8_t r = (ir < 512) ? artnetvalues[ir] : 0;
+      uint8_t g = (ig < 512) ? artnetvalues[ig] : 0;
+      uint8_t b = (ib < 512) ? artnetvalues[ib] : 0;
+      strip.setPixelColor(j, r, g, b);
+    }
+    strip.show();
+    break;
+
+  case 255: // affichage du numéro de groupe
+    for (int j = 0; j < setupTubeNumber; j++)
+    {
+      // Protection contre les débordements de LED
+      int ledIndex = 10 * j;
+      if (ledIndex < activeLeds) {
+        strip.setPixelColor(ledIndex, 255, 0, 0);
+      }
+    }
+    strip.show();
+    break;
+
+  default:     
+    for (int j = 0; j < activeLeds; j++)
+    {
+        // Protection contre les débordements de tableau
+        uint8_t r = (1 < 512) ? artnetvalues[1] : 0;
+        uint8_t g = (2 < 512) ? artnetvalues[2] : 0;
+        uint8_t b = (3 < 512) ? artnetvalues[3] : 0;
+        strip.setPixelColor(j, r, g, b);
+    }
+    strip.show();
+    break;
+  }
+  
+  delay(5);
+}
+
+void DMX2LEDSTRIP_FromESPNOW()
+{
+  // Version de DMX2LEDSTRIP qui utilise les données reçues via ESP-NOW
+  strip.clear();
+
+  setupMode = receivedDMXData[0]; // le canal 1 précise le mode des ledstrips
+
+  double ledDimmer;
+  int onLength;
+  int offLength;
+  double fxSpeed;
+  double speedFactor;
+  int ir = 3 * setupTubeNumber + 1; // Index pour rouge (base 0 pour receivedDMXData)
+  int ig = 3 * setupTubeNumber + 2; // Index pour vert
+  int ib = 3 * setupTubeNumber + 3; // Index pour bleu
+
+  int segmentLength;
+  
+  Color rgbcolor;
+
+// Offset utilisé par plusieurs modes
+if (setupMode != 1) {
+    hueOffset = 0;
+} 
+
+  switch (setupMode)
+  {
+  case 0: // Une seule couleur pour tous les pixels et tous les groupes. Les canaux 2 3 4 représentent les composantes R G B
+
+    for (int j = 0; j < activeLeds; j++)
+    {
+        strip.setPixelColor(j, receivedDMXData[1], receivedDMXData[2], receivedDMXData[3]);
+    }
+    strip.show();
+    break;
+
+case 1: // Mode Rainbow défilant avec contrôle du décalage, de la densité des couleurs (distance entre chaque couleur) et de la vitesse de défilement
+{
+    uint8_t colorDensity = receivedDMXData[2]/2; // Canal 3 pour la densité des couleurs (distance entre pixels de même couleur)
+    uint8_t rainbowSpeed = receivedDMXData[3]; // Canal 4 pour la vitesse de déplacement
+    
+    // Calculer la densité des couleurs
+    uint8_t deltaHue = map(colorDensity, 0, 255, 1, 50); // Plus colorDensity est élevé, plus les couleurs sont espacées
+
+    // Générer un arc-en-ciel avec la densité contrôlée
+    strip.rainbow(hueOffset + (setupTubeNumber * receivedDMXData[1]), deltaHue);
+
+    // Ajuster l'offset en fonction de la vitesse
+    hueOffset += map(rainbowSpeed, 0, 255, -5, 5); // Contrôle de la vitesse et de la direction (-5 à 5)
+
+    // Afficher les LEDs
+    strip.show();
+    break;
+}
+
+case 2: // Mode Rainbow avec intensité ajustable
+{
+    uint8_t colorDensity = receivedDMXData[2] / 2; // Canal 3 pour la densité des couleurs (distance entre pixels de même couleur)
+    uint8_t rainbowSpeed = receivedDMXData[3];    // Canal 4 pour la vitesse de déplacement
+    uint8_t intensity = receivedDMXData[4];       // Canal 5 pour l'intensité générale des LEDs (0–255)
+
+    // Calculer la densité des couleurs
+    uint8_t deltaHue = map(colorDensity, 0, 255, 1, 50); // Plus colorDensity est élevé, plus les couleurs sont espacées
+
+    // Générer un arc-en-ciel avec la densité contrôlée
+    strip.rainbow(hueOffset + (setupTubeNumber * receivedDMXData[1]), deltaHue);
+
+    // Appliquer l'intensité générale
+    for (int i = 0; i < activeLeds; i++) {
+        strip.setPixelColor(i, strip.getPixelColor(i) * (255 - intensity) / 255); // Réduire la luminosité en fonction de l'intensité
+    }
+
+    // Ajuster l'offset en fonction de la vitesse
+    hueOffset += map(rainbowSpeed, 0, 255, -5, 5); // Contrôle de la vitesse et de la direction (-5 à 5)
+
+    // Afficher les LEDs
+    strip.show();
+    break;
+}
+
+  case 6: // Chaque groupe a une couleur unique pour tous ses pixels. Cette couleur est définie par trois canaux représentant ses valeurs RGB. 
+         // Groupe 0 : RGB = 2 3 4, groupe 1 : RGB = 5 6 7, etc. 
+    for (int j = 0; j < activeLeds; j++)
+    {
+      uint8_t r = (ir < 512) ? receivedDMXData[ir] : 0;
+      uint8_t g = (ig < 512) ? receivedDMXData[ig] : 0;
+      uint8_t b = (ib < 512) ? receivedDMXData[ib] : 0;
+      strip.setPixelColor(j, r, g, b);
+    }
+    strip.show();
+    break;
+
+  case 255: // affichage du numéro de groupe
+    for (int j = 0; j < setupTubeNumber; j++)
+    {
+      int ledIndex = 10 * j;
+      if (ledIndex < activeLeds) {
+        strip.setPixelColor(ledIndex, 255, 0, 0);
+      }
+    }
+    strip.show();
+    break;
+
+  default:     
+    for (int j = 0; j < activeLeds; j++)
+    {
+        strip.setPixelColor(j, receivedDMXData[1], receivedDMXData[2], receivedDMXData[3]);
+    }
+    strip.show();
+    break;
+  }
+  
+  delay(5);
+}
+
+// Callback de réception ESP-NOW
+void OnDataRecv(const uint8_t *mac, const uint8_t *incomingData, int len) {
+  // En mode récepteur, traiter les paquets DMX ESP-NOW
+  if (!isTransmitterMode) {
+    // Vérification de la taille d'un paquet DMX
+    if (len == sizeof(struct_dmx_packet)) {
+      struct_dmx_packet receivedPacket;
+      memcpy(&receivedPacket, incomingData, sizeof(receivedPacket));
+      
+      // Vérifier la signature pour valider le paquet
+      if (receivedPacket.data[0] == SIGNATURE_A && 
+          receivedPacket.data[1] == SIGNATURE_B && 
+          receivedPacket.data[2] == SIGNATURE_C) {
+        
+        // Copier les données DMX dans le buffer selon le numéro de bloc
+        int startIndex = receivedPacket.blockNumber * 128;
+        if (startIndex < 512) {
+          int copyLength = min(128, 512 - startIndex);
+          memcpy(&receivedDMXData[startIndex], receivedPacket.dmxvalues, copyLength);
+          newESPNOWDataReceived = true;
+          lastESPNOWDataTime = millis();
+          
+          // Compter seulement les trames complètes (bloc 0)
+          if (receivedPacket.blockNumber == 0) {
+            totalESPNOWFramesReceived++;
+          }
+          
+
+        }
+      }
+    }
+    return; // En mode récepteur, ne pas traiter les autres types de messages
+  }
+  
+  // En mode émetteur, traiter les réponses MAC pour la découverte des récepteurs
+  if (isTransmitterMode && len == sizeof(struct_dmx_packet)) {
+    struct_dmx_packet receivedPacket;
+    memcpy(&receivedPacket, incomingData, sizeof(receivedPacket));
+    
+    // Vérifier si c'est une réponse MAC
+    if (receivedPacket.data[0] == SIGNATURE_A && 
+        receivedPacket.data[1] == SIGNATURE_B && 
+        receivedPacket.data[2] == SIGNATURE_C &&
+        receivedPacket.data[3] == RESPONSE_MAC_CMD) {
+      
+      // Extraire le numéro de groupe de la réponse MAC (data[10] dans la réponse)
+      uint8_t groupNumber = receivedPacket.data[10];
+      
+      // Ajouter le récepteur à la liste (MAC est dans l'adresse source)
+      if (addDiscoveredReceiver(mac, groupNumber)) {
+        Serial.printf("Nouveau récepteur découvert: %s (Groupe: %d)\n", getMACString(mac).c_str(), groupNumber);
+      }
+      return; // Ne pas traiter comme message d'animation
+    }
+  }
+  
+  // En mode émetteur, traiter les messages d'animation (comportement original)
+  if (len == sizeof(AnimationTriggerMessage)) {
+    AnimationTriggerMessage msg;
+    memcpy(&msg, incomingData, sizeof(msg));
+    
+    // Vérification du type pour éviter les données corrompues
+    if (msg.type == 0xA0) {
+      animationActive = true;
+      animationStartTime = millis();
+      currentAnimation = msg.animationNumber;
+      postAnimationFadeActive = false; // Arrêter tout fade-in en cours
+      Serial.print("Animation spéciale demandée : ");
+      Serial.println(currentAnimation);
+    }
+  }
+}
+
+// ========== FONCTIONS DÉCOUVERTE RÉCEPTEURS ==========
+
+// Fonction pour initialiser la liste des récepteurs découverts
+void initDiscoveredReceivers() {
+  for (int i = 0; i < MAX_RECEIVERS; i++) {
+    discoveredReceivers[i].isValid = false;
+    discoveredReceivers[i].lastSeen = 0;
+  }
+  receiverCount = 0;
+  selectedReceiver = 0;
+  discoveryActive = false;
+  discoveryComplete = false;
+}
+
+// Fonction pour ajouter un récepteur à la liste (évite les doublons)
+bool addDiscoveredReceiver(const uint8_t* macAddress, uint8_t groupNumber) {
+  // Vérifier si cette MAC existe déjà
+  for (int i = 0; i < receiverCount; i++) {
+    if (discoveredReceivers[i].isValid && 
+        memcmp(discoveredReceivers[i].macAddress, macAddress, 6) == 0) {
+      // MAC déjà présente, mettre à jour le timestamp et le groupe
+      discoveredReceivers[i].lastSeen = millis();
+      discoveredReceivers[i].groupNumber = groupNumber; // Mise à jour du groupe
+      return false; // Pas un nouveau récepteur
+    }
+  }
+  
+  // Nouvelle MAC, l'ajouter si on a de la place
+  if (receiverCount < MAX_RECEIVERS) {
+    memcpy(discoveredReceivers[receiverCount].macAddress, macAddress, 6);
+    discoveredReceivers[receiverCount].isValid = true;
+    discoveredReceivers[receiverCount].lastSeen = millis();
+    discoveredReceivers[receiverCount].groupNumber = groupNumber; // Stocker le groupe
+    receiverCount++;
+    return true; // Nouveau récepteur ajouté
+  }
+  
+  return false; // Plus de place
+}
+
+// Fonction pour démarrer la découverte des récepteurs
+void startReceiversDiscovery() {
+  Serial.println("Début découverte des récepteurs...");
+  
+  initDiscoveredReceivers();
+  discoveryActive = true;
+  discoveryComplete = false;
+  discoveryStartTime = millis();
+  lastDiscoveryRequest = 0; // Forcer envoi immédiat
+}
+
+// Fonction pour envoyer une demande de MAC en broadcast
+void sendMACRequest() {
+  struct_dmx_packet packet;
+  
+  // Préparer le paquet avec signature et commande
+  packet.data[0] = SIGNATURE_A;
+  packet.data[1] = SIGNATURE_B;
+  packet.data[2] = SIGNATURE_C;
+  packet.data[3] = REQUEST_MAC_CMD;
+  
+  // Remplir le reste avec des zéros
+  for (int i = 4; i < sizeof(packet.data); i++) {
+    packet.data[i] = 0;
+  }
+  
+  // Envoyer en broadcast
+  esp_err_t result = esp_now_send(broadcastAddress, (uint8_t*)&packet, sizeof(packet));
+  
+  if (result == ESP_OK) {
+    Serial.println("Demande MAC envoyée");
+  } else {
+    Serial.printf("Erreur envoi MAC request: %d\n", result);
+  }
+}
+
+// Fonction pour traiter la découverte (appelée depuis la loop)
+void processReceiversDiscovery() {
+  if (!discoveryActive) return;
+  
+  unsigned long currentTime = millis();
+  
+  // Forcer la mise à jour de l'affichage toutes les 300ms pendant la découverte
+  static unsigned long lastDisplayForce = 0;
+  if (currentTime - lastDisplayForce >= 300) {
+    menuChanged = true; // Force la mise à jour de l'écran pour l'animation
+    lastDisplayForce = currentTime;
+  }
+  
+  // Envoyer une demande toutes les 500ms
+  if (currentTime - lastDiscoveryRequest >= 500) {
+    sendMACRequest();
+    lastDiscoveryRequest = currentTime;
+  }
+  
+  // Conditions d'arrêt optimisées :
+  // 1. Après 4 secondes max (sécurité)
+  // 2. Si aucun récepteur après 3 secondes
+  // 3. Si des récepteurs trouvés ET pas de nouveau depuis 2 secondes (au lieu de 3)
+  if (currentTime - discoveryStartTime >= 4000 || 
+      (receiverCount == 0 && currentTime - discoveryStartTime >= 3000) ||
+      (receiverCount > 0 && currentTime - discoveredReceivers[receiverCount-1].lastSeen >= 2000)) {
+    discoveryActive = false;
+    discoveryComplete = true;
+    Serial.printf("Découverte terminée: %d récepteurs trouvés\n", receiverCount);
+    
+    // Auto-sélection du premier récepteur si des récepteurs ont été trouvés
+    if (receiverCount > 0) {
+      selectedReceiver = 0; // Sélectionner le premier
+      updateReceiverPreview(selectedReceiver); // Démarrer immédiatement la prévisualisation
+      Serial.printf("Auto-sélection du premier récepteur: %s\n", getMACString(discoveredReceivers[0].macAddress).c_str());
+    }
+    
+    // Forcer la mise à jour de l'affichage pour passer à la liste
+    menuChanged = true;
+  }
+}
+
+// Fonction pour obtenir l'adresse MAC sous forme de chaîne
+String getMACString(const uint8_t* macAddress) {
+  char macStr[18];
+  sprintf(macStr, "%02X:%02X:%02X:%02X:%02X:%02X", 
+          macAddress[0], macAddress[1], macAddress[2], 
+          macAddress[3], macAddress[4], macAddress[5]);
+  return String(macStr);
+}
+
+// ========== FONCTIONS CONFIGURATION RÉCEPTEURS ==========
+
+// Fonction pour envoyer une commande d'entrée en setup à distance
+void sendEnterRemoteSetup(const uint8_t* targetMac) {
+  struct_dmx_packet packet;
+  
+  // Préparer le paquet avec signature et commande
+  packet.data[0] = SIGNATURE_A;
+  packet.data[1] = SIGNATURE_B;
+  packet.data[2] = SIGNATURE_C;
+  packet.data[3] = ENTER_REMOTE_SETUP_CMD;
+  
+  // Ajouter l'adresse MAC du destinataire
+  memcpy(&packet.data[4], targetMac, 6);
+  
+  // Remplir le reste avec des zéros
+  for (int i = 10; i < sizeof(packet.data); i++) {
+    packet.data[i] = 0;
+  }
+  
+  // Numéro de bloc = 255 pour indiquer que c'est un paquet de commande
+  packet.blockNumber = 255;
+  memset(packet.dmxvalues, 0, sizeof(packet.dmxvalues));
+  
+  // Envoyer en broadcast (mais avec adresse MAC ciblée dans les données)
+  esp_err_t result = esp_now_send(broadcastAddress, (uint8_t*)&packet, sizeof(packet));
+  
+  if (result == ESP_OK) {
+    Serial.printf("Commande ENTER_REMOTE_SETUP envoyée à %s\n", getMACString(targetMac).c_str());
+  } else {
+    Serial.printf("Erreur envoi ENTER_REMOTE_SETUP: %d\n", result);
+  }
+}
+
+// Fonction pour envoyer une commande de sortie du setup à distance
+void sendExitRemoteSetup(const uint8_t* targetMac) {
+  struct_dmx_packet packet;
+  
+  // Préparer le paquet avec signature et commande
+  packet.data[0] = SIGNATURE_A;
+  packet.data[1] = SIGNATURE_B;
+  packet.data[2] = SIGNATURE_C;
+  packet.data[3] = EXIT_REMOTE_SETUP_CMD;
+  
+  // Ajouter l'adresse MAC du destinataire
+  memcpy(&packet.data[4], targetMac, 6);
+  
+  // Remplir le reste avec des zéros
+  for (int i = 10; i < sizeof(packet.data); i++) {
+    packet.data[i] = 0;
+  }
+  
+  // Numéro de bloc = 255 pour indiquer que c'est un paquet de commande
+  packet.blockNumber = 255;
+  memset(packet.dmxvalues, 0, sizeof(packet.dmxvalues));
+  
+  // Envoyer en broadcast (mais avec adresse MAC ciblée dans les données)
+  esp_err_t result = esp_now_send(broadcastAddress, (uint8_t*)&packet, sizeof(packet));
+  
+  if (result == ESP_OK) {
+    Serial.printf("Commande EXIT_REMOTE_SETUP envoyée à %s\n", getMACString(targetMac).c_str());
+  } else {
+    Serial.printf("Erreur envoi EXIT_REMOTE_SETUP: %d\n", result);
+  }
+}
+
+// Fonction pour envoyer une commande de définition du numéro de groupe
+void sendSetGroupNumber(const uint8_t* targetMac, uint8_t groupNumber) {
+  struct_dmx_packet packet;
+  
+  // Préparer le paquet avec signature et commande
+  packet.data[0] = SIGNATURE_A;
+  packet.data[1] = SIGNATURE_B;
+  packet.data[2] = SIGNATURE_C;
+  packet.data[3] = SET_GROUP_NUMBER_CMD;
+  
+  // Ajouter l'adresse MAC du destinataire
+  memcpy(&packet.data[4], targetMac, 6);
+  
+  // Ajouter le numéro de groupe
+  packet.data[10] = groupNumber;
+  
+  // Remplir le reste avec des zéros
+  for (int i = 11; i < sizeof(packet.data); i++) {
+    packet.data[i] = 0;
+  }
+  
+  // Numéro de bloc = 255 pour indiquer que c'est un paquet de commande
+  packet.blockNumber = 255;
+  memset(packet.dmxvalues, 0, sizeof(packet.dmxvalues));
+  
+  // Envoyer en broadcast (mais avec adresse MAC ciblée dans les données)
+  esp_err_t result = esp_now_send(broadcastAddress, (uint8_t*)&packet, sizeof(packet));
+  
+  if (result == ESP_OK) {
+    Serial.printf("Commande SET_GROUP_NUMBER (%d) envoyée à %s\n", groupNumber, getMACString(targetMac).c_str());
+  } else {
+    Serial.printf("Erreur envoi SET_GROUP_NUMBER: %d\n", result);
+  }
+}
+
+// Fonction pour envoyer une commande de redémarrage à tous les récepteurs (PANIC!)
+void sendPanicRestart() {
+  Serial.println("========== ENVOI COMMANDE PANIC RESTART ==========");
+  
+  struct_dmx_packet packet;
+  
+  // Effacer le paquet
+  memset(&packet, 0, sizeof(packet));
+  
+  // Préparer l'en-tête du paquet
+  packet.data[0] = SIGNATURE_A;
+  packet.data[1] = SIGNATURE_B;
+  packet.data[2] = SIGNATURE_C;
+  packet.data[3] = PANIC_RESTART_CMD;
+  
+  // Envoyer en broadcast à tous les récepteurs
+  esp_err_t result = esp_now_send(broadcastAddress, (uint8_t*)&packet, sizeof(packet));
+  
+  if (result == ESP_OK) {
+    Serial.println("Commande PANIC RESTART envoyée à tous les récepteurs");
+    
+    // Message de confirmation sur l'écran
+    display.clearDisplay();
+    display.setCursor(0, 0);
+    display.println(F("==== PANIC! ===="));
+    display.println();
+    display.println(F("Restarting all"));
+    display.println(F("receivers..."));
+    display.println();
+    display.println(F("Command sent!"));
+    display.display();
+    
+    delay(2000); // Laisser le temps de voir le message
+    menuChanged = true; // Forcer rafraîchissement
+    
+  } else {
+    Serial.printf("Erreur envoi PANIC RESTART: %d\n", result);
+  }
+  
+  Serial.println("========== FIN ENVOI PANIC RESTART ==========");
+}
+
+// ========== FONCTION PRÉVISUALISATION RÉCEPTEURS ==========
+
+// Fonction pour gérer la prévisualisation lors de la navigation dans la liste
+void updateReceiverPreview(int newSelectedIndex) {
+  // Si on a un récepteur actuellement prévisualisé, l'arrêter
+  if (previewedReceiverIndex >= 0 && previewedReceiverIndex < receiverCount) {
+    sendExitRemoteSetup(discoveredReceivers[previewedReceiverIndex].macAddress);
+    Serial.printf("Arrêt prévisualisation: %s\n", getMACString(discoveredReceivers[previewedReceiverIndex].macAddress).c_str());
+  }
+  
+  // Mettre à jour l'index de prévisualisation
+  previewedReceiverIndex = newSelectedIndex;
+  
+  // Si le nouvel index est valide, démarrer la prévisualisation
+  if (previewedReceiverIndex >= 0 && previewedReceiverIndex < receiverCount) {
+    sendEnterRemoteSetup(discoveredReceivers[previewedReceiverIndex].macAddress);
+    Serial.printf("Début prévisualisation: %s\n", getMACString(discoveredReceivers[previewedReceiverIndex].macAddress).c_str());
+  }
+}
+
+// Fonction pour arrêter toute prévisualisation en cours
+void stopReceiverPreview() {
+  if (previewedReceiverIndex >= 0 && previewedReceiverIndex < receiverCount) {
+    sendExitRemoteSetup(discoveredReceivers[previewedReceiverIndex].macAddress);
+    Serial.printf("Arrêt prévisualisation: %s\n", getMACString(discoveredReceivers[previewedReceiverIndex].macAddress).c_str());
+  }
+  previewedReceiverIndex = -1;
+}
+
+// Fonctions pour l'interface utilisateur
+void initUserInterface();
+void updateDisplay();
+void updateDisplayNormal();
+
+// Fonctions pour le système de menu
+void readButtons();
+void handleMenuNavigation();
+void displayMenu();
+void saveConfigToEEPROM();
+void loadConfigFromEEPROM();
+
+// Fonction de diagnostic et réparation ESP-NOW
+void checkAndFixESPNOW();
+
+// Fonctions pour ArtNet et DMX
+void initArtNet();
+void initESPNOWForArtNet();
+void onDmxFrame(uint16_t universe, uint16_t length, uint8_t sequence, uint8_t *data);
+
+// Fonctions pour l'émission DMX manuelle (mode récepteur)
+void initDMXOutput();
+void sendDMXFrame(uint8_t *data, int length);
+void sendWebDataAsDMX();
+void handleReceiverMode();
+void DMX2LEDSTRIP_FromESPNOW();
+void handleLocalLEDs();
+
+// Fonctions pour vérifier les changements des switches
+void checkSwitch1StateChange();
+void checkSwitch3StateChange();
+
+void onDmxFrame(uint16_t universe, uint16_t length, uint8_t sequence, uint8_t *data)
+{
+  // Protection contre les données nulles
+  if (!data) {
+    return;
+  }
+  
+  // Limitation de la taille pour éviter les débordements
+  if (length > 512) {
+    length = 512;
+  }
+  
+  artnetFrameCount++; // Compteur de trames reçues
+  
+  // Copie sécurisée des données
+  for (int i = 0; i < length && i < 512; i++)
+  {
+    artnetvalues[i] = data[i];
+  }
+}
+
+// Tableau de couleurs RGB pour chaque animation (exemple avec 10 animations)
+const uint8_t animationColors[][3] = {
+  {255, 0, 50},      // Animation 0 : rose
+  {255, 0, 0},    // Animation 1 : rouge
+  {0, 255, 0},    // Animation 2 : vert
+  {0, 0, 255},    // Animation 3 : bleu
+  {255, 255, 0},  // Animation 4 : jaune
+  {0, 255, 255},  // Animation 5 : cyan
+  {255, 0, 255},  // Animation 6 : magenta
+  {255, 255, 255},// Animation 7 : blanc
+  {128, 0, 255},  // Animation 8 : violet
+  {255, 128, 0}   // Animation 9 : orange
+};
+const int NB_ANIMATIONS = sizeof(animationColors) / sizeof(animationColors[0]);
+
+void sendSpecialAnimation(uint8_t anim, unsigned long elapsedTime) {
+  // Calculer la luminosité pour le fondu (de 1.0 à 0.0)
+  float brightness = 1.0f - ((float)elapsedTime / (float)ANIMATION_DURATION);
+  brightness = constrain(brightness, 0.0f, 1.0f);
+
+  // Utilise la couleur RGB de la table pour remplir les canaux DMX par groupe de 3 (R,G,B)
+  uint8_t tempDMX[512] = {0};
+  uint8_t r = 0, g = 0, b = 0;
+  if (anim < NB_ANIMATIONS) {
+    r = animationColors[anim][0];
+    g = animationColors[anim][1];
+    b = animationColors[anim][2];
+  }
+
+  // Appliquer la luminosité
+  r = (uint8_t)((float)r * brightness);
+  g = (uint8_t)((float)g * brightness);
+  b = (uint8_t)((float)b * brightness);
+
+  tempDMX[0] = 0; // mode 0 : les canaux 1, 2, 3 sont utilisés pour la couleur
+  tempDMX[1] = r;
+  tempDMX[2] = g;
+  tempDMX[3] = b;
+  for (int i = 4; i < 512; i ++) {
+    tempDMX[i] = 0;    
+  }
+  
+  // Envoi en paquets de 128
+  for (int packetNumber = 0; packetNumber < 4; packetNumber++) {
+    outgoingDMXPacket.blockNumber = packetNumber;
+    for (int i = 0; i < 128; i++) {
+      outgoingDMXPacket.dmxvalues[i] = tempDMX[(packetNumber * 128) + i];
+    }
+    // Ajout de la signature dans chaque paquet
+    outgoingDMXPacket.data[0] = SIGNATURE_A;     // SIGNATURE_A
+    outgoingDMXPacket.data[1] = SIGNATURE_B;     // SIGNATURE_B  
+    outgoingDMXPacket.data[2] = SIGNATURE_C;     // SIGNATURE_C
+    esp_now_send(broadcastAddress, (uint8_t *)&outgoingDMXPacket, sizeof(outgoingDMXPacket));
+  }
+}
+
+// Initialisation de l'interface utilisateur
+void initUserInterface() {
+  // Configuration de l'I2C avec pins personnalisés
+  Wire.begin(OLED_SDA_PIN, OLED_SCL_PIN);
+  
+  // Initialisation de l'écran OLED
+  if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    safeSerialPrintln("Échec initialisation SSD1306");
+    for(;;); // Boucle infinie en cas d'erreur
+  }
+  
+  // Configuration initiale de l'écran
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0, 0);
+  display.println(F("PoulpyLights v3.1"));
+  display.print(F("FIRMWARE v"));  
+  display.println(VERSION);
+  display.print(F(VERSION_DATE));
+  
+  // Afficher la version LittleFS si disponible
+  if (LittleFS.begin(false)) { // false = ne pas formater si échoue
+    String littlefsVersion = readLittleFSVersion();
+    display.println();
+    display.print(F("LITTLEFS v"));
+    display.println(littlefsVersion);
+    
+    // Indicateur de cohérence des versions
+    if (littlefsVersion == String(VERSION)) {
+      display.print(F("✓ Sync"));
+    } else {
+      display.print(F("⚠ Diff"));
+    }
+  } else {
+    display.println();
+    display.print(F("LITTLEFS N/A"));
+  }
+  
+  display.display();
+  
+  // Configuration du pin pour le switch 1 (sélection mode)
+  pinMode(SWITCH_1_PIN, INPUT_PULLUP);
+  
+  // Configuration du pin pour le switch 2 (activation LEDs locales)
+  pinMode(SWITCH_2_PIN, INPUT_PULLUP);
+  
+  // Configuration du pin pour le switch 3 (mode émetteur/récepteur)
+  pinMode(SWITCH_3_PIN, INPUT_PULLUP);
+  
+  // Configuration des pins boutons
+  pinMode(BUTTON_1_PIN, INPUT_PULLUP); // MENU
+  pinMode(BUTTON_2_PIN, INPUT_PULLUP); // UP
+  pinMode(BUTTON_3_PIN, INPUT_PULLUP); // DOWN
+  pinMode(BUTTON_4_PIN, INPUT_PULLUP); // ENTER
+  
+  safeSerialPrintln("Interface utilisateur initialisée");
+}
+
+// Tableau des pins boutons pour faciliter les boucles
+const int buttonPins[4] = {BUTTON_1_PIN, BUTTON_2_PIN, BUTTON_3_PIN, BUTTON_4_PIN};
+
+// Lecture des boutons avec debouncing
+void readButtons() {
+  for (int i = 0; i < 4; i++) {
+    bool currentState = !digitalRead(buttonPins[i]); // Inversé car pull-up
+    
+    // Détection d'un appui (transition de false à true)
+    if (currentState && !lastButtonStates[i] && (millis() - lastButtonPress[i] > DEBOUNCE_DELAY)) {
+      buttonStates[i] = true;
+      lastButtonPress[i] = millis();
+      buttonHoldStart[i] = millis(); // Démarrer le chronomètre d'appui long
+      buttonHeld[i] = false;
+    } else if (currentState && lastButtonStates[i]) {
+      // Bouton maintenu appuyé
+      if (!buttonHeld[i] && (millis() - buttonHoldStart[i] > HOLD_THRESHOLD)) {
+        // Appui long détecté
+        buttonHeld[i] = true;
+      }
+      
+      if (buttonHeld[i] && (millis() - lastButtonPress[i] > FAST_INCREMENT_INTERVAL)) {
+        // Incrémentation rapide
+        buttonStates[i] = true;
+        lastButtonPress[i] = millis();
+      } else {
+        buttonStates[i] = false;
+      }
+    } else {
+      buttonStates[i] = false;
+      buttonHeld[i] = false;
+    }
+    
+    lastButtonStates[i] = currentState;
+  }
+}
+
+// Gestion de la navigation dans les menus
+void handleMenuNavigation() {
+  // Bouton 1 (MENU) - Basculer entre menu et mode running
+  if (buttonStates[0]) {
+    if (currentMenu == MENU_RUNNING) {
+      currentMenu = MENU_MAIN;
+      menuSelection = 0;
+    } else if (currentMenu == MENU_MAIN) {
+      // Depuis le menu SETUP, retour à l'écran principal
+      currentMenu = MENU_RUNNING;
+      saveConfigToEEPROM(); // Sauvegarder avant de quitter
+    } else if (currentMenu == MENU_RECEIVER_CONFIG) {
+      // Depuis RECEIVER_CONFIG, retourner à GROUPS_SETUP (pas au menu principal)
+      if (configuredReceiverIndex >= 0) {
+        // Mettre à jour le numéro de groupe et envoyer EXIT
+        discoveredReceivers[configuredReceiverIndex].groupNumber = editingGroupNumber;
+        sendExitRemoteSetup(discoveredReceivers[configuredReceiverIndex].macAddress);
+        configuredReceiverIndex = -1;
+        receiverConfigActive = false;
+      }
+      currentMenu = MENU_GROUPS_SETUP;
+      menuSelection = 0;
+    } else {
+      // Arrêter la prévisualisation si on quitte GROUPS_SETUP
+      if (currentMenu == MENU_GROUPS_SETUP) {
+        stopReceiverPreview();
+      }
+      
+      // Depuis tous les autres menus, retour au menu SETUP
+      currentMenu = MENU_MAIN;
+      menuSelection = 0;
+    }
+    menuChanged = true;
+  }
+  
+  // Bouton 2 (UP) - Naviguer vers le haut
+  if (buttonStates[1] && currentMenu != MENU_RUNNING) {
+    if (currentMenu == MENU_MAIN) {
+      menuSelection = (menuSelection > 0) ? menuSelection - 1 : 4; // 5 options dans le menu principal
+    } else if (currentMenu == MENU_REMOTE_RECV_SETUP) {
+      menuSelection = (menuSelection > 0) ? menuSelection - 1 : 3; // 4 options dans REMOTE_RECV_SETUP
+    } else if (currentMenu == MENU_OTA_UPDATE) {
+      // Navigation pour le menu OTA_UPDATE (si credentials existent)
+      String tempSSID, tempPassword;
+      if (loadOTACredentials(tempSSID, tempPassword)) {
+        menuSelection = (menuSelection > 0) ? menuSelection - 1 : 1; // 2 options: Use current / Configure new
+      }
+    } else if (currentMenu == MENU_OTA_SELECT) {
+      menuSelection = (menuSelection > 0) ? menuSelection - 1 : 1; // 2 options dans OTA_SELECT
+    } else if (currentMenu == MENU_EMITTER_OTA_WIFI) {
+      // Navigation pour le menu EMITTER_OTA_WIFI (si credentials existent)
+      String tempSSID, tempPassword;
+      if (loadOTACredentials(tempSSID, tempPassword)) {
+        menuSelection = (menuSelection > 0) ? menuSelection - 1 : 1; // 2 options: Use current / Configure new
+      }
+    } else if (currentMenu == MENU_GROUPS_SETUP) {
+      // Navigation dans la liste des récepteurs découverts
+      if (discoveryComplete && receiverCount > 0) {
+        int oldSelected = selectedReceiver;
+        selectedReceiver = (selectedReceiver > 0) ? selectedReceiver - 1 : receiverCount - 1;
+        
+        // Mettre à jour la prévisualisation si la sélection a changé
+        if (oldSelected != selectedReceiver) {
+          updateReceiverPreview(selectedReceiver);
+        }
+      }
+    } else if (currentMenu == MENU_RECEIVER_CONFIG) {
+      // Décrémenter le numéro de groupe
+      if (editingGroupNumber > 0) {
+        editingGroupNumber--;
+      } else {
+        editingGroupNumber = NBGROUPS - 1; // Boucler vers le maximum
+      }
+      // Envoyer immédiatement la nouvelle valeur au récepteur
+      if (configuredReceiverIndex >= 0) {
+        sendSetGroupNumber(discoveredReceivers[configuredReceiverIndex].macAddress, editingGroupNumber);
+      }
+    } else if (currentMenu == MENU_OFFSET) {
+      DMXoffset = (DMXoffset < 511) ? DMXoffset + 1 : 0;
+    } else if (currentMenu == MENU_LEDS_CONFIG) {
+      // Gestion des LEDs et du groupe dans le même menu
+      if (menuSelection == 0) {
+        activeLeds = (activeLeds < MAX_LEDS) ? activeLeds + 1 : 0;
+      } else {
+        setupTubeNumber = (setupTubeNumber < 99) ? setupTubeNumber + 1 : 99;
+      }
+    }
+    menuChanged = true;
+  }
+  
+  // Bouton 3 (DOWN) - Naviguer vers le bas
+  if (buttonStates[2] && currentMenu != MENU_RUNNING) {
+    if (currentMenu == MENU_MAIN) {
+      menuSelection = (menuSelection < 4) ? menuSelection + 1 : 0; // 5 options dans le menu principal
+    } else if (currentMenu == MENU_REMOTE_RECV_SETUP) {
+      menuSelection = (menuSelection < 3) ? menuSelection + 1 : 0; // 4 options dans REMOTE_RECV_SETUP
+    } else if (currentMenu == MENU_OTA_UPDATE) {
+      // Navigation pour le menu OTA_UPDATE (si credentials existent)
+      String tempSSID, tempPassword;
+      if (loadOTACredentials(tempSSID, tempPassword)) {
+        menuSelection = (menuSelection < 1) ? menuSelection + 1 : 0; // 2 options: Use current / Configure new
+      }
+    } else if (currentMenu == MENU_OTA_SELECT) {
+      menuSelection = (menuSelection < 1) ? menuSelection + 1 : 0; // 2 options dans OTA_SELECT
+    } else if (currentMenu == MENU_EMITTER_OTA_WIFI) {
+      // Navigation pour le menu EMITTER_OTA_WIFI (si credentials existent)
+      String tempSSID, tempPassword;
+      if (loadOTACredentials(tempSSID, tempPassword)) {
+        menuSelection = (menuSelection < 1) ? menuSelection + 1 : 0; // 2 options: Use current / Configure new
+      }
+    } else if (currentMenu == MENU_GROUPS_SETUP) {
+      // Navigation dans la liste des récepteurs découverts
+      if (discoveryComplete && receiverCount > 0) {
+        int oldSelected = selectedReceiver;
+        selectedReceiver = (selectedReceiver < receiverCount - 1) ? selectedReceiver + 1 : 0;
+        
+        // Mettre à jour la prévisualisation si la sélection a changé
+        if (oldSelected != selectedReceiver) {
+          updateReceiverPreview(selectedReceiver);
+        }
+      }
+    } else if (currentMenu == MENU_RECEIVER_CONFIG) {
+      // Incrémenter le numéro de groupe
+      if (editingGroupNumber < NBGROUPS - 1) {
+        editingGroupNumber++;
+      } else {
+        editingGroupNumber = 0; // Boucler vers 0
+      }
+      // Envoyer immédiatement la nouvelle valeur au récepteur
+      if (configuredReceiverIndex >= 0) {
+        sendSetGroupNumber(discoveredReceivers[configuredReceiverIndex].macAddress, editingGroupNumber);
+      }
+    } else if (currentMenu == MENU_OFFSET) {
+      DMXoffset = (DMXoffset > 0) ? DMXoffset - 1 : 511;
+    } else if (currentMenu == MENU_LEDS_CONFIG) {
+      // Gestion des LEDs et du groupe dans le même menu
+      if (menuSelection == 0) {
+        activeLeds = (activeLeds > 1) ? activeLeds - 1 : MAX_LEDS;
+      } else {
+        setupTubeNumber = (setupTubeNumber > 0) ? setupTubeNumber - 1 : 0;
+      }
+    }
+    menuChanged = true;
+  }
+  
+  // Bouton 4 (ENTER) - Valider la sélection
+  if (buttonStates[3] && currentMenu != MENU_RUNNING) {
+    if (currentMenu == MENU_MAIN) {
+      switch (menuSelection) {
+        case 0: currentMenu = MENU_OFFSET; break;
+        case 1: currentMenu = MENU_WIFI_SETUP; break;
+        case 2: currentMenu = MENU_LEDS_CONFIG; break;
+        case 3: currentMenu = MENU_STATUS; break;
+        case 4: 
+          currentMenu = MENU_REMOTE_RECV_SETUP; 
+          menuSelection = 0; // Reset selection for submenu
+          break;
+      }
+    } else if (currentMenu == MENU_REMOTE_RECV_SETUP) {
+      switch (menuSelection) {
+        case 0: 
+          currentMenu = MENU_OTA_UPDATE;
+          otaWiFiConfigured = false; // Reset OTA WiFi state
+          break;
+        case 1: 
+          currentMenu = MENU_GROUPS_SETUP; 
+          break;
+        case 2:
+          // PANIC! - Redémarrer tous les récepteurs
+          stopReceiverPreview(); // Désélectionner d'abord au cas où on serait en mode sélectionné
+          sendPanicRestart();
+          break;
+        case 3:
+          // SCAN RECEIVERS - Aller vers GROUP SETUP pour relancer la découverte
+          receiverCount = 0;
+          discoveryActive = false;
+          discoveryComplete = false;
+          stopReceiverPreview(); // Arrêter toute prévisualisation en cours
+          currentMenu = MENU_GROUPS_SETUP;
+          Serial.println("Retour à GROUP SETUP pour relancer le scan...");
+          break;
+      }
+      menuSelection = 0; // Reset selection
+    } else if (currentMenu == MENU_WIFI_SETUP) {
+      // Marquer qu'on veut forcer la configuration WiFi et redémarrer
+      EEPROM.writeUChar(EEPROM_FORCE_WIFI_CONFIG, 0xBB);
+      EEPROM.commit();
+      safeSerialPrintln("Redémarrage pour reconfiguration WiFi...");
+      ESP.restart();
+    } else if (currentMenu == MENU_LEDS_CONFIG) {
+      // Basculer entre LEDs et groupe dans le menu LEDS_CONFIG
+      menuSelection = (menuSelection == 0) ? 1 : 0;
+    } else if (currentMenu == MENU_OTA_UPDATE) {
+      // Gérer la sélection dans le menu OTA
+      String currentSSID, currentPassword;
+      if (loadOTACredentials(currentSSID, currentPassword)) {
+        // Des credentials existent, gérer le choix
+        if (menuSelection == 0) {
+          // Utiliser les credentials actuels pour mise à jour COMPLÈTE (firmware + LittleFS)
+          tempSSID = currentSSID;
+          tempPassword = currentPassword;
+          markOTAUpdateType(1);  // Mise à jour complète
+          currentMenu = MENU_OTA_CONFIRM;
+        } else {
+          // Configurer de nouveaux credentials
+          configureWiFiForOTA();
+        }
+      } else {
+        // Aucun credential, lancer directement la configuration
+        configureWiFiForOTA();
+      }
+    } else if (currentMenu == MENU_OTA_SELECT) {
+      // Gérer la sélection Use current / Configure new
+      if (menuSelection == 0) {
+        // Utiliser les credentials actuels pour mise à jour COMPLÈTE
+        String currentSSID, currentPassword;
+        if (loadOTACredentials(currentSSID, currentPassword)) {
+          tempSSID = currentSSID;
+          tempPassword = currentPassword;
+          markOTAUpdateType(1);  // Mise à jour complète
+          currentMenu = MENU_OTA_CONFIRM;
+        }
+      } else {
+        // Configurer de nouveaux credentials
+        configureWiFiForOTA();
+      }
+    } else if (currentMenu == MENU_OTA_CONFIRM) {
+      // Envoyer la commande OTA avec les credentials configurés
+      sendOTAUpdateCommand(nullptr);
+      
+      // Affichage de confirmation d'envoi
+      display.clearDisplay();
+      display.setCursor(0, 0);
+      display.println(F("OTA Command sent!"));
+      display.println();
+      display.println(F("Receivers will"));
+      display.println(F("update completely"));
+      display.display();
+      delay(3000);
+      
+      // Retour au menu principal
+      currentMenu = MENU_MAIN;
+      menuSelection = 0;
+      otaWiFiConfigured = false; // Reset state
+    } else if (currentMenu == MENU_GROUPS_SETUP) {
+      if (!discoveryActive && !discoveryComplete) {
+        // Démarrer la découverte
+        startReceiversDiscovery();
+      } else if (discoveryComplete && receiverCount == 0) {
+        // Relancer la découverte si aucun récepteur trouvé
+        startReceiversDiscovery();
+      } else if (discoveryComplete && receiverCount > 0) {
+        // Arrêter la prévisualisation avant d'entrer en configuration
+        stopReceiverPreview();
+        
+        // Entrer dans la configuration du récepteur sélectionné
+        configuredReceiverIndex = selectedReceiver;
+        editingGroupNumber = discoveredReceivers[selectedReceiver].groupNumber; // Partir de la valeur actuelle
+        receiverConfigActive = true;
+        
+        // Envoyer la commande d'entrée en setup à distance
+        sendEnterRemoteSetup(discoveredReceivers[selectedReceiver].macAddress);
+        
+        // Passer au menu de configuration
+        currentMenu = MENU_RECEIVER_CONFIG;
+        menuSelection = 0;
+      }
+    } else if (currentMenu == MENU_RECEIVER_CONFIG) {
+      // Sortir du mode configuration
+      if (configuredReceiverIndex >= 0) {
+        // Mettre à jour le numéro de groupe dans la liste avant de sortir
+        discoveredReceivers[configuredReceiverIndex].groupNumber = editingGroupNumber;
+        
+        // Envoyer la commande de sortie du setup à distance
+        sendExitRemoteSetup(discoveredReceivers[configuredReceiverIndex].macAddress);
+        
+        // Réinitialiser les variables de configuration
+        configuredReceiverIndex = -1;
+        receiverConfigActive = false;
+      }
+      
+      // Retourner à la liste des récepteurs
+      currentMenu = MENU_GROUPS_SETUP;
+      menuSelection = 0;
+    } else if (currentMenu == MENU_STATUS) {
+      // Lancer la mise à jour OTA de l'émetteur
+      currentMenu = MENU_EMITTER_OTA_WIFI;
+      menuSelection = 0;
+    } else if (currentMenu == MENU_EMITTER_OTA_WIFI) {
+      if (menuSelection == 0) {
+        // Utiliser WiFi actuel - vérifier s'il y a des credentials
+        String currentSSID, currentPassword;
+        if (loadOTACredentials(currentSSID, currentPassword)) {
+          // Marquer l'OTA complète en attente et redémarrer
+          markOTAUpdateType(1);  // Mise à jour complète
+          markEmitterOTAPending();
+          
+          // Affichage de confirmation
+          display.clearDisplay();
+          display.setCursor(0, 0);
+          display.println(F("Complete OTA"));
+          display.println(F("scheduled!"));
+          display.println(F("Firmware+Web"));
+          display.println(F("Restarting..."));
+          display.display();
+          delay(2000);
+          
+          ESP.restart();
+        } else {
+          // Pas de credentials disponibles, forcer le portail
+          configureWiFiForEmitterOTA();
+        }
+      } else {
+        // Lancer le portail captif pour configurer WiFi
+        configureWiFiForEmitterOTA();
+      }
+    } else {
+      // Arrêter la prévisualisation si on quitte GROUPS_SETUP
+      if (currentMenu == MENU_GROUPS_SETUP) {
+        stopReceiverPreview();
+      }
+      
+      // Retour au menu principal pour les autres menus
+      currentMenu = MENU_MAIN;
+      menuSelection = 0;
+    }
+    menuChanged = true;
+  }
+}
+
+// Initialisation de la sortie DMX manuelle
+void initDMXOutput() {
+  // Configuration du pin de direction RS485 en mode émission
+  pinMode(DMX_DIR_PIN, OUTPUT);
+  digitalWrite(DMX_DIR_PIN, HIGH); // Mode émission
+  
+  // Configuration du Serial2 pour l'émission DMX
+  // DMX: 250000 baud, 8N2 (8 bits, no parity, 2 stop bits)
+  // En mode récepteur, Serial2 est libre car DMX::Initialize() n'est pas appelé
+  Serial2.begin(250000, SERIAL_8N2, -1, 17); // RX pas utilisé, TX sur pin 17
+  
+  safeSerialPrintln("DMX output initialized");
+}
+
+// Envoi d'une trame DMX complète
+void sendDMXFrame(uint8_t *data, int length) {
+  if (!data || length <= 0 || length > 512) {
+    Serial.println("Erreur: données DMX invalides");
+    return;
+  }
+  
+  static unsigned long frameCount = 0;
+  frameCount++;
+  
+
+  
+  // Basculer en mode émission
+  digitalWrite(DMX_DIR_PIN, HIGH);
+  delayMicroseconds(10); // Petit délai pour la commutation
+  
+  // Méthode simplifiée avec Serial2 uniquement
+  // S'assurer que Serial2 est configuré
+  Serial2.end(); // Arrêter proprement
+  Serial2.begin(250000, SERIAL_8N2, -1, 17); // Reconfigurer
+  
+  // 1. Break - envoyer un byte à baud rate réduit pour créer le break
+  Serial2.updateBaudRate(83333); // Environ 88µs par bit
+  Serial2.write(0x00);
+  Serial2.flush();
+  
+  // 2. Restaurer le baud rate normal et envoyer MAB + données
+  Serial2.updateBaudRate(250000);
+  delayMicroseconds(12); // Mark After Break
+  
+  // 3. Start Code (0x00 pour DMX standard)
+  Serial2.write(0x00);
+  
+  // 4. Données DMX (1 à 512 canaux)
+  for (int i = 0; i < length; i++) {
+    Serial2.write(data[i]);
+  }
+  
+  // Attendre la fin de transmission
+  Serial2.flush();
+}
+
+// Fonction pour traiter les données en mode récepteur ESP-NOW -> DMX
+void handleESPNOWReceiverMode() {
+  if (!isTransmitterMode && newESPNOWDataReceived) {
+    // Envoyer les données DMX reçues via ESP-NOW
+    sendDMXFrame(receivedDMXData, 512);
+    newESPNOWDataReceived = false;
+  }
+}
+
+// Fonction pour traiter les données en mode récepteur ArtNet -> DMX
+void handleArtNetReceiverMode() {
+  static unsigned long lastArtNetDMXSend = 0;
+  
+  // Envoyer les données ArtNet en DMX à intervalle régulier
+  if (millis() - lastArtNetDMXSend > 20) { // 50Hz
+    sendDMXFrame(artnetvalues, 512);
+    lastArtNetDMXSend = millis();
+  }
+}
+
+// Fonction générale pour le mode récepteur
+void handleReceiverMode() {
+  // Gérer les LEDs locales en mode récepteur (toujours)
+  handleLocalLEDs();
+  
+  if (mode == DMXMODE) {
+    // Mode ESP-NOW -> DMX
+    handleESPNOWReceiverMode();
+  } else if (mode == ARTNETMODE) {
+    // Mode ArtNet -> DMX
+    handleArtNetReceiverMode();
+  }
+}
+
+// Affichage du menu sur l'OLED
+void displayMenu() {
+  if (!menuChanged) return;
+  
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.setTextSize(1);
+  
+  switch (currentMenu) {
+    case MENU_RUNNING:
+      // Affichage normal (existant)
+      updateDisplayNormal();
+      return; // Sortir ici pour éviter le display.display() en double
+      
+    case MENU_MAIN:
+      display.println(F("======= SETUP ======="));
+      display.println();
+      display.println(menuSelection == 0 ? F("> OFFSET") : F("  OFFSET"));
+      display.println(menuSelection == 1 ? F("> WiFi SETUP") : F("  WiFi SETUP"));
+      display.println(menuSelection == 2 ? F("> LEDS") : F("  LEDS"));
+      display.println(menuSelection == 3 ? F("> STATUS") : F("  STATUS"));
+      display.println(menuSelection == 4 ? F("> REMOTE RECV SETUP") : F("  REMOTE RECV SETUP"));
+      break;
+      
+    case MENU_OFFSET:
+      display.println(F("=== OFFSET ==="));
+      display.println();
+      display.println(F("Current offset:"));
+      display.setTextSize(2);
+      display.print(DMXoffset);
+      display.setTextSize(1);
+      display.println();
+      display.println();
+      display.println(F("UP/DOWN: Modify"));
+      display.println(F("ENTER: Back"));
+      break;
+      
+    case MENU_LEDS_CONFIG:
+      display.println(F("=== LEDS CONFIG ==="));
+      display.println();
+      if (menuSelection == 0) {
+        display.println(F("Number of LEDs:"));
+        display.setTextSize(2);
+        display.print(activeLeds);
+        display.setTextSize(1);
+        display.println();
+      } else {
+        display.println(F("Group number:"));
+        display.setTextSize(2);
+        display.print(setupTubeNumber);
+        display.setTextSize(1);
+        display.println();
+      }
+      display.println();
+      display.println(F("UP/DOWN: Modify"));
+      display.println(F("ENTER: Next param"));
+      break;
+      
+    case MENU_WIFI_SETUP:
+      display.println(F("=== WiFi SETUP ==="));
+      display.println();
+      display.println(F("Open WiFi config"));
+      display.println(F("portal on restart?"));
+      display.println();
+      display.println(F("ENTER: Confirm"));
+      display.println(F("MENU: Cancel"));
+      break;
+      
+    case MENU_STATUS:
+      display.println(F("=== STATUS ==="));
+      display.println();
+      display.print(F("Mode: "));
+      display.print(mode == DMXMODE ? "DMX" : "ARTNET");
+      display.print(F(" "));
+      display.println(isTransmitterMode ? "TX" : "RX");
+      display.print(F("Offset: "));
+      display.println(DMXoffset);
+      display.print(F("Group: "));
+      display.print(setupTubeNumber);
+      display.print(F(" | LEDs: "));
+      display.println(activeLeds);
+      if (mode == ARTNETMODE) {
+        display.print(F("WiFi: "));
+        if (WiFi.status() == WL_CONNECTED) {
+          display.println(WiFi.SSID());
+        } else {
+          display.println(F("DISCONNECTED"));
+        }
+        display.print(F("Frames: "));
+        display.println(artnetFrameCount);
+      }
+      display.print(F("ESP Errors: "));
+      display.println(espnowErrorCount);
+      if (mode == ARTNETMODE) {
+        display.print(F("ArtNet Errors: "));
+        display.println(artnetErrorCount);
+      }
+      display.println();
+      display.println(F("ENTER = update firmware"));
+      break;
+      
+    case MENU_REMOTE_RECV_SETUP:
+      display.println(F("==REMOTE RECV SETUP=="));
+      display.println();
+      display.println(menuSelection == 0 ? F("> OTA UPDATE") : F("  OTA UPDATE"));
+      display.println(menuSelection == 1 ? F("> GROUP SETUP") : F("  GROUP SETUP"));
+      display.println(menuSelection == 2 ? F("> PANIC!") : F("  PANIC!"));
+      display.println(menuSelection == 3 ? F("> SCAN RECEIVERS") : F("  SCAN RECEIVERS"));
+      display.println();
+      display.println(F("MENU: Back"));
+      break;
+      
+    case MENU_OTA_UPDATE:
+      {
+        display.println(F("=== OTA UPDATE ==="));
+        display.println();
+        
+        // Afficher les credentials actuels s'ils existent
+        String currentSSID, currentPassword;
+        if (loadOTACredentials(currentSSID, currentPassword)) {
+          display.print(F("Current: "));
+          if (currentSSID.length() > 11) {
+            display.println(currentSSID.substring(0, 11) + "...");
+          } else {
+            display.println(currentSSID);
+          }
+          display.println();
+          display.println(menuSelection == 0 ? F("> Use current") : F("  Use current"));
+          display.println(menuSelection == 1 ? F("> Configure new") : F("  Configure new"));
+        } else {
+          display.println(F("No WiFi configured"));
+          display.println();
+          display.println(F("Configure WiFi for"));
+          display.println(F("internet access"));
+          display.println();
+          display.println(F("ENTER: Configure"));
+        }
+        display.println();
+        display.println(F("MENU: Back"));
+        break;
+      }
+      
+    case MENU_OTA_SELECT:
+      display.println(F("=== OTA UPDATE ==="));
+      display.println();
+      display.println(menuSelection == 0 ? F("> Use current WiFi") : F("  Use current WiFi"));
+      display.println(menuSelection == 1 ? F("> Configure new WiFi") : F("  Configure new WiFi"));
+      display.println();
+      display.println(F("ENTER: Select"));
+      display.println(F("MENU: Back"));
+      break;
+      
+    case MENU_OTA_CONFIRM:
+      display.println(F("=== OTA UPDATE ==="));
+      display.println();
+      display.print(F("SSID: "));
+      if (tempSSID.length() > 16) {
+        display.println(tempSSID.substring(0, 16) + "...");
+      } else {
+        display.println(tempSSID);
+      }
+      display.print(F("Password: "));
+      display.println(tempPassword.length() > 0 ? "********" : "(none)");
+      display.println();
+      display.println(F("ENTER = Update all"));
+      display.println(F("receivers"));
+      display.println(F("MENU: Cancel"));
+      break;
+      
+    case MENU_EMITTER_OTA_WIFI:
+      {
+        display.println(F("=== EMITTER OTA ==="));
+        display.println();
+        
+        // Afficher les credentials actuels s'ils existent
+        String currentSSID, currentPassword;
+        if (loadOTACredentials(currentSSID, currentPassword)) {
+          display.print(F("Current: "));
+          if (currentSSID.length() > 11) {
+            display.println(currentSSID.substring(0, 11) + "...");
+          } else {
+            display.println(currentSSID);
+          }
+          display.println();
+          display.println(menuSelection == 0 ? F("> Use current") : F("  Use current"));
+          display.println(menuSelection == 1 ? F("> Configure new") : F("  Configure new"));
+        } else {
+          display.println(F("No WiFi configured"));
+          display.println();
+          display.println(F("Configure WiFi for"));
+          display.println(F("emitter OTA"));
+          display.println();
+          display.println(F("ENTER: Configure"));
+        }
+        display.println();
+        display.println(F("MENU: Cancel"));
+        break;
+      }
+      
+    case MENU_GROUPS_SETUP:
+      {
+        display.println(F("=== GROUP SETUP ==="));
+        display.println();
+        
+        if (discoveryActive) {
+          // Découverte en cours avec progression améliorée
+          display.print(F("Scanning"));
+          
+          // Animation de points
+          int dots = (millis() / 300) % 4;
+          for (int i = 0; i < dots; i++) {
+            display.print(".");
+          }
+          for (int i = dots; i < 3; i++) {
+            display.print(" ");
+          }
+          display.println();
+          display.println();
+          
+          // Temps écoulé
+          unsigned long elapsed = (millis() - discoveryStartTime) / 1000;
+          display.printf("Time: %lus\n", elapsed);
+          
+          // Récepteurs trouvés
+          display.printf("Found: %d receivers\n", receiverCount);
+          display.println();
+          
+          if (receiverCount > 0) {
+            display.println("Recent discoveries:");
+            // Afficher les derniers récepteurs trouvés
+            int startIdx = max(0, receiverCount - 3);
+            for (int i = startIdx; i < receiverCount; i++) {
+              String macStr = getMACString(discoveredReceivers[i].macAddress);
+              String shortMac = macStr.substring(9); // XX:XX:XX partie
+              display.printf("- %s (G%d)\n", shortMac.c_str(), discoveredReceivers[i].groupNumber);
+            }
+          }
+          
+          display.println();
+          display.println(F("Please wait..."));
+          
+        } else if (discoveryComplete && receiverCount > 0) {
+          // Démarrer la prévisualisation sur le récepteur sélectionné si pas déjà fait
+          if (previewedReceiverIndex != selectedReceiver) {
+            updateReceiverPreview(selectedReceiver);
+          }
+          
+          // Affichage de la liste des récepteurs
+          display.printf("%d receivers found:\n", receiverCount);
+          display.println();
+          
+          // Afficher 3 récepteurs max à la fois (pagination)
+          int startIndex = (selectedReceiver / 3) * 3;
+          int endIndex = min(startIndex + 3, receiverCount);
+          
+          for (int i = startIndex; i < endIndex; i++) {
+            bool isSelected = (i == selectedReceiver);
+            display.print(isSelected ? F("> ") : F("  "));
+            
+            // Afficher MAC raccourcie (derniers 6 chars)
+            String macStr = getMACString(discoveredReceivers[i].macAddress);
+            String shortMac = macStr.substring(9); // XX:XX:XX partie
+            display.printf("%d. %s (G%d)\n", i + 1, shortMac.c_str(), discoveredReceivers[i].groupNumber);
+          }
+          
+          if (receiverCount > 3) {
+            display.println();
+            display.printf("Page %d/%d\n", (selectedReceiver / 3) + 1, (receiverCount - 1) / 3 + 1);
+          }
+          
+          display.println();
+          display.println(F("UP/DOWN: Preview"));
+          display.println(F("ENTER: Configure"));
+          
+        } else if (discoveryComplete && receiverCount == 0) {
+          // Aucun récepteur trouvé
+          display.println(F("No receivers found"));
+          display.println();
+          display.println(F("Check receivers are"));
+          display.println(F("powered and nearby"));
+          display.println();
+          display.println(F("ENTER: Retry scan"));
+          
+        } else {
+          // État initial - démarrer la découverte
+          display.println(F("Press ENTER to"));
+          display.println(F("scan for receivers"));
+        }
+        
+        display.println();
+        display.println(F("MENU: Back"));
+        break;
+      }
+      
+    case MENU_RECEIVER_CONFIG:
+      {
+        display.println(F("=== RECEIVER CONFIG ==="));
+        display.println();
+        
+        if (configuredReceiverIndex >= 0 && configuredReceiverIndex < receiverCount) {
+          // Afficher l'adresse MAC raccourcie du récepteur en cours de configuration
+          String macStr = getMACString(discoveredReceivers[configuredReceiverIndex].macAddress);
+          String shortMac = macStr.substring(9); // XX:XX:XX partie
+          display.printf("Receiver: %s\n", shortMac.c_str());
+          display.println();
+          
+          // Afficher le numéro de groupe en GRAND
+          display.setTextSize(2);
+          display.printf("GROUP: %d\n", editingGroupNumber);
+          display.setTextSize(1);
+          display.println();
+          
+          display.println(F("UP/DOWN: Change group"));
+          display.println(F("ENTER: Exit & Save"));
+          display.println();
+          display.println(F("=> Receiver shows"));
+          display.println(F("   group pattern"));
+          
+        } else {
+          display.println(F("ERROR: Invalid receiver"));
+          display.println(F("ENTER: Back"));
+        }
+        break;
+      }
+  }
+  
+  display.display();
+  menuChanged = false;
+}
+
+// Sauvegarde de la configuration en EEPROM
+void saveConfigToEEPROM() {
+  static unsigned long lastSave = 0;
+  
+  // Éviter les sauvegardes trop fréquentes (minimum 1 seconde)
+  if (millis() - lastSave < 1000) {
+    return;
+  }
+  
+  EEPROM.writeInt(EEPROM_DMX_UNIVERSE, DMXuniverse);
+  EEPROM.writeInt(EEPROM_DMX_OFFSET, DMXoffset);
+  EEPROM.writeInt(EEPROM_MAX_LEDS, activeLeds);
+  EEPROM.writeInt(EEPROM_SETUP_TUBE_NUMBER, setupTubeNumber);
+  EEPROM.writeUChar(EEPROM_ESPNOW_ENABLED, espnowEnabled ? 1 : 0);
+  EEPROM.writeUChar(EEPROM_CONNECT_LOCAL_WIFI, connectToLocalWiFi ? 1 : 0);
+  EEPROM.writeUChar(EEPROM_INITIALIZED, 0xAA); // Marqueur d'initialisation
+  EEPROM.commit();
+  lastSave = millis();
+  safeSerialPrintln("Configuration sauvegardée en EEPROM");
+}
+
+// Chargement de la configuration depuis l'EEPROM
+void loadConfigFromEEPROM() {
+  // Vérifier si l'EEPROM a été initialisée
+  if (EEPROM.readUChar(EEPROM_INITIALIZED) == 0xAA) {
+    DMXuniverse = EEPROM.readInt(EEPROM_DMX_UNIVERSE);
+    DMXoffset = EEPROM.readInt(EEPROM_DMX_OFFSET);
+    activeLeds = EEPROM.readInt(EEPROM_MAX_LEDS);
+    setupTubeNumber = EEPROM.readInt(EEPROM_SETUP_TUBE_NUMBER);
+    espnowEnabled = (EEPROM.readUChar(EEPROM_ESPNOW_ENABLED) == 1);
+    connectToLocalWiFi = (EEPROM.readUChar(EEPROM_CONNECT_LOCAL_WIFI) == 1);
+    
+    // Valider les valeurs
+    if (DMXuniverse < 0 || DMXuniverse > 65535) DMXuniverse = 1;
+    if (DMXoffset < 0 || DMXoffset > 511) DMXoffset = 0;
+    if (activeLeds < 1 || activeLeds > MAX_LEDS) activeLeds = 10; // Limite raisonnable
+    if (setupTubeNumber < 0 || setupTubeNumber > 99) setupTubeNumber = 0; // Limite à 99
+    
+    safeSerialPrint("Configuration chargée - Adresse DMX: ");
+    safeSerialPrint(DMXuniverse);
+    safeSerialPrint(", Offset: ");
+    safeSerialPrint(DMXoffset);
+    safeSerialPrint(", LEDs: ");
+    safeSerialPrint(activeLeds);
+    safeSerialPrint(", Tube: ");
+    safeSerialPrintln(setupTubeNumber);
+  } else {
+    // Première utilisation - initialiser avec des valeurs par défaut
+    DMXuniverse = 1;
+    DMXoffset = 0;
+    activeLeds = 10;
+    setupTubeNumber = 0;
+    
+    // Sauvegarder directement sans appeler saveConfigToEEPROM() pour éviter la récursion
+    EEPROM.writeInt(EEPROM_DMX_UNIVERSE, DMXuniverse);
+    EEPROM.writeInt(EEPROM_DMX_OFFSET, DMXoffset);
+    EEPROM.writeInt(EEPROM_MAX_LEDS, activeLeds);
+    EEPROM.writeInt(EEPROM_SETUP_TUBE_NUMBER, setupTubeNumber);
+    EEPROM.writeUChar(EEPROM_INITIALIZED, 0xAA);
+    EEPROM.commit();
+    
+    safeSerialPrintln("EEPROM initialisée avec valeurs par défaut");
+  }
+}
+
+// Affichage normal (mode running)
+void updateDisplayNormal() {
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  
+  // Mode en grand selon la combinaison DMX/ArtNet + TX/RX
+  display.setTextSize(2);
+  if (mode == DMXMODE && isTransmitterMode) {
+    display.println(F("DMX ESPNOW"));
+  } else if (mode == ARTNETMODE && isTransmitterMode) {
+    display.println(F("ArtN ENOW"));
+  } else if (mode == DMXMODE && !isTransmitterMode) {
+    display.println(F("ESPNOW DMX"));
+  } else if (mode == ARTNETMODE && !isTransmitterMode) {
+    display.println(F("ArtNet DMX"));
+  }
+  
+  display.setTextSize(1);
+  display.println(); // Ligne vide
+  
+  // Informations WiFi pour ArtNet
+  if (mode == ARTNETMODE) {
+    display.print(F("WiFi: "));
+    if (WiFi.status() == WL_CONNECTED) {
+      display.println(WiFi.SSID());
+    } else {
+      display.println(F("DISCONNECTED"));
+    }
+  } else {
+    display.println(); // Ligne vide si pas ArtNet
+  }
+  
+  // Offset seulement en mode émetteur (modes 1 et 2)
+  if (isTransmitterMode) {
+    display.setTextSize(2);
+    display.print(F("OFFSET "));
+    display.println(DMXoffset);
+    display.setTextSize(1);
+  }
+  
+  // Compteur de trames en bas
+  display.setCursor(0, 56); // Ligne du bas
+  display.print(F("Frames: "));
+  if (mode == ARTNETMODE) {
+    display.println(artnetFrameCount);
+  } else if (mode == DMXMODE && isTransmitterMode) {
+    // Pour le mode DMX émetteur, pas de compteur pertinent
+    display.println(F("-"));
+  } else {
+    // Pour les modes récepteurs ESP-NOW
+    display.println(totalESPNOWFramesReceived);
+  }
+
+  display.display();
+}
+
+// Nouvelle fonction updateDisplay qui gère les menus
+void updateDisplay() {
+  displayMenu();
+}
+
+// Fonction de diagnostic et réparation ESP-NOW améliorée
+void checkAndFixESPNOW() {
+  static unsigned long lastCheck = 0;
+  static int lastErrorCount = 0;
+  
+  // Intervalle de vérification plus long
+  unsigned long checkInterval = 60000; // 1 minute fixe
+  
+  if (millis() - lastCheck > checkInterval) {
+    int recentErrors = espnowErrorCount - lastErrorCount;
+    
+    safeSerialPrint("Vérification ESP-NOW - Erreurs récentes: ");
+    safeSerialPrint(recentErrors);
+    safeSerialPrint(" (Total: ");
+    safeSerialPrint(espnowErrorCount);
+    safeSerialPrintln(")");
+    
+    // Seuil plus élevé et différent selon le mode
+    int errorThreshold;
+    if (mode == ARTNETMODE) {
+      errorThreshold = 200; // Plus tolérant en mode ArtNet
+    } else {
+      errorThreshold = 100; // Mode DMX
+    }
+    
+    // Réinitialiser seulement si vraiment nécessaire
+    if (recentErrors > errorThreshold) {
+      safeSerialPrintln("Seuil d'erreurs dépassé - Réinitialisation ESP-NOW...");
+      
+      // En mode ArtNet, ne pas toucher au WiFi
+      if (mode == ARTNETMODE) {
+        // Réinit ESP-NOW seulement
+        esp_now_deinit();
+        delay(500);
+        initESPNOWForArtNet();
+      } else {
+        // Mode DMX - réinit complète comme avant
+        esp_now_deinit();
+        delay(200);
+        
+        WiFi.disconnect(true);
+        WiFi.mode(WIFI_OFF);
+        delay(100);
+        WiFi.mode(WIFI_STA);
+        delay(200);
+        WiFi.begin();
+        delay(500);
+        
+        if (esp_now_init() == ESP_OK) {
+          esp_now_register_send_cb(OnDataSent);
+          esp_now_register_recv_cb(OnDataRecv);
+          
+          esp_now_peer_info_t peerInfo;
+          memcpy(peerInfo.peer_addr, broadcastAddress, 6);
+          peerInfo.channel = 0;
+          peerInfo.encrypt = false;
+          
+          esp_err_t addResult = esp_now_add_peer(&peerInfo);
+          if (addResult != ESP_OK) {
+            safeSerialPrintln("Échec réajout peer - Redémarrage...");
+            delay(2000);
+            ESP.restart();
+          }
+        }
+      }
+      
+      // Reset partiel du compteur
+      
+      espnowErrorCount = espnowErrorCount / 2; // Diviser par 2 au lieu de reset complet
+      lastErrorCount = espnowErrorCount;
+    }
+    
+    lastErrorCount = espnowErrorCount;
+    lastCheck = millis();
+  }
+}
+
+// Initialisation ESP-NOW spécifique pour le mode ArtNet
+void initESPNOWForArtNet() {
+  safeSerialPrintln("Configuration ESP-NOW pour mode ArtNet...");
+  
+  // Attendre que WiFi soit complètement connecté
+  int wifiRetries = 0;
+  while (WiFi.status() != WL_CONNECTED && wifiRetries < 30) {
+    delay(500);
+    wifiRetries++;
+    safeSerialPrint(".");
+  }
+  
+  if (WiFi.status() != WL_CONNECTED) {
+    safeSerialPrintln("WiFi non connecté - Abandon ESP-NOW");
+    return;
+  }
+  
+  // Attendre un peu plus pour que le canal WiFi se stabilise
+  delay(1000);
+  
+  safeSerialPrint("Canal WiFi stabilisé sur: ");
+  safeSerialPrintln(WiFi.channel());
+  
+  // Init ESP-NOW
+  if (esp_now_init() != ESP_OK) {
+    safeSerialPrintln("Error initializing ESP-NOW");
+    return;
+  }
+
+  // Callbacks
+  esp_now_register_send_cb(OnDataSent);
+  esp_now_register_recv_cb(OnDataRecv);
+
+  // Configuration peer avec canal fixe
+  memcpy(peerInfo.peer_addr, broadcastAddress, 6);
+  peerInfo.channel = WiFi.channel(); // Utiliser le canal WiFi actuel
+  peerInfo.encrypt = false;
+  
+  safeSerialPrint("Configuration peer sur canal: ");
+  safeSerialPrintln(peerInfo.channel);
+
+  esp_err_t addPeerResult = esp_now_add_peer(&peerInfo);
+  if (addPeerResult != ESP_OK) {
+    safeSerialPrint("Failed to add peer - Error: ");
+    safeSerialPrintln(addPeerResult);
+    return;
+  }
+  
+  safeSerialPrintln("ESP-NOW configuré pour ArtNet avec succès");
+}
+
+// Initialisation ArtNet et WiFi
+void initArtNet() {
+  safeSerialPrintln("Initialisation mode ArtNet - Station...");
+  
+  // Configuration WiFi Station
+  WiFi.mode(WIFI_STA);
+  
+  // Créer une instance WiFiManager
+  WiFiManager wm;
+  
+  // Vérifier si on doit forcer la configuration WiFi
+  bool forceConfig = (EEPROM.readUChar(EEPROM_FORCE_WIFI_CONFIG) == 0xBB);
+  if (forceConfig) {
+    // Effacer le flag
+    EEPROM.writeUChar(EEPROM_FORCE_WIFI_CONFIG, 0x00);
+    EEPROM.commit();
+    Serial.println("Forçage de la configuration WiFi demandé");
+  }
+  
+  // Configuration du portal captif
+  wm.setConfigPortalTimeout(300); // 5 minutes timeout
+  wm.setAPCallback([](WiFiManager *myWiFiManager) {
+    Serial.println("Portal de configuration ouvert");
+    
+    // Affichage sur OLED
+    display.clearDisplay();
+    display.setCursor(0, 0);
+    display.setTextSize(1);
+    display.println(F("Configuration WiFi"));
+    display.println();
+    display.print(F("SSID: "));
+    display.println(myWiFiManager->getConfigPortalSSID());
+    display.print(F("IP: "));
+    display.println(WiFi.softAPIP());
+    display.println();
+    display.println(F("Connectez-vous pour"));
+    display.println(F("configurer le WiFi"));
+    display.display();
+  });
+  
+  // Affichage du message de connexion
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.setTextSize(1);
+  display.println(F("Mode ArtNet"));
+  if (forceConfig) {
+    display.println(F("Config. WiFi forcée"));
+  } else {
+    display.println(F("Connexion WiFi..."));
+  }
+  display.display();
+  
+  // Tentative de connexion automatique ou ouverture forcée du portal
+  bool connected;
+  if (forceConfig) {
+    // Forcer l'ouverture du portail de configuration
+    connected = wm.startConfigPortal("PoulpyLights-Setup");
+  } else {
+    // Connexion automatique normale
+    connected = wm.autoConnect("PoulpyLights-Setup");
+  }
+  
+  if (!connected) {
+    Serial.println("WiFi connection failed");
+    display.clearDisplay();
+    display.setCursor(0, 0);
+    display.println(F("WiFi Error"));
+    display.println(F("Restart..."));
+    display.display();
+    delay(3000);
+    ESP.restart();
+  }
+  
+  Serial.println("WiFi connected !");
+  Serial.print("IP: ");
+  Serial.println(WiFi.localIP());
+  
+  // Affichage de confirmation
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.println(F("WiFi connected !"));
+  display.print(F("IP: "));
+  display.println(WiFi.localIP());
+  display.display();
+  delay(2000);
+  
+  // Initialisation ArtNet (commun aux deux modes)
+  artnet.begin();
+  artnet.setArtDmxCallback(onDmxFrame);
+  
+  Serial.println("ArtNet initialized");
+  Serial.print("Listen universe ");
+  Serial.println(DMXuniverse);
+  Serial.println("============================================");
+  Serial.println("INFORMATIONS ARTNET :");
+  Serial.println("Mode WiFi: Station");
+  Serial.print("IP Local: ");
+  Serial.println(WiFi.localIP());
+  Serial.print("SSID: ");
+  Serial.println(WiFi.SSID());
+  Serial.print("RSSI: ");
+  Serial.print(WiFi.RSSI());
+  Serial.println(" dBm");
+  Serial.print("Masque réseau: ");
+  Serial.println(WiFi.subnetMask());
+  Serial.print("Passerelle: ");
+  Serial.println(WiFi.gatewayIP());
+  Serial.println("============================================");
+}
+
+// Fonction pour lire la version LittleFS depuis le fichier version.txt
+String readLittleFSVersion() {
+  String version = "N/A";
+  
+  if (LittleFS.exists("/version.txt")) {
+    File versionFile = LittleFS.open("/version.txt", "r");
+    if (versionFile) {
+      version = versionFile.readString();
+      version.trim(); // Enlever les espaces et retours à la ligne
+      versionFile.close();
+      Serial.printf("Version LittleFS lue: %s\n", version.c_str());
+    } else {
+      Serial.println("Erreur: impossible d'ouvrir /version.txt");
+    }
+  } else {
+    Serial.println("Fichier /version.txt non trouvé dans LittleFS");
+  }
+  
+  return version;
+}
+
+void setup()
+{
+  Serial.begin(115200);
+  delay(100); // Délai pour stabiliser le port série
+  
+  // Diagnostic de redémarrage
+  esp_reset_reason_t resetReason = esp_reset_reason();
+  safeSerialPrint("Raison du redémarrage: ");
+  switch(resetReason) {
+    case ESP_RST_POWERON: safeSerialPrintln("Mise sous tension"); break;
+    case ESP_RST_EXT: safeSerialPrintln("Reset externe"); break;
+    case ESP_RST_SW: safeSerialPrintln("Reset logiciel"); break;
+    case ESP_RST_PANIC: safeSerialPrintln("PANIC/Exception"); break;
+    case ESP_RST_INT_WDT: safeSerialPrintln("Watchdog Timer interne"); break;
+    case ESP_RST_TASK_WDT: safeSerialPrintln("Watchdog Timer tâche"); break;
+    case ESP_RST_WDT: safeSerialPrintln("Watchdog Timer autre"); break;
+    case ESP_RST_DEEPSLEEP: safeSerialPrintln("Réveil deep sleep"); break;
+    case ESP_RST_BROWNOUT: safeSerialPrintln("Brownout (sous-tension)"); break;
+    case ESP_RST_SDIO: safeSerialPrintln("Reset SDIO"); break;
+    default: safeSerialPrintln("Inconnu"); break;
+  }
+
+  // Initialisation de l'EEPROM après le port série
+  EEPROM.begin(EEPROM_SIZE);  
+  
+  // Vérifier et exécuter une mise à jour OTA émetteur en attente AVANT d'initialiser le reste
+  executeEmitterOTAUpdate();
+  
+  // Vérifier et exécuter la mise à jour LittleFS si programmée
+  executeLittleFSOTAUpdate();
+  
+  loadConfigFromEEPROM(); // Charger la configuration depuis l'EEPROM
+  
+  
+  // Charger les credentials OTA au démarrage (pour information)
+  String otaSSID, otaPassword;
+  if (loadOTACredentials(otaSSID, otaPassword)) {
+    Serial.println("Credentials OTA disponibles pour utilisation");
+  }
+  
+  // Initialisation de l'interface utilisateur (OLED, switches, boutons)
+  initUserInterface();
+  delay(2000); // pour laisser le temps de lire le numéro de version
+  
+  // Lecture des switches pour déterminer les modes
+  bool switch1State = !digitalRead(SWITCH_1_PIN); // Inversé car pull-up (DMX/ArtNet)
+  bool switch3State = !digitalRead(SWITCH_3_PIN); // Inversé car pull-up (Émetteur/Récepteur)
+  
+  // Sauvegarder les états initiaux des switches pour détecter les changements futurs
+  initialSwitch1State = switch1State;
+  lastSwitch1State = switch1State;
+  lastSwitch1Check = millis();
+  
+  // Initialisation du switch 4 pour interface web
+  pinMode(SWITCH_4_PIN, INPUT_PULLUP);
+  initialSwitch4State = !digitalRead(SWITCH_4_PIN); // Inversé car pull-up
+  lastSwitch4State = initialSwitch4State;
+  lastSwitch4Check = millis();
+  
+  // Configurer l'état initial de l'interface web selon le switch 4
+  webInterfaceEnabled = initialSwitch4State;
+  Serial.printf("Switch 4 initial: %s - Interface web: %s\n", 
+                initialSwitch4State ? "ON" : "OFF",
+                webInterfaceEnabled ? "Activée" : "Désactivée");
+  
+  // Initialisation de LittleFS pour les fichiers web
+  if(!LittleFS.begin(true)) {
+    safeSerialPrintln("Erreur lors du montage de LittleFS");
+  } else {
+    safeSerialPrintln("LittleFS monté avec succès");
+  }
+  
+  // Affichage des versions firmware et LittleFS
+  Serial.println("============================================");
+  Serial.printf("VERSION FIRMWARE: %d (%s)\n", VERSION, VERSION_DATE);
+  
+  // Lire et afficher la version LittleFS
+  String littlefsVersion = readLittleFSVersion();
+  Serial.printf("VERSION LITTLEFS: %s\n", littlefsVersion.c_str());
+  
+  // Vérification de la cohérence des versions
+  if (littlefsVersion == String(VERSION)) {
+    Serial.println("✓ Versions cohérentes - Firmware et LittleFS synchronisés");
+  } else {
+    Serial.println("⚠ ATTENTION: Versions différentes - Vérifiez les mises à jour OTA");
+    Serial.printf("  → Firmware: %d, LittleFS: %s\n", VERSION, littlefsVersion.c_str());
+  }
+  Serial.println("============================================");
+  
+  initialSwitch3State = switch3State;
+  lastSwitch3State = switch3State;
+  lastSwitch3Check = millis();
+  
+  // Configurer le mode émetteur/récepteur selon le switch 3
+  isTransmitterMode = !switch3State; // OFF = émetteur, ON = récepteur
+  
+  safeSerialPrint("Mode TX/RX: ");
+  safeSerialPrintln(isTransmitterMode ? "Émetteur" : "Récepteur");
+  
+  if (switch1State) {
+    // Switch 1 activé = Mode ArtNet (réseau WiFi existant)
+    mode = ARTNETMODE;
+    safeSerialPrintln("Mode ArtNet sélectionné (Switch 1 activé) - Connexion réseau WiFi");
+    initArtNet(); // Mode Station uniquement
+    
+    // En mode ArtNet récepteur, initialiser aussi la sortie DMX
+    if (!isTransmitterMode) {
+      initDMXOutput();
+      safeSerialPrintln("DMX Output initialized for ArtNet receiver mode");
+    }
+    
+    // En mode ArtNet émetteur avec interface web, aussi initialiser la sortie DMX
+    // pour permettre le contrôle DMX depuis l'interface web
+    if (isTransmitterMode && webInterfaceEnabled) {
+      initDMXOutput();
+      safeSerialPrintln("DMX Output initialized for ArtNet transmitter + Web mode (Web-to-DMX)");
+    }
+  } else {
+    // Switch 1 désactivé = Mode DMX
+    mode = DMXMODE;
+    safeSerialPrintln("Mode DMX sélectionné (Switch 1 désactivé)");
+    
+    if (isTransmitterMode) {
+      // Mode émetteur : réception DMX et émission ESP-NOW (comportement original)
+      // Configuration du pin de direction RS485 en mode réception
+      pinMode(DMX_DIR_PIN, OUTPUT);
+      digitalWrite(DMX_DIR_PIN, LOW); // Mode réception
+      
+      // Note: Les pins DMX doivent être modifiés dans la bibliothèque ESP32-DMX-RX
+      // Fichier: .pio/libdeps/esp32-s3-devkitc-1/ESP32-DMX-RX/src/dmx.cpp
+      // Changer: #define DMX_SERIAL_INPUT_PIN 16 vers #define DMX_SERIAL_INPUT_PIN 18
+      DMX::Initialize();
+      safeSerialPrintln("DMX Input initialized for transmitter mode");
+      
+      // AJOUT : Initialiser aussi la sortie DMX pour le contrôle web (mini console DMX)
+      if (webInterfaceEnabled) {
+        initDMXOutput();
+        safeSerialPrintln("DMX Output initialized for DMX transmitter + Web mode (Mini Console DMX)");
+      }
+    } else {
+      // Mode récepteur : réception ESP-NOW et émission DMX
+      // Pas d'initialisation DMX::Initialize() pour éviter les conflits
+      initDMXOutput();
+      safeSerialPrintln("DMX Output initialized for receiver mode");
+    }
+    
+    // Configuration WiFi améliorée pour le mode DMX
+    safeSerialPrintln("Configuration WiFi pour mode DMX...");
+    
+  // Configuration WiFi selon les préférences
+  if (connectToLocalWiFi) {
+    Serial.println("Tentative de connexion au réseau WiFi local...");
+    
+    // Mode STA pour se connecter au réseau local
+    WiFi.mode(WIFI_STA);
+    WiFi.disconnect();
+    delay(100);
+    
+    // Tenter de se connecter au réseau WiFi configuré
+    wifiManager.setConfigPortalTimeout(60); // Timeout de 60 secondes
+    wifiManager.setConnectTimeout(20);      // Timeout de connexion 20 secondes
+    wifiManager.setSaveConfigCallback([]() {
+      Serial.println("Configuration WiFi sauvegardée");
+    });
+    
+    Serial.println("Démarrage WiFiManager...");
+    
+    // Forcer la configuration WiFi au premier démarrage ou si pas de réseau configuré
+    bool shouldStartConfigPortal = false;
+    if (EEPROM.readUChar(EEPROM_FORCE_WIFI_CONFIG) != 0xAA) {
+      Serial.println("Premier démarrage - Forçage de la configuration WiFi");
+      shouldStartConfigPortal = true;
+      EEPROM.writeUChar(EEPROM_FORCE_WIFI_CONFIG, 0xAA);
+      EEPROM.commit();
+    }
+    
+    // Démarrer le portail de configuration si pas de connexion
+    if (!wifiManager.autoConnect("PoulpyLights-Setup") || shouldStartConfigPortal) {
+      Serial.println("Échec connexion WiFi - WiFiManager a créé un AP");
+      Serial.print("AP IP: ");
+      Serial.println(WiFi.softAPIP());
+      // Le WiFiManager a déjà créé un AP, on marque qu'on est en mode AP
+      webServerOnMainWiFi = false;
+    } else {
+      Serial.print("Connecté au WiFi: ");
+      Serial.println(WiFi.SSID());
+      Serial.print("IP: ");
+      Serial.println(WiFi.localIP());
+      
+      // Configurer mDNS pour poulpylights.local
+      if (MDNS.begin("poulpylights")) {
+        Serial.println("mDNS démarré - accessible via http://poulpylights.local");
+        MDNS.addService("http", "tcp", 80);
+      } else {
+        Serial.println("Erreur lors du démarrage mDNS");
+      }
+      webServerOnMainWiFi = true;
+    }
+  } else {
+    // Mode STA simple pour ESP-NOW uniquement
+    WiFi.mode(WIFI_STA);
+    WiFi.disconnect();
+    delay(100);
+    
+    // Forcer le canal 1 pour ESP-NOW
+    esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
+    delay(500);
+    
+    Serial.print("Canal WiFi: ");
+    Serial.println(WiFi.channel());
+  }
+  
+  // Initialisation ESP-NOW seulement si activé
+  if (espnowEnabled) {
+    if (esp_now_init() != ESP_OK) {
+      Serial.println("Erreur initialisation ESP-NOW");
+      return;
+    }
+    Serial.println("ESP-NOW initialisé");
+  } else {
+    Serial.println("ESP-NOW désactivé");
+  }
+    
+    safeSerialPrint("Mode WiFi configuré: ");
+    safeSerialPrintln(WiFi.getMode());
+    safeSerialPrint("Canal WiFi: ");
+    safeSerialPrintln(WiFi.channel());
+    safeSerialPrint("Status WiFi: ");
+    safeSerialPrintln(WiFi.status());
+  }
+  
+  strip.begin();
+  strip.show();
+
+  // Initialisation ESP-NOW selon le mode
+  if (mode == ARTNETMODE) {
+    // En mode ArtNet, initialiser ESP-NOW après WiFi
+    initESPNOWForArtNet();
+  } else {
+    // Mode DMX - initialisation ESP-NOW traditionnelle
+    delay(2000);
+    
+    if (esp_now_init() != ESP_OK) {
+      safeSerialPrintln("Error initializing ESP-NOW");
+      return;
+    }
+
+    esp_now_register_send_cb(OnDataSent);
+    esp_now_register_recv_cb(OnDataRecv);
+
+  // Configuration peer broadcast
+  memcpy(peerInfo.peer_addr, broadcastAddress, 6);
+  peerInfo.channel = 1;
+  peerInfo.encrypt = false;
+  
+  if (esp_now_add_peer(&peerInfo) != ESP_OK) {
+    Serial.println("Erreur ajout peer broadcast");
+    return;
+  }
+  
+   
+    
+    Serial.println("ESP-NOW initialisé et prêt");
+  }
+  
+  // Initialiser les tableaux de comparaison pour la détection de changements
+  memset(lastDMXValues, 0, sizeof(lastDMXValues));
+  memset(lastArtNetValues, 0, sizeof(lastArtNetValues));
+  
+  // Démarrer l'interface web automatiquement si le switch 4 est activé au démarrage
+  if (webInterfaceEnabled && !webServerStarted) {
+    Serial.println("Switch 4 activé au démarrage - Lancement automatique de l'interface web");
+    startWebServerOnMainWiFi();
+  }
+}
+
+// Fonction séparée pour gérer les LEDs locales (appelée dans tous les modes)
+void handleLocalLEDs() {
+  // Gestion du switch 2 (LEDs locales) - exécuté une seule fois par cycle
+  bool currentSwitch2State = !digitalRead(SWITCH_2_PIN); // Inversé car pull-up
+  prevLocalLedEnabled = localLedEnabled;
+  localLedEnabled = currentSwitch2State;
+  
+  // Détecter si on vient de désactiver les LEDs (transition ON → OFF)
+  if (prevLocalLedEnabled && !localLedEnabled) {
+    // Premier tour après désactivation : éteindre toutes les LEDs
+    strip.clear();
+    strip.show();
+    safeSerialPrintln("LEDs locales désactivées - Strip éteint");
+  }
+  
+  // Exécuter les fonctions LED seulement si les LEDs sont activées
+  if (localLedEnabled) {
+    if(mode == DMXMODE && isTransmitterMode) 
+    {
+      DMX2LEDSTRIP();
+    }
+    else if(mode == ARTNETMODE)
+    {
+      ARTNET2LEDSTRIP();
+    }
+    else if(mode == DMXMODE && !isTransmitterMode)
+    {
+      // Mode DMX récepteur : utiliser les données reçues via ESP-NOW
+      DMX2LEDSTRIP_FromESPNOW();
+    }
+    else if(mode == ARTNETMODE && !isTransmitterMode)
+    {
+      // Mode ArtNet récepteur : utiliser les données ArtNet pour les LEDs locales
+      ARTNET2LEDSTRIP();
+    }
+  }
+  // Si localLedEnabled == false, on ne fait rien (LEDs restent éteintes)
+}
+
+void sendDMXvalues()
+{
+  // En mode récepteur, ne pas envoyer via ESP-NOW
+  if (!isTransmitterMode) {
+    return;
+  }
+  
+  // Ne pas envoyer via ESP-NOW si désactivé
+  if (!espnowEnabled) {
+    return;
+  }
+  
+  // Vérifier l'état WiFi avant d'envoyer ESP-NOW (mode ArtNet uniquement)
+  if (mode == ARTNETMODE && WiFi.status() != WL_CONNECTED) {
+    static unsigned long lastWifiWarning = 0;
+    if (millis() - lastWifiWarning > 10000) { // Avertissement max toutes les 10 secondes
+      safeSerialPrintln("WiFi déconnecté - ESP-NOW suspendu");
+      lastWifiWarning = millis();
+    }
+    return; // Ne pas envoyer si WiFi déconnecté
+  }
+  
+  // Gestion des LEDs locales (mode émetteur seulement ici)
+  handleLocalLEDs();
+  
+  // Application de l'offset DMX/ArtNet
+  int sourceOffset = DMXoffset;  // Offset depuis la configuration
+  
+  // Validation de l'offset
+  if (sourceOffset < 0) sourceOffset = 0;
+  if (sourceOffset > 511) sourceOffset = 511;
+
+  for (int packetNumber = 0; packetNumber < 4; packetNumber++) // 4*128=512
+  {
+    outgoingDMXPacket.blockNumber = packetNumber;
+   
+    for (int i = 0; i < 128; i++)
+    {
+      int sourceChannel = (packetNumber * 128) + i + sourceOffset + 1; // +1 car DMX commence à 1
+      
+      if (sourceChannel > 512 || sourceChannel < 1)
+      {
+        // Canal source invalide : mettre à 0
+        outgoingDMXPacket.dmxvalues[i] = 0;
+      }
+      else
+      {
+        uint8_t currentValue;
+        
+        if (mode == DMXMODE && isTransmitterMode)
+        {
+          // Utiliser la fonction abstraite qui gère automatiquement la source
+          currentValue = myDMXRead(sourceChannel);
+        }
+        else if (mode == ARTNETMODE)
+        {
+          // Mode ArtNet - utiliser les données ArtNet
+          int arrayIndex = sourceChannel - 1; // -1 car tableau commence à 0
+          if (arrayIndex >= 0 && arrayIndex < 512) {
+            currentValue = artnetvalues[arrayIndex];
+          } else {
+            currentValue = 0;
+          }
+        }
+        else
+        {
+          // Mode DMX récepteur - pas d'envoi ESP-NOW, cette branche ne devrait pas être atteinte
+          currentValue = 0;
+        }
+        
+        // Appliquer le fade-in post-animation si actif
+        if (postAnimationFadeActive) {
+          unsigned long fadeElapsed = millis() - postAnimationFadeStartTime;
+          
+          if (fadeElapsed < POST_ANIMATION_FADE_IN_TIME) {
+            // Fade-in en cours - Debug
+            static unsigned long lastFadeDebug = 0;
+            if (millis() - lastFadeDebug > 500) {
+              Serial.print("Fade-in actif - Progress: ");
+              Serial.print((float)fadeElapsed / (float)POST_ANIMATION_FADE_IN_TIME * 100.0f);
+              Serial.println("%");
+              lastFadeDebug = millis();
+            }
+            
+            float fadeProgress = (float)fadeElapsed / (float)POST_ANIMATION_FADE_IN_TIME;
+            
+            // Calculer le numéro de canal absolu (en tenant compte de l'offset)
+            int absoluteChannel = sourceChannel - sourceOffset;
+            
+            // Canal 1 absolu (mode) : pas de fade-in
+            if (absoluteChannel == 1) {
+              outgoingDMXPacket.dmxvalues[i] = currentValue;
+            } else {
+              // Autres canaux : fade-in progressif (gradateur)
+              outgoingDMXPacket.dmxvalues[i] = (uint8_t)(currentValue * fadeProgress);
+            }
+          } else {
+            // Fade-in terminé
+            postAnimationFadeActive = false;
+            Serial.println("Fade-in post-animation terminé");
+            outgoingDMXPacket.dmxvalues[i] = currentValue;
+          }
+        } else {
+          // Fonctionnement normal
+          outgoingDMXPacket.dmxvalues[i] = currentValue;
+        }
+      }
+    }
+    // Ajout de la signature dans chaque paquet
+    outgoingDMXPacket.data[0] = SIGNATURE_A;     // SIGNATURE_A
+    outgoingDMXPacket.data[1] = SIGNATURE_B;     // SIGNATURE_B
+    outgoingDMXPacket.data[2] = SIGNATURE_C;     // SIGNATURE_C
+    
+    // Envoi avec vérification d'erreur
+    esp_err_t result = esp_now_send(broadcastAddress, (uint8_t *)&outgoingDMXPacket, sizeof(outgoingDMXPacket));
+    if (result != ESP_OK) {
+      espnowErrorCount++; // Compter les erreurs pour le diagnostic
+      
+      static unsigned long lastError = 0;
+      if (millis() - lastError > 5000) { // Log erreur max toutes les 5 secondes
+        Serial.print("Erreur ESP-NOW (");
+        Serial.print(result, HEX);
+        Serial.print("): ");
+        
+        switch(result) {
+          case ESP_ERR_ESPNOW_NOT_INIT:
+            Serial.println("ESP-NOW non initialisé");
+            break;
+          case ESP_ERR_ESPNOW_ARG:
+            Serial.println("Argument invalide");
+            break;
+          case ESP_ERR_ESPNOW_INTERNAL:
+            Serial.println("Erreur interne");
+            break;
+          case ESP_ERR_ESPNOW_NO_MEM:
+            Serial.println("Pas de mémoire ESP-NOW");
+            break;
+          case ESP_ERR_ESPNOW_NOT_FOUND:
+            Serial.println("Peer non trouvé");
+            break;
+          case ESP_ERR_ESPNOW_IF:
+            Serial.println("Interface WiFi invalide");
+            break;
+          case 0x0BFB: // Code 3067 observé
+            Serial.println("WiFi déconnecté/instable");
+            break;
+          case 0x0BFD: // Code 3069 observé
+            Serial.println("Peer non trouvé (interface invalide)");
+            break;
+          default:
+            Serial.print("Code inconnu: ");
+            Serial.println(result);
+            // Conversion en décimal et hexa pour debug
+            Serial.print("  Décimal: ");
+            Serial.print(result);
+            Serial.print(", Hexa: 0x");
+            Serial.println(result, HEX);
+            break;
+        }
+        
+        // Diagnostic WiFi en cas d'erreur
+        Serial.print("WiFi Mode: ");
+        Serial.println(WiFi.getMode());
+        Serial.print("WiFi Status: ");
+        Serial.println(WiFi.status());
+        Serial.print("Channel: ");
+        Serial.println(WiFi.channel());
+        Serial.print("Erreurs totales: ");
+        Serial.println(espnowErrorCount);
+        
+        // Vérification du peer
+        esp_now_peer_info_t peerInfo;
+        if (esp_now_get_peer(broadcastAddress, &peerInfo) == ESP_OK) {
+          Serial.println("Peer trouvé dans la liste");
+        } else {
+          Serial.println("Peer NON trouvé dans la liste");
+        }
+        
+        lastError = millis();
+      }
+    }
+    
+    // Petit délai et yield entre les paquets
+    yield();
+  }
+}
+
+// Fonction pour vérifier les changements du switch 1 et redémarrer si nécessaire
+void checkSwitch1StateChange() {
+  unsigned long currentTime = millis();
+  
+  // Vérifier seulement à intervalle régulier pour éviter les rebonds
+  if (currentTime - lastSwitch1Check < SWITCH1_CHECK_INTERVAL) {
+    return;
+  }
+  
+  // Lire l'état actuel du switch 1
+  bool currentSwitch1State = !digitalRead(SWITCH_1_PIN); // Inversé car pull-up
+  
+  // Vérifier si l'état a changé par rapport à l'état initial
+  if (currentSwitch1State != initialSwitch1State) {
+    // Afficher un message informatif
+    safeSerialPrint("Changement détecté sur Switch 1 : ");
+    safeSerialPrint(initialSwitch1State ? "ArtNet" : "DMX");
+    safeSerialPrint(" -> ");
+    safeSerialPrintln(currentSwitch1State ? "ArtNet" : "DMX");
+    
+    // Afficher un message sur l'OLED
+    display.clearDisplay();
+    display.setCursor(0, 0);
+    display.setTextSize(1);
+    display.println(F("Mode change"));
+    display.println(F("detected !"));
+    display.println();
+    display.print(F("Previous : "));
+    display.println(initialSwitch1State ? F("ArtNet") : F("DMX"));
+    display.print(F("New : "));
+    display.println(currentSwitch1State ? F("ArtNet") : F("DMX"));
+    display.println();
+    display.println(F("Restart..."));
+    display.display();
+    
+    // Attendre un peu pour que l'utilisateur puisse lire le message
+    delay(2000);
+    
+    // Redémarrer l'ESP
+    safeSerialPrintln("Restart ESP for mode change...");
+    ESP.restart();
+  }
+  
+  // Mettre à jour le timestamp de vérification
+  lastSwitch1Check = currentTime;
+}
+
+// Fonction pour vérifier les changements du switch 3 et redémarrer si nécessaire
+void checkSwitch3StateChange() {
+  unsigned long currentTime = millis();
+  
+  // Vérifier seulement à intervalle régulier pour éviter les rebonds
+  if (currentTime - lastSwitch3Check < SWITCH3_CHECK_INTERVAL) {
+    return;
+  }
+  
+  // Lire l'état actuel du switch 3
+  bool currentSwitch3State = !digitalRead(SWITCH_3_PIN); // Inversé car pull-up
+  
+  // Vérifier si l'état a changé par rapport à l'état initial
+  if (currentSwitch3State != initialSwitch3State) {
+    // Afficher un message informatif
+    safeSerialPrint("Changement détecté sur Switch 3 : ");
+    safeSerialPrint(initialSwitch3State ? "Récepteur" : "Émetteur");
+    safeSerialPrint(" -> ");
+    safeSerialPrintln(currentSwitch3State ? "Récepteur" : "Émetteur");
+    
+    // Afficher un message sur l'OLED
+    display.clearDisplay();
+    display.setCursor(0, 0);
+    display.setTextSize(1);
+    display.println(F("Mode TX/RX change"));
+    display.println(F("detected !"));
+    display.println();
+    display.print(F("Previous : "));
+    display.println(initialSwitch3State ? F("Receiver") : F("Transmitter"));
+    display.print(F("New : "));
+    display.println(currentSwitch3State ? F("Receiver") : F("Transmitter"));
+    display.println();
+    display.println(F("Restart..."));
+    display.display();
+    
+    // Attendre un peu pour que l'utilisateur puisse lire le message
+    delay(2000);
+    
+    // Redémarrer l'ESP
+    safeSerialPrintln("Restart ESP for TX/RX mode change...");
+    ESP.restart();
+  }
+  
+  // Mettre à jour le timestamp de vérification
+  lastSwitch3Check = currentTime;
+}
+
+void loop()
+{
+  // Laisser du temps au système (évite les watchdog resets)
+  yield();
+  
+  // Gestion des opérations EEPROM différées (pour éviter les plantages dans les callbacks HTTP)
+  if (pendingSavePreset && pendingPresetId >= 0) {
+    Serial.printf("Exécution sauvegarde preset %d différée\n", pendingPresetId);
+    savePresetToEEPROM(pendingPresetId);
+    pendingSavePreset = false;
+    pendingPresetId = -1;
+  }
+  
+  if (pendingLoadPreset && pendingPresetId >= 0) {
+    Serial.printf("Exécution chargement preset %d différé\n", pendingPresetId);
+    loadPresetFromEEPROM(pendingPresetId);
+    pendingLoadPreset = false;
+    pendingPresetId = -1;
+  }
+  
+  // Lecture des boutons
+  readButtons();
+  
+  // Vérification des changements des switches (redémarrage si changement de mode)
+  checkSwitch1StateChange();
+  checkSwitch3StateChange();
+  checkSwitch4StateChange();
+  
+  // Gestion de la navigation des menus
+  handleMenuNavigation();
+  
+  // Traitement de la découverte des récepteurs (si active)
+  processReceiversDiscovery();
+  
+  // Diagnostic et maintenance ESP-NOW (moins fréquent)
+  static unsigned long lastESPNOWCheck = 0;
+  if (millis() - lastESPNOWCheck > 30000) { // Toutes les 30 secondes seulement
+    checkAndFixESPNOW();
+    lastESPNOWCheck = millis();
+  }
+  
+  // Traitement selon le mode avec gestion intelligente de la fréquence
+  static unsigned long lastSendTime = 0;
+  unsigned long currentTime = millis();
+  
+  if (mode == ARTNETMODE) {
+    // Vérification et tentative de reconnexion WiFi
+    static unsigned long lastWifiCheck = 0;
+    if (currentTime - lastWifiCheck > 5000) { // Vérifier toutes les 5 secondes
+      if (WiFi.status() != WL_CONNECTED) {
+        safeSerialPrintln("WiFi déconnecté - Tentative de reconnexion...");
+        WiFi.reconnect();
+      }
+      lastWifiCheck = currentTime;
+    }
+    
+    artnet.read(); // Lecture des paquets ArtNet (toujours faire)
+  }
+  
+  // Vérification des changements de données selon le mode (seulement en mode émetteur)
+  bool dataChanged = false;
+  if (isTransmitterMode && currentTime - lastDataCheck > 10) { // Vérifier les changements toutes les 10ms max
+    if (mode == DMXMODE) {
+      dataChanged = checkDMXDataChanged();
+    } else {
+      dataChanged = checkArtNetDataChanged();
+    }
+    lastDataCheck = currentTime;
+  }
+  
+  // Déterminer l'intervalle d'envoi selon les changements
+  unsigned long sendInterval;
+  if (dataChanged) {
+    sendInterval = FAST_SEND_INTERVAL; // 50Hz si changements
+    newDataAvailable = true;
+  } else {
+    sendInterval = SLOW_SEND_INTERVAL; // 5Hz si pas de changements
+  }
+  
+  // Traitement selon le mode émetteur/récepteur
+  if (isTransmitterMode) {
+    // Mode émetteur : envoyer via ESP-NOW selon l'intervalle déterminé
+    if (currentTime - lastSendTime >= sendInterval) {
+      lastSendTime = currentTime;
+      
+      if (animationActive) {
+        unsigned long elapsedTime = currentTime - animationStartTime;
+        if (elapsedTime < ANIMATION_DURATION) {
+          sendSpecialAnimation(currentAnimation, elapsedTime);
+        } else {
+          animationActive = false;
+          postAnimationFadeActive = true;
+          postAnimationFadeStartTime = currentTime;
+          Serial.print("Animation terminée - Début du fade-in vers valeurs DMX (durée: ");
+          Serial.print(POST_ANIMATION_FADE_IN_TIME);
+          Serial.println("ms)");
+          sendDMXvalues();
+        }
+      } else {
+        sendDMXvalues();
+      }
+      
+      // Mode ArtNet émetteur avec web : aussi envoyer en DMX si interface web active
+      if (mode == ARTNETMODE && webInterfaceEnabled && webDMXControlEnabled) {
+        sendWebDataAsDMX();
+      }
+      
+      // Mode DMX émetteur avec web : aussi envoyer en DMX si interface web active
+      if (mode == DMXMODE && isTransmitterMode && webInterfaceEnabled && webDMXControlEnabled) {
+        sendWebDataAsDMX();
+      }
+      
+      // Reset du flag après envoi
+      newDataAvailable = false;
+    }
+  } else {
+    // Mode récepteur : traiter les données ESP-NOW reçues et les envoyer en DMX
+    handleReceiverMode();
+  }
+  
+  // Mise à jour de l'affichage OLED
+  if(currentTime - lastDisplayUpdate > 100) { // Mise à jour 10 fois par seconde pour la réactivité des menus
+    updateDisplay();
+    lastDisplayUpdate = currentTime;
+  }
+  
+  // Surveillance mémoire (toutes les 30 secondes)
+  if(currentTime - lastMemCheck > 30000) {
+    safeSerialPrint("Mémoire libre: ");
+    safeSerialPrint(ESP.getFreeHeap());
+    safeSerialPrintln(" bytes");
+    lastMemCheck = currentTime;
+  }
+  
+  // Gestion du serveur web (si activé)
+  if (webServerStarted) {
+    webServer.handleClient();
+    
+    // mDNS n'a pas besoin de mise à jour manuelle
+    // if (webServerOnMainWiFi) {
+    //   // mDNS se met à jour automatiquement
+    // }
+  }
+}
+
+// ========== FONCTIONNALITÉ OTA (MISE À JOUR FIRMWARE) ==========
+
+// Fonction pour sauvegarder les credentials OTA en EEPROM
+void saveOTACredentials(const String& ssid, const String& password) {
+  Serial.println("Sauvegarde credentials OTA en EEPROM...");
+  
+  // Limiter les longueurs
+  uint8_t ssidLength = min(ssid.length(), (size_t)MAX_SSID_LENGTH);
+  uint8_t passwordLength = min(password.length(), (size_t)MAX_PASSWORD_LENGTH);
+  
+  // Sauvegarder la longueur et le SSID
+  EEPROM.writeUChar(EEPROM_OTA_SSID_LENGTH, ssidLength);
+  for (uint8_t i = 0; i < ssidLength; i++) {
+    EEPROM.writeUChar(EEPROM_OTA_SSID + i, ssid[i]);
+  }
+  
+  // Sauvegarder la longueur et le password
+  EEPROM.writeUChar(EEPROM_OTA_PASSWORD_LENGTH, passwordLength);
+  for (uint8_t i = 0; i < passwordLength; i++) {
+    EEPROM.writeUChar(EEPROM_OTA_PASSWORD + i, password[i]);
+  }
+  
+  EEPROM.commit();
+  
+  Serial.printf("Credentials OTA sauvegardés: SSID=%s (%d chars), Password=%s (%d chars)\n",
+                ssid.c_str(), ssidLength,
+                password.c_str(), passwordLength);
+}
+
+// Fonction pour charger les credentials OTA depuis l'EEPROM
+bool loadOTACredentials(String& ssid, String& password) {
+  uint8_t ssidLength = EEPROM.readUChar(EEPROM_OTA_SSID_LENGTH);
+  uint8_t passwordLength = EEPROM.readUChar(EEPROM_OTA_PASSWORD_LENGTH);
+  
+  // Vérifier la validité des longueurs
+  if (ssidLength == 0 || ssidLength > MAX_SSID_LENGTH || 
+      passwordLength > MAX_PASSWORD_LENGTH) {
+    Serial.println("Aucun credential OTA valide en EEPROM");
+    return false;
+  }
+  
+  // Charger le SSID
+  ssid = "";
+  for (uint8_t i = 0; i < ssidLength; i++) {
+    ssid += (char)EEPROM.readUChar(EEPROM_OTA_SSID + i);
+  }
+  
+  // Charger le password
+  password = "";
+  for (uint8_t i = 0; i < passwordLength; i++) {
+    password += (char)EEPROM.readUChar(EEPROM_OTA_PASSWORD + i);
+  }
+  
+  Serial.printf("Credentials OTA chargés: SSID=%s, Password=%s\n", 
+                ssid.c_str(), password.c_str());
+  return true;
+}
+
+// Fonction pour configurer WiFi spécifiquement pour OTA
+void configureWiFiForOTA() {
+  Serial.println("========== CONFIGURATION WIFI POUR OTA ==========");
+  
+  // Créer une instance WiFiManager
+  WiFiManager wm;
+  
+  // Réinitialiser les paramètres WiFi pour forcer la configuration
+  wm.resetSettings();
+  
+  // Configuration du portal captif
+  wm.setConfigPortalTimeout(300); // 5 minutes timeout
+  wm.setAPCallback([](WiFiManager *myWiFiManager) {
+    Serial.println("Portal de configuration OTA ouvert");
+    
+    // Affichage sur OLED
+    display.clearDisplay();
+    display.setCursor(0, 0);
+    display.setTextSize(1);
+    display.println(F("=== OTA WiFi Setup ==="));
+    display.println();
+    display.print(F("Connect to:"));
+    display.println();
+    display.println(myWiFiManager->getConfigPortalSSID());
+    display.println();
+    display.print(F("IP: "));
+    display.println(WiFi.softAPIP());
+    display.println();
+    display.println(F("Configure internet"));
+    display.println(F("access for OTA"));
+    display.display();
+  });
+  
+  // Affichage du message de configuration
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.setTextSize(1);
+  display.println(F("=== OTA WiFi Setup ==="));
+  display.println();
+  display.println(F("Opening WiFi"));
+  display.println(F("configuration..."));
+  display.display();
+  
+  // Forcer l'ouverture du portail de configuration
+  bool connected = wm.startConfigPortal("PoulpyLights-OTA");
+  
+  if (connected) {
+    // Récupérer les credentials configurés
+    tempSSID = WiFi.SSID();
+    tempPassword = WiFi.psk();
+    otaWiFiConfigured = true;
+    
+    // Sauvegarder en EEPROM pour la prochaine fois
+    saveOTACredentials(tempSSID, tempPassword);
+    
+    Serial.println("Configuration WiFi OTA réussie !");
+    Serial.print("SSID: ");
+    Serial.println(tempSSID);
+    Serial.print("Password: ");
+    Serial.println(tempPassword);
+    
+    // Affichage de confirmation
+    display.clearDisplay();
+    display.setCursor(0, 0);
+    display.println(F("WiFi configured !"));
+    display.print(F("SSID: "));
+    if (tempSSID.length() > 16) {
+      display.println(tempSSID.substring(0, 16) + "...");
+    } else {
+      display.println(tempSSID);
+    }
+    display.println();
+    display.println(F("Ready for OTA"));
+    display.display();
+    delay(2000);
+    
+    // Réinitialiser ESP-NOW après la configuration WiFi
+    Serial.println("Réinitialisation ESP-NOW après configuration WiFi...");
+    
+    // Désinit ESP-NOW s'il était initialisé
+    esp_now_deinit();
+    delay(500);
+    
+    // Reconfigurer WiFi en mode approprié selon le mode actuel
+    if (mode == ARTNETMODE) {
+      // En mode ArtNet, rester connecté au WiFi et réinit ESP-NOW
+      Serial.println("Mode ArtNet détecté - Réinitialisation ESP-NOW...");
+      initESPNOWForArtNet();
+    } else {
+      // En mode DMX, revenir à la configuration ESP-NOW standard
+      Serial.println("Mode DMX détecté - Retour à la configuration ESP-NOW standard...");
+      
+      // Déconnecter WiFi et reconfigurer pour ESP-NOW
+      WiFi.disconnect(true); // Force disconnect avec effacement des credentials
+      delay(500);
+      
+      WiFi.mode(WIFI_OFF);
+      delay(500);
+      
+      WiFi.mode(WIFI_STA);
+      delay(1000); // Attendre plus longtemps pour que l'interface soit prête
+      
+      // Forcer le canal 1 pour ESP-NOW
+      esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
+      delay(1000);
+      
+      Serial.print("WiFi Mode après reconfig: ");
+      Serial.println(WiFi.getMode());
+      Serial.print("WiFi Status après reconfig: ");
+      Serial.println(WiFi.status());
+      Serial.print("Channel après reconfig: ");
+      Serial.println(WiFi.channel());
+      
+      // Réinitialiser ESP-NOW
+      if (esp_now_init() == ESP_OK) {
+        Serial.println("ESP-NOW init réussi");
+        esp_now_register_send_cb(OnDataSent);
+        esp_now_register_recv_cb(OnDataRecv);
+        
+        // Attendre que l'interface soit complètement prête
+        delay(500);
+        
+        // Ajouter le peer broadcast
+        esp_now_peer_info_t peerInfo;
+        memset(&peerInfo, 0, sizeof(peerInfo)); // Initialiser à zéro
+        memcpy(peerInfo.peer_addr, broadcastAddress, 6);
+        peerInfo.channel = 1;
+        peerInfo.encrypt = false;
+        peerInfo.ifidx = WIFI_IF_STA; // Spécifier explicitement l'interface
+        
+        esp_err_t addResult = esp_now_add_peer(&peerInfo);
+        if (addResult == ESP_OK) {
+          Serial.println("ESP-NOW réinitialisé avec succès");
+        } else {
+          Serial.printf("Erreur ajout peer broadcast: %d (0x%X)\n", addResult, addResult);
+          
+          // Diagnostic supplémentaire
+          Serial.print("WiFi Mode final: ");
+          Serial.println(WiFi.getMode());
+          Serial.print("WiFi Status final: ");
+          Serial.println(WiFi.status());
+        }
+      } else {
+        Serial.println("Erreur réinitialisation ESP-NOW");
+      }
+    }
+    
+    // Passer au menu de confirmation
+    currentMenu = MENU_OTA_CONFIRM;
+    menuSelection = 0;
+    menuChanged = true;
+  } else {
+    Serial.println("Configuration WiFi OTA échouée");
+    otaWiFiConfigured = false;
+    
+    display.clearDisplay();
+    display.setCursor(0, 0);
+    display.println(F("WiFi config failed"));
+    display.println();
+    display.println(F("Timeout or error"));
+    display.display();
+    delay(2000);
+    
+    // Réinitialiser ESP-NOW même en cas d'échec
+    Serial.println("Réinitialisation ESP-NOW après échec WiFi...");
+    
+    esp_now_deinit();
+    delay(500);
+    
+    if (mode == ARTNETMODE) {
+      initESPNOWForArtNet();
+    } else {
+      WiFi.disconnect(true);
+      delay(500);
+      WiFi.mode(WIFI_OFF);
+      delay(500);
+      WiFi.mode(WIFI_STA);
+      delay(1000);
+      esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
+      delay(1000);
+      
+      if (esp_now_init() == ESP_OK) {
+        esp_now_register_send_cb(OnDataSent);
+        esp_now_register_recv_cb(OnDataRecv);
+        delay(500);
+        
+        esp_now_peer_info_t peerInfo;
+        memset(&peerInfo, 0, sizeof(peerInfo));
+        memcpy(peerInfo.peer_addr, broadcastAddress, 6);
+        peerInfo.channel = 1;
+        peerInfo.encrypt = false;
+        peerInfo.ifidx = WIFI_IF_STA;
+        esp_now_add_peer(&peerInfo);
+      }
+    }
+    
+    // Retour au menu OTA
+    currentMenu = MENU_OTA_UPDATE;
+    menuChanged = true;
+  }
+  
+  Serial.println("========== FIN CONFIGURATION WIFI OTA ==========");
+}
+
+// Fonction pour récupérer les credentials WiFi actuels
+void getWiFiCredentials(String& ssid, String& password) {
+  if (WiFi.status() == WL_CONNECTED) {
+    ssid = WiFi.SSID();
+    password = WiFi.psk(); // Retourne le password si disponible
+    
+    Serial.print("SSID récupéré: ");
+    Serial.println(ssid);
+    Serial.print("Password disponible: ");
+    Serial.println(password.length() > 0 ? "OUI" : "NON");
+  } else {
+    ssid = "";
+    password = "";
+    Serial.println("WiFi non connecté - impossible de récupérer les credentials");
+  }
+}
+
+// Fonction pour envoyer une commande OTA à un récepteur spécifique
+void sendOTAUpdateCommand(const uint8_t* targetMac) {
+  Serial.println("========== ENVOI COMMANDE OTA ==========");
+  
+  // Utiliser les credentials WiFi configurés pour OTA
+  String ssid = tempSSID;
+  String password = tempPassword;
+  
+  if (ssid.length() == 0) {
+    Serial.println("ERREUR: Aucun credential WiFi configuré pour OTA");
+    return;
+  }
+  
+  if (password.length() == 0) {
+    Serial.println("ATTENTION: Password WiFi non disponible - OTA peut échouer");
+  }
+  
+  // Préparation du paquet OTA
+  struct_dmx_packet otaPacket;
+  
+  // Numéro de bloc = 255 pour indiquer que c'est un paquet de commande
+  otaPacket.blockNumber = 255;
+  
+  // Effacer les données DMX (non utilisées pour ce type de paquet)
+  memset(otaPacket.dmxvalues, 0, sizeof(otaPacket.dmxvalues));
+  
+  // Effacer les données additionnelles
+  memset(otaPacket.data, 0, sizeof(otaPacket.data));
+  
+  // Signature pour valider le paquet
+  otaPacket.data[0] = SIGNATURE_A;
+  otaPacket.data[1] = SIGNATURE_B;
+  otaPacket.data[2] = SIGNATURE_C;
+  
+  // Code de commande OTA
+  otaPacket.data[3] = OTA_UPDATE_CMD;
+  
+  // Insertion des informations WiFi
+  uint8_t ssidLength = min(ssid.length(), (size_t)32); // Limite à 32 caractères
+  otaPacket.data[4] = ssidLength;
+  
+  // Copier le SSID
+  memcpy(&otaPacket.data[5], ssid.c_str(), ssidLength);
+  
+  // Insertion de la longueur du password
+  uint8_t passwordLength = min(password.length(), (size_t)63); // Limite WPA2
+  otaPacket.data[5 + ssidLength] = passwordLength;
+  
+  // Copier le password (si disponible)
+  if (passwordLength > 0) {
+    memcpy(&otaPacket.data[6 + ssidLength], password.c_str(), passwordLength);
+  }
+  
+  // Affichage des informations pour debug
+  Serial.printf("Envoi OTA - SSID: %s (%d chars), Password: %s (%d chars)\n", 
+                ssid.c_str(), ssidLength,
+                passwordLength > 0 ? "***" : "(vide)", passwordLength);
+  
+  // Envoi du paquet
+  uint8_t* targetAddress = (targetMac != nullptr) ? (uint8_t*)targetMac : broadcastAddress;
+  esp_err_t result = esp_now_send(targetAddress, (uint8_t*)&otaPacket, sizeof(otaPacket));
+  
+  if (result == ESP_OK) {
+    Serial.println("Commande OTA envoyée avec succès");
+  } else {
+    Serial.printf("Erreur envoi OTA: %d\n", result);
+  }
+  
+  Serial.println("========== FIN ENVOI COMMANDE OTA ==========");
+}
+
+// ========== FONCTIONNALITÉ OTA ÉMETTEUR ==========
+
+// Marquer qu'une OTA est en attente pour l'émetteur
+void markEmitterOTAPending() {
+  EEPROM.writeUChar(EEPROM_OTA_PENDING, 1);
+  EEPROM.commit();
+  Serial.println("OTA émetteur marquée en attente en EEPROM");
+}
+
+// Effacer le flag OTA en attente pour l'émetteur
+void clearEmitterOTAPending() {
+  EEPROM.writeUChar(EEPROM_OTA_PENDING, 0);
+  EEPROM.commit();
+  Serial.println("Flag OTA émetteur effacé de l'EEPROM");
+}
+
+// Vérifier si une OTA est en attente pour l'émetteur
+bool isEmitterOTAPending() {
+  return EEPROM.readUChar(EEPROM_OTA_PENDING) == 1;
+}
+
+// Exécuter la mise à jour OTA de l'émetteur au démarrage
+void executeEmitterOTAUpdate() {
+  Serial.println("DEBUG: executeEmitterOTAUpdate() appelée");
+  
+  if (!isEmitterOTAPending()) {
+    Serial.println("DEBUG: Pas d'OTA émetteur en attente");
+    return;
+  }
+  
+  Serial.println("DEBUG: OTA émetteur en attente trouvée !");
+  
+  String ssid, password;
+  if (!loadOTACredentials(ssid, password)) {
+    Serial.println("ERREUR: Impossible de charger les credentials OTA");
+    clearEmitterOTAPending();
+    return;
+  }
+  
+  Serial.println("========== EXÉCUTION MISE À JOUR OTA ÉMETTEUR ==========");
+  Serial.printf("Connexion au WiFi: %s\n", ssid.c_str());
+  
+  // Vérifier le type de mise à jour AVANT d'effacer les flags
+  uint8_t updateType = getOTAUpdateType();
+  Serial.printf("Type de mise à jour lu depuis EEPROM: %d\n", updateType);
+  Serial.printf("Type de mise à jour: %s\n", (updateType == 1) ? "Firmware + LittleFS" : "Firmware seulement");
+  
+  // Si c'est une mise à jour dual, marquer LittleFS AVANT le téléchargement
+  // car le firmware update redémarre automatiquement sans passer par HTTP_UPDATE_OK
+  if (updateType == 1) {
+    Serial.println("Pré-programmation de la mise à jour LittleFS...");
+    markLittleFSPending();
+    Serial.println("LittleFS marqué avec succès");
+  } else {
+    Serial.printf("updateType=%d, pas de LittleFS nécessaire\n", updateType);
+  }
+  
+  // IMPORTANT: Effacer le flag OTA AVANT le téléchargement
+  // pour éviter la boucle infinie en cas de succès
+  clearEmitterOTAPending();
+  
+  // URL du firmware émetteur
+  const char* firmwareURL = "http://poulpylights.gaetanstreel.com/emitter/firmware.bin";
+  
+  // Connexion WiFi
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid.c_str(), password.c_str());
+  
+  Serial.print("Connexion WiFi");
+  int wifiTimeout = 0;
+  while (WiFi.status() != WL_CONNECTED && wifiTimeout < 30) {
+    delay(1000);
+    Serial.print(".");
+    wifiTimeout++;
+  }
+  
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("\nERREUR: Connexion WiFi échouée pour OTA");
+    Serial.println("========== FIN MISE À JOUR OTA ÉMETTEUR ==========");
+    return;
+  }
+  
+  Serial.println("\nConnexion WiFi réussie !");
+  Serial.printf("IP: %s\n", WiFi.localIP().toString().c_str());
+  
+  // Mise à jour OTA
+  Serial.print("Téléchargement du firmware depuis: ");
+  Serial.println(firmwareURL);
+  
+  // Configuration du client HTTP
+  WiFiClient client;
+  
+  // Tentative de mise à jour
+  t_httpUpdate_return result = httpUpdate.update(client, firmwareURL);
+  
+  switch (result) {
+    case HTTP_UPDATE_FAILED:
+      Serial.printf("Mise à jour échouée: %s\n", httpUpdate.getLastErrorString().c_str());
+      
+      // Affichage d'erreur sur OLED
+      display.clearDisplay();
+      display.setCursor(0, 0);
+      display.setTextSize(1);
+      display.println(F("FIRMWARE UPDATE"));
+      display.println(F("FAILED!"));
+      display.println();
+      display.println(F("Check connection"));
+      display.println(F("and try again"));
+      display.display();
+      
+      // En cas d'échec, annuler la mise à jour LittleFS programmée
+      if (updateType == 1) {
+        Serial.println("Annulation de la mise à jour LittleFS suite à l'échec firmware");
+        clearLittleFSPending();
+      }
+      
+      delay(5000); // Laisser le temps de lire le message
+      break;
+      
+    case HTTP_UPDATE_NO_UPDATES:
+      Serial.println("Aucune mise à jour disponible");
+      break;
+      
+    case HTTP_UPDATE_OK:
+      Serial.println("Mise à jour firmware réussie !");
+      
+      // Affichage sur OLED pour usage nomade
+      display.clearDisplay();
+      display.setCursor(0, 0);
+      display.setTextSize(1);
+      display.println(F("FIRMWARE UPDATE"));
+      display.println(F("COMPLETED!"));
+      display.println();
+      display.println(F("Update successful"));
+      display.println(F("Restarting in:"));
+      display.display();
+      
+      // Compte à rebours visible sur OLED
+      for (int i = 5; i > 0; i--) {
+        display.fillRect(0, 48, 128, 16, SSD1306_BLACK); // Effacer la ligne du compteur
+        display.setCursor(0, 48);
+        display.setTextSize(2);
+        display.printf("%d", i);
+        display.display();
+        
+        Serial.printf("Redémarrage sécurisé dans %d secondes...\n", i);
+        delay(1000);
+      }
+      
+      display.clearDisplay();
+      display.setCursor(0, 0);
+      display.setTextSize(1);
+      display.println(F("RESTARTING..."));
+      display.display();
+      
+      Serial.println("========== REDÉMARRAGE SÉCURISÉ ==========");
+      ESP.restart();
+      break;
+  }
+  
+  Serial.println("========== FIN MISE À JOUR OTA ÉMETTEUR ==========");
+}
+
+// Configurer WiFi spécifiquement pour OTA de l'émetteur
+void configureWiFiForEmitterOTA() {
+  Serial.println("========== CONFIGURATION WIFI POUR OTA ÉMETTEUR ==========");
+  
+  // Créer une instance WiFiManager
+  WiFiManager wm;
+  
+  // Réinitialiser les paramètres WiFi pour forcer la configuration
+  wm.resetSettings();
+  
+  // Configuration du portal captif
+  wm.setConfigPortalTimeout(300); // 5 minutes timeout
+  wm.setAPCallback([](WiFiManager *myWiFiManager) {
+    Serial.println("Portal de configuration OTA émetteur ouvert");
+    
+    // Affichage sur OLED
+    display.clearDisplay();
+    display.setCursor(0, 0);
+    display.setTextSize(1);
+    display.println(F("=== EMITTER OTA ==="));
+    display.println();
+    display.print(F("Connect to:"));
+    display.println();
+    display.println(myWiFiManager->getConfigPortalSSID());
+    display.println();
+    display.print(F("IP: "));
+    display.println(WiFi.softAPIP());
+    display.println();
+    display.println(F("Configure internet"));
+    display.println(F("for emitter OTA"));
+    display.display();
+  });
+  
+  // Affichage du message de configuration
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.setTextSize(1);
+  display.println(F("=== EMITTER OTA ==="));
+  display.println();
+  display.println(F("Opening WiFi"));
+  display.println(F("configuration..."));
+  display.display();
+  
+  // Forcer l'ouverture du portail de configuration
+  bool connected = wm.startConfigPortal("PoulpyLights-EmitterOTA");
+  
+  if (connected) {
+    // Récupérer les credentials configurés
+    String configuredSSID = WiFi.SSID();
+    String configuredPassword = WiFi.psk();
+    
+    // Sauvegarder en EEPROM pour la prochaine fois
+    saveOTACredentials(configuredSSID, configuredPassword);
+    
+    // Marquer l'OTA complète en attente pour l'émetteur
+    markOTAUpdateType(1);  // Mise à jour complète
+    markEmitterOTAPending();
+    
+    Serial.println("Configuration WiFi OTA émetteur réussie !");
+    Serial.print("SSID: ");
+    Serial.println(configuredSSID);
+    
+    // Affichage de confirmation
+    display.clearDisplay();
+    display.setCursor(0, 0);
+    display.println(F("Complete OTA"));
+    display.println(F("scheduled!"));
+    display.println(F("Firmware+Web"));
+    display.print(F("SSID: "));
+    if (configuredSSID.length() > 12) {
+      display.println(configuredSSID.substring(0, 12) + "...");
+    } else {
+      display.println(configuredSSID);
+    }
+    display.println(F("Restarting..."));
+    display.display();
+    delay(3000);
+    
+    // Redémarrer pour lancer l'OTA
+    ESP.restart();
+  } else {
+    Serial.println("Configuration WiFi OTA émetteur annulée ou échouée");
+    
+    // Affichage d'échec
+    display.clearDisplay();
+    display.setCursor(0, 0);
+    display.println(F("WiFi config"));
+    display.println(F("cancelled"));
+    display.println();
+    display.println(F("OTA aborted"));
+    display.display();
+    delay(2000);
+    
+    // Réinitialiser ESP-NOW après la configuration WiFi
+    Serial.println("Réinitialisation ESP-NOW après configuration WiFi...");
+    
+    // Désinit ESP-NOW s'il était initialisé
+    esp_now_deinit();
+    
+    // Réinitialiser ESP-NOW
+    if (esp_now_init() == ESP_OK) {
+      Serial.println("ESP-NOW réinitialisé avec succès");
+      esp_now_register_send_cb(OnDataSent);
+      
+      // Ajouter le peer de broadcast
+      esp_now_peer_info_t peerInfo = {};
+      memcpy(peerInfo.peer_addr, broadcastAddress, 6);
+      peerInfo.channel = 0;
+      peerInfo.encrypt = false;
+      esp_now_add_peer(&peerInfo);
+    } else {
+      Serial.println("Erreur lors de la réinitialisation ESP-NOW");
+    }
+  }
+}
+
+// ========== FONCTIONS SERVEUR WEB ==========
+
+// Vérification du changement d'état du switch 4
+void checkSwitch4StateChange() {
+  unsigned long currentTime = millis();
+  
+  if (currentTime - lastSwitch4Check >= SWITCH4_CHECK_INTERVAL) {
+    bool currentSwitch4State = !digitalRead(SWITCH_4_PIN); // Inversé car pull-up
+    
+    if (currentSwitch4State != lastSwitch4State) {
+      Serial.print("Switch 4 changé: ");
+      Serial.println(currentSwitch4State ? "ON" : "OFF");
+      
+      webInterfaceEnabled = currentSwitch4State;
+      
+      if (webInterfaceEnabled && !webServerStarted) {
+        startWebServerOnMainWiFi();
+      } else if (!webInterfaceEnabled && webServerStarted) {
+        stopWebServer();
+        // Réinitialiser le contrôle web quand l'interface est désactivée
+        webDMXControlEnabled = false;
+        Serial.println("Interface web désactivée - Contrôle web réinitialisé");
+      }
+      
+      lastSwitch4State = currentSwitch4State;
+    }
+    
+    lastSwitch4Check = currentTime;
+  }
+}
+
+// Démarrage du serveur web sur le réseau principal WiFi
+void startWebServerOnMainWiFi() {
+  Serial.println("Démarrage du serveur web...");
+  
+  // Vérifier si nous sommes connectés au WiFi (mode ArtNet ou DMX avec connexion locale)
+  if (WiFi.status() == WL_CONNECTED) {
+    if (mode == ARTNETMODE) {
+      Serial.println("Mode ArtNet détecté - Utilisation du WiFi principal");
+    } else {
+      Serial.println("Mode DMX avec connexion WiFi locale détecté");
+    }
+    webServerOnMainWiFi = true;
+    
+    // Configurer mDNS pour poulpylights.local (si pas déjà fait)
+    if (!MDNS.begin("poulpylights")) {
+      Serial.println("mDNS déjà configuré ou erreur lors du démarrage mDNS");
+    } else {
+      Serial.println("mDNS démarré - accessible via http://poulpylights.local");
+      MDNS.addService("http", "tcp", 80);
+    }
+    
+    setupWebRoutes();
+    webServer.begin();
+    webServerStarted = true;
+    
+    Serial.print("Serveur web démarré sur IP: ");
+    Serial.println(WiFi.localIP());
+    Serial.println("Accessible via: http://poulpylights.local");
+    
+  } else {
+    // Vérifier si on est déjà en mode AP (créé par WiFiManager)
+    if (WiFi.getMode() == WIFI_AP || WiFi.getMode() == WIFI_AP_STA) {
+      Serial.println("Déjà en mode AP - Configuration du serveur web");
+      webServerOnMainWiFi = false;
+      setupWebRoutes();
+      webServer.begin();
+      webServerStarted = true;
+      
+      Serial.print("Serveur web démarré sur AP IP: ");
+      Serial.println(WiFi.softAPIP());
+    } else {
+      Serial.println("WiFi non connecté - Passage en mode AP");
+      startWebServerAsAP();
+    }
+  }
+}
+
+// Démarrage du serveur web en mode Access Point
+void startWebServerAsAP() {
+  Serial.println("Démarrage du serveur web en mode Access Point...");
+  
+  // Configurer l'ESP32 en mode AP + STA pour conserver ESP-NOW
+  WiFi.mode(WIFI_AP_STA);
+  
+  // Créer le point d'accès
+  if (WiFi.softAP("PoulpyLights-Web", "12345678")) {
+    webServerOnMainWiFi = false;
+    
+    setupWebRoutes();
+    webServer.begin();
+    webServerStarted = true;
+    
+    Serial.print("Point d'accès créé - IP: ");
+    Serial.println(WiFi.softAPIP());
+    Serial.println("SSID: PoulpyLights-Web");
+    Serial.println("Mot de passe: 12345678");
+    
+  } else {
+    Serial.println("Erreur lors de la création du point d'accès");
+  }
+}
+
+// Arrêt du serveur web
+void stopWebServer() {
+  Serial.println("Arrêt du serveur web...");
+  
+  if (webServerStarted) {
+    webServer.stop();
+    webServerStarted = false;
+    
+    if (webServerOnMainWiFi) {
+      MDNS.end();
+      webServerOnMainWiFi = false;
+      Serial.println("mDNS arrêté");
+    } else {
+      // Arrêter le mode AP et revenir au mode approprié
+      if (mode == DMXMODE) {
+        WiFi.mode(WIFI_STA); // Mode station pour ESP-NOW
+      } else {
+        // En mode ArtNet, reconnecter au WiFi principal si possible
+        // (la gestion WiFi se fera automatiquement)
+      }
+    }
+    
+    Serial.println("Serveur web arrêté");
+  }
+}
+
+// Configuration des routes du serveur web
+void setupWebRoutes() {
+  // Page principale
+  webServer.on("/", handleRoot);
+  
+  // Routes API
+  webServer.on("/api/dmx", HTTP_POST, handleDMXAPI);
+  webServer.on("/api/config", HTTP_POST, handleConfigAPI);
+  webServer.on("/api/status", HTTP_GET, handleStatusAPI);
+  webServer.on("/api/webcontrol", HTTP_GET, handleWebControlStatusAPI);
+  webServer.on("/api/groups", handleGroupsAPI);  // Support GET et POST
+  
+  // Servir les fichiers statiques depuis LittleFS
+  webServer.on("/style.css", []() {
+    File file = LittleFS.open("/style.css", "r");
+    if (file) {
+      webServer.streamFile(file, "text/css");
+      file.close();
+    } else {
+      webServer.send(404, "text/plain", "CSS not found");
+    }
+  });
+  
+  webServer.on("/script.js", []() {
+    File file = LittleFS.open("/script.js", "r");
+    if (file) {
+      webServer.streamFile(file, "application/javascript");
+      file.close();
+    } else {
+      webServer.send(404, "text/plain", "JS not found");
+    }
+  });
+  
+  // Gestionnaire pour les routes non trouvées
+  webServer.onNotFound(handleNotFound);
+  
+  Serial.println("Routes du serveur web configurées");
+}
+
+// Gestionnaire de la page principale
+void handleRoot() {
+  File file = LittleFS.open("/index.html", "r");
+  if (file) {
+    webServer.streamFile(file, "text/html");
+    file.close();
+  } else {
+    webServer.send(500, "text/html", 
+      "<html><body>"
+      "<h1>Erreur</h1>"
+      "<p>Impossible de charger index.html depuis LittleFS</p>"
+      "<p>Vérifiez que les fichiers web ont été uploadés</p>"
+      "</body></html>");
+  }
+}
+
+// Gestionnaire API DMX
+void handleDMXAPI() {
+  Serial.println("=== handleDMXAPI() appelée ===");
+  
+  if (!webServer.hasArg("plain")) {
+    Serial.println("Erreur: Pas de données reçues");
+    webServer.send(400, "application/json", "{\"error\":\"No data received\"}");
+    return;
+  }
+  
+  String body = webServer.arg("plain");
+  Serial.printf("Données reçues: %s\n", body.c_str());
+  
+  DynamicJsonDocument doc(1536); // Format hex: 512*2 + overhead (~1200 bytes au lieu de 2100)
+  
+  if (deserializeJson(doc, body) != DeserializationError::Ok) {
+    Serial.println("Erreur: JSON invalide");
+    webServer.send(400, "application/json", "{\"error\":\"Invalid JSON\"}");
+    return;
+  }
+  
+  // Traitement des commandes de contrôle
+  if (doc.containsKey("command")) {
+    String command = doc["command"];
+    Serial.printf("Commande reçue: %s\n", command.c_str());
+    
+    if (command == "enable_web_control") {
+      webDMXControlEnabled = true;
+      Serial.println("Contrôle web activé");
+      webServer.send(200, "application/json", "{\"status\":\"success\",\"message\":\"Web control enabled\"}");
+      return;
+    }
+    else if (command == "disable_web_control") {
+      webDMXControlEnabled = false;
+      Serial.println("Contrôle web désactivé");
+      webServer.send(200, "application/json", "{\"status\":\"success\",\"message\":\"Web control disabled\"}");
+      return;
+    }
+    else if (command == "set_dmx_values") {
+      // Mise à jour des valeurs DMX (format hexadécimal compact)
+      if (doc.containsKey("data") && doc["data"].is<const char*>()) {
+        String hexData = doc["data"];
+        int dataLength = hexData.length();
+        int maxChannels = min(dataLength / 2, 512); // 2 caractères hex = 1 byte
+        
+        // Note: Respecter l'état du switch web (ne pas forcer l'activation)
+        
+        Serial.printf("Parsing hex data: %s (length: %d)\n", hexData.c_str(), dataLength);
+        
+        // Parser les données hexadécimales (1-indexé pour DMX)
+        for (int i = 0; i < maxChannels; i++) {
+          String hexByte = hexData.substring(i * 2, i * 2 + 2);
+          myDMX[i + 1] = (uint8_t)strtol(hexByte.c_str(), NULL, 16);
+        }
+        
+        lastWebDMXUpdate = millis();
+        
+        Serial.printf("Valeurs DMX web mises à jour: %d canaux (format hex)\n", maxChannels);
+        webServer.send(200, "application/json", "{\"status\":\"success\",\"message\":\"DMX values updated\"}");
+        return;
+      }
+    }
+    else if (command == "update_dmx_values") {
+      // Mise à jour partielle des valeurs DMX (format: count + paires channel/value)
+      if (doc.containsKey("data") && doc["data"].is<const char*>()) {
+        String hexData = doc["data"];
+        int dataLength = hexData.length();
+        
+        if (dataLength < 2) {
+          Serial.println("Erreur: Données hex trop courtes pour update_dmx_values");
+          webServer.send(400, "application/json", "{\"error\":\"Data too short\"}");
+          return;
+        }
+        
+        // Lire le nombre de canaux à mettre à jour
+        int count = strtol(hexData.substring(0, 2).c_str(), NULL, 16);
+        int expectedLength = 2 + (count * 4); // 1 byte count + count * (1 byte channel + 1 byte value)
+        
+        if (dataLength != expectedLength) {
+          Serial.printf("Erreur: Longueur données incorrecte. Attendu: %d, Reçu: %d\n", expectedLength, dataLength);
+          webServer.send(400, "application/json", "{\"error\":\"Invalid data length\"}");
+          return;
+        }
+        
+        Serial.printf("Update DMX: %d canaux à mettre à jour\n", count);
+        
+        // Parser et mettre à jour les paires channel/value
+        for (int i = 0; i < count; i++) {
+          int pos = 2 + i * 4; // Position dans la string hex
+          
+          String channelHex = hexData.substring(pos, pos + 2);
+          String valueHex = hexData.substring(pos + 2, pos + 4);
+          
+          int channel = strtol(channelHex.c_str(), NULL, 16);
+          int value = strtol(valueHex.c_str(), NULL, 16);
+          
+          // Validation du canal (1-512 pour DMX)
+          if (channel >= 1 && channel <= 512) {
+            myDMX[channel] = (uint8_t)value;
+            Serial.printf("  Canal %d = %d\n", channel, value);
+          } else {
+            Serial.printf("  Canal %d ignoré (hors limite)\n", channel);
+          }
+        }
+        
+        lastWebDMXUpdate = millis();
+        
+        Serial.printf("Mise à jour partielle DMX terminée: %d canaux\n", count);
+        webServer.send(200, "application/json", "{\"status\":\"success\",\"message\":\"DMX channels updated\"}");
+        return;
+      }
+    }
+    else if (command == "save_preset") {
+      // Sauvegarde d'un preset DMX (différée pour éviter les plantages)
+      if (doc.containsKey("preset_id") && doc["preset_id"].is<int>()) {
+        int presetId = doc["preset_id"];
+        
+        if (presetId >= 0 && presetId < MAX_PRESETS) {
+          // Programmer l'opération pour la boucle principale
+          pendingPresetId = presetId;
+          pendingSavePreset = true;
+          
+          Serial.printf("Sauvegarde preset %d programmée\n", presetId);
+          webServer.send(200, "application/json", "{\"status\":\"success\",\"message\":\"Preset save scheduled\"}");
+          return;
+        } else {
+          Serial.printf("Erreur: Preset ID invalide: %d\n", presetId);
+          webServer.send(400, "application/json", "{\"error\":\"Invalid preset ID\"}");
+          return;
+        }
+      } else {
+        Serial.println("Erreur: preset_id manquant pour save_preset");
+        webServer.send(400, "application/json", "{\"error\":\"Missing preset_id\"}");
+        return;
+      }
+    }
+    else if (command == "load_preset") {
+      // Chargement d'un preset DMX (différé pour éviter les plantages)
+      if (doc.containsKey("preset_id") && doc["preset_id"].is<int>()) {
+        int presetId = doc["preset_id"];
+        
+        if (presetId >= 0 && presetId < MAX_PRESETS) {
+          // Programmer l'opération pour la boucle principale
+          pendingPresetId = presetId;
+          pendingLoadPreset = true;
+          
+          Serial.printf("Chargement preset %d programmé\n", presetId);
+          webServer.send(200, "application/json", "{\"status\":\"success\",\"message\":\"Preset load scheduled\"}");
+          return;
+        } else {
+          Serial.printf("Erreur: Preset ID invalide: %d\n", presetId);
+          webServer.send(400, "application/json", "{\"error\":\"Invalid preset ID\"}");
+          return;
+        }
+      } else {
+        Serial.println("Erreur: preset_id manquant pour load_preset");
+        webServer.send(400, "application/json", "{\"error\":\"Missing preset_id\"}");
+        return;
+      }
+    }
+  }
+  
+  // Réponse de succès
+  webServer.send(200, "application/json", "{\"status\":\"success\",\"message\":\"Command processed\"}");
+}
+
+// Gestionnaire API pour le statut du contrôle web
+void handleWebControlStatusAPI() {
+  DynamicJsonDocument doc(256);
+  
+  doc["web_control_enabled"] = webDMXControlEnabled;
+  doc["web_interface_enabled"] = webInterfaceEnabled;
+  doc["last_web_update"] = lastWebDMXUpdate;
+  
+  String response;
+  serializeJson(doc, response);
+  
+  webServer.send(200, "application/json", response);
+}
+
+// Gestionnaire API configuration
+void handleConfigAPI() {
+  if (!webServer.hasArg("plain")) {
+    webServer.send(400, "application/json", "{\"error\":\"No data received\"}");
+    return;
+  }
+  
+  String body = webServer.arg("plain");
+  DynamicJsonDocument doc(512);
+  
+  if (deserializeJson(doc, body) != DeserializationError::Ok) {
+    webServer.send(400, "application/json", "{\"error\":\"Invalid JSON\"}");
+    return;
+  }
+  
+  // Extraire et sauvegarder la configuration
+  if (doc.containsKey("groupNumber")) {
+    editingGroupNumber = doc["groupNumber"];
+    Serial.print("Nouveau numéro de groupe: ");
+    Serial.println(editingGroupNumber);
+  }
+  
+  if (doc.containsKey("ledCount")) {
+    activeLeds = doc["ledCount"];
+    Serial.print("Nouveau nombre de LEDs: ");
+    Serial.println(activeLeds);
+  }
+  
+  if (doc.containsKey("dmxOffset")) {
+    DMXoffset = doc["dmxOffset"];
+    Serial.print("Nouvel offset DMX: ");
+    Serial.println(DMXoffset);
+  }
+  
+  if (doc.containsKey("espnowEnabled")) {
+    espnowEnabled = doc["espnowEnabled"];
+    Serial.print("ESP-NOW: ");
+    Serial.println(espnowEnabled ? "Activé" : "Désactivé");
+  }
+  
+  if (doc.containsKey("connectToLocalWiFi")) {
+    connectToLocalWiFi = doc["connectToLocalWiFi"];
+    Serial.print("Connexion WiFi locale: ");
+    Serial.println(connectToLocalWiFi ? "Activée" : "Désactivée");
+  }
+  
+  if (doc.containsKey("resetWiFiConfig")) {
+    bool resetWiFi = doc["resetWiFiConfig"];
+    if (resetWiFi) {
+      Serial.println("Réinitialisation de la configuration WiFi demandée");
+      EEPROM.writeUChar(EEPROM_FORCE_WIFI_CONFIG, 0x00);
+      EEPROM.commit();
+      wifiManager.resetSettings();
+      Serial.println("Configuration WiFi réinitialisée - Redémarrage recommandé");
+    }
+  }
+  
+  // Sauvegarder en EEPROM
+  saveConfigToEEPROM();
+  
+  webServer.send(200, "application/json", "{\"status\":\"success\",\"message\":\"Configuration saved\"}");
+}
+
+// Gestionnaire API statut
+void handleStatusAPI() {
+  DynamicJsonDocument doc(1024);
+  
+  // Informations système
+  doc["mode"] = (mode == DMXMODE) ? "DMX ESPNOW" : "ArtNet WiFi";
+  doc["wifi"] = (WiFi.status() == WL_CONNECTED) ? "Connecté" : "Déconnecté";
+  
+  if (webServerOnMainWiFi) {
+    doc["ip"] = WiFi.localIP().toString();
+  } else {
+    doc["ip"] = WiFi.softAPIP().toString();
+  }
+  
+  doc["memory"] = ESP.getFreeHeap();
+  doc["frames"] = 0; // Compteur de trames (à implémenter si nécessaire)
+  
+  // Configuration actuelle
+  JsonObject config = doc.createNestedObject("config");
+  config["groupNumber"] = editingGroupNumber;
+  config["ledCount"] = activeLeds;
+  config["dmxOffset"] = DMXoffset;
+  config["espnowEnabled"] = espnowEnabled;
+  config["connectToLocalWiFi"] = connectToLocalWiFi;
+  
+  String response;
+  serializeJson(doc, response);
+  
+  webServer.send(200, "application/json", response);
+}
+
+// Gestionnaire pour les routes non trouvées
+void handleNotFound() {
+  String message = "Route non trouvée\n\n";
+  message += "URI: " + webServer.uri() + "\n";
+  message += "Méthode: " + String((webServer.method() == HTTP_GET) ? "GET" : "POST") + "\n";
+  message += "Arguments: " + String(webServer.args()) + "\n";
+  
+  for (uint8_t i = 0; i < webServer.args(); i++) {
+    message += " " + webServer.argName(i) + ": " + webServer.arg(i) + "\n";
+  }
+  
+  webServer.send(404, "text/plain", message);
+}
+
+// Fonction pour lire les valeurs DMX depuis la source appropriée
+uint8_t myDMXRead(uint8_t channel) {
+  if (channel < 1 || channel > 512) return 0;
+  
+  if (webDMXControlEnabled) {
+    // Interface web a le contrôle - lire depuis myDMX[]
+    return myDMX[channel];
+  } else {
+    // DMX IN a le contrôle - lire depuis DMX::Read() (sources séparées)
+    return DMX::Read(channel);
+  }
+}
+
+// ===========================================
+// SYSTÈME DE SORTIE DMX
+// ===========================================
+
+// Fonction simplifiée pour envoyer les données web en DMX
+void sendWebDataAsDMX() {
+  if (!webDMXControlEnabled) {
+    return; // Pas de contrôle web actif
+  }
+  
+  // Créer un buffer temporaire pour les données DMX (base 0)
+  uint8_t dmxBuffer[512];
+  
+  // Copier myDMX[1-512] vers dmxBuffer[0-511] (conversion 1-indexé vers 0-indexé)
+  for (int i = 0; i < 512; i++) {
+    dmxBuffer[i] = myDMX[i + 1]; // myDMX est 1-indexé
+  }
+  
+  // Envoyer la trame DMX
+  sendDMXFrame(dmxBuffer, 512);
+}
+
+// ===========================================
+// SYSTÈME DE PRESETS DMX
+// ===========================================
+
+// Sauvegarde un preset dans l'EEPROM
+void savePresetToEEPROM(int presetId) {
+  if (presetId < 0 || presetId >= MAX_PRESETS) {
+    Serial.printf("Erreur: Preset ID %d hors limites\n", presetId);
+    return;
+  }
+  
+  // Calculer l'adresse de début pour ce preset
+  int startAddress = EEPROM_PRESET_START + (presetId * PRESET_SIZE);
+  
+  Serial.printf("Sauvegarde preset %d dans EEPROM (adresse %d-%d)...\n", 
+                presetId, startAddress, startAddress + PRESET_SIZE - 1);
+  
+  // Sauvegarder myDMX[1] à myDMX[100] dans l'EEPROM (100 premiers canaux seulement)
+  for (int i = 0; i < PRESET_SIZE; i++) {
+    EEPROM.write(startAddress + i, myDMX[i + 1]); // +1 car myDMX est 1-indexé
+  }
+  
+  // Valider l'écriture
+  EEPROM.commit();
+  
+  Serial.printf("Preset %d sauvegardé: %d bytes écrits\n", presetId, PRESET_SIZE);
+}
+
+// Charge un preset depuis l'EEPROM
+void loadPresetFromEEPROM(int presetId) {
+  if (presetId < 0 || presetId >= MAX_PRESETS) {
+    Serial.printf("Erreur: Preset ID %d hors limites\n", presetId);
+    return;
+  }
+  
+  // Calculer l'adresse de début pour ce preset
+  int startAddress = EEPROM_PRESET_START + (presetId * PRESET_SIZE);
+  
+  Serial.printf("Chargement preset %d depuis EEPROM (adresse %d-%d)...\n", 
+                presetId, startAddress, startAddress + PRESET_SIZE - 1);
+  
+  // Charger depuis l'EEPROM vers myDMX[1] à myDMX[100] (100 premiers canaux seulement)
+  for (int i = 0; i < PRESET_SIZE; i++) {
+    myDMX[i + 1] = EEPROM.read(startAddress + i); // +1 car myDMX est 1-indexé
+  }
+  
+  // Mettre à jour le timestamp
+  lastWebDMXUpdate = millis();
+  
+  Serial.printf("Preset %d chargé: %d bytes lus\n", presetId, PRESET_SIZE);
+}
+
+// ===========================================
+// SYSTÈME OTA DUAL (FIRMWARE + LITTLEFS)
+// ===========================================
+
+// Marquer le type de mise à jour OTA
+void markOTAUpdateType(uint8_t updateType) {
+  Serial.printf("markOTAUpdateType() appelée avec: %d\n", updateType);
+  EEPROM.writeUChar(EEPROM_OTA_UPDATE_TYPE, updateType);
+  EEPROM.commit();
+  Serial.printf("Type OTA marqué dans EEPROM[%d]: %d (%s)\n", EEPROM_OTA_UPDATE_TYPE, updateType, (updateType == 1) ? "Firmware + LittleFS" : "Firmware seulement");
+}
+
+// Récupérer le type de mise à jour OTA
+uint8_t getOTAUpdateType() {
+  uint8_t type = EEPROM.readUChar(EEPROM_OTA_UPDATE_TYPE);
+  Serial.printf("getOTAUpdateType() lit EEPROM[%d]: %d\n", EEPROM_OTA_UPDATE_TYPE, type);
+  return type;
+}
+
+// Marquer qu'une mise à jour LittleFS est en attente
+void markLittleFSPending() {
+  EEPROM.writeUChar(EEPROM_OTA_LITTLEFS_PENDING, 1);
+  EEPROM.commit();
+  Serial.println("Mise à jour LittleFS marquée en attente en EEPROM");
+}
+
+// Effacer le flag LittleFS en attente
+void clearLittleFSPending() {
+  EEPROM.writeUChar(EEPROM_OTA_LITTLEFS_PENDING, 0);
+  EEPROM.commit();
+  Serial.println("Flag LittleFS effacé de l'EEPROM");
+}
+
+// Vérifier si une mise à jour LittleFS est en attente
+bool isLittleFSPending() {
+  return EEPROM.readUChar(EEPROM_OTA_LITTLEFS_PENDING) == 1;
+}
+
+// Exécuter la mise à jour LittleFS au démarrage
+void executeLittleFSOTAUpdate() {
+  Serial.println("DEBUG: executeLittleFSOTAUpdate() appelée");
+  
+  if (!isLittleFSPending()) {
+    Serial.println("DEBUG: Pas de mise à jour LittleFS en attente");
+    return;
+  }
+  
+  Serial.println("DEBUG: Mise à jour LittleFS en attente trouvée !");
+  
+  String ssid, password;
+  if (!loadOTACredentials(ssid, password)) {
+    Serial.println("ERREUR: Impossible de charger les credentials OTA pour LittleFS");
+    clearLittleFSPending();
+    return;
+  }
+  
+  Serial.println("========== EXÉCUTION MISE À JOUR LITTLEFS ==========");
+  Serial.printf("Connexion au WiFi: %s\n", ssid.c_str());
+  
+  // IMPORTANT: Effacer le flag LittleFS AVANT le téléchargement
+  clearLittleFSPending();
+  
+  // URL du LittleFS émetteur
+  const char* littlefsURL = "http://poulpylights.gaetanstreel.com/emitter/littlefs.bin";
+  
+  // Connexion WiFi
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid.c_str(), password.c_str());
+  
+  Serial.print("Connexion");
+  int attempts = 0;
+  while (WiFi.status() != WL_CONNECTED && attempts < 30) {
+    delay(1000);
+    Serial.print(".");
+    attempts++;
+  }
+  
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("\nERREUR: Impossible de se connecter au WiFi pour LittleFS");
+    return;
+  }
+  
+  Serial.println("\nWiFi connecté pour mise à jour LittleFS !");
+  Serial.print("Adresse IP: ");
+  Serial.println(WiFi.localIP());
+  
+  // Mise à jour LittleFS via HTTP
+  WiFiClient client;
+  HTTPUpdate httpUpdate;
+  httpUpdate.setLedPin(LED_BUILTIN, LOW); // LED pendant mise à jour
+  
+  Serial.printf("Téléchargement LittleFS depuis: %s\n", littlefsURL);
+  
+  // Spécifier que c'est une mise à jour de la partition de données (LittleFS)
+  t_httpUpdate_return result = httpUpdate.updateSpiffs(client, littlefsURL);
+  
+  switch (result) {
+    case HTTP_UPDATE_FAILED:
+      Serial.printf("Mise à jour LittleFS échouée: %s\n", httpUpdate.getLastErrorString().c_str());
+      
+      // Affichage d'erreur sur OLED
+      display.clearDisplay();
+      display.setCursor(0, 0);
+      display.setTextSize(1);
+      display.println(F("LITTLEFS UPDATE"));
+      display.println(F("FAILED!"));
+      display.println();
+      display.println(F("Check connection"));
+      display.println(F("and try again"));
+      display.display();
+      
+      delay(5000); // Laisser le temps de lire le message
+      break;
+      
+    case HTTP_UPDATE_NO_UPDATES:
+      Serial.println("Aucune mise à jour LittleFS disponible");
+      break;
+      
+    case HTTP_UPDATE_OK:
+      Serial.println("Mise à jour LittleFS réussie !");
+      
+      // Affichage sur OLED pour usage nomade
+      display.clearDisplay();
+      display.setCursor(0, 0);
+      display.setTextSize(1);
+      display.println(F("LITTLEFS UPDATE"));
+      display.println(F("COMPLETED!"));
+      display.println();
+      display.println(F("Update successful"));
+      display.println(F("Restarting in:"));
+      display.display();
+      
+      // Compte à rebours visible sur OLED
+      for (int i = 5; i > 0; i--) {
+        display.fillRect(0, 48, 128, 16, SSD1306_BLACK); // Effacer la ligne du compteur
+        display.setCursor(0, 48);
+        display.setTextSize(2);
+        display.printf("%d", i);
+        display.display();
+        
+        Serial.printf("Redémarrage sécurisé dans %d secondes...\n", i);
+        delay(1000);
+      }
+      
+      display.clearDisplay();
+      display.setCursor(0, 0);
+      display.setTextSize(1);
+      display.println(F("RESTARTING..."));
+      display.display();
+      
+      Serial.println("========== REDÉMARRAGE SÉCURISÉ ==========");
+      ESP.restart();
+      break;
+  }
+  
+  Serial.println("========== FIN MISE À JOUR LITTLEFS ==========");
+}
+
+// ===========================================
+// API POUR LA GESTION DES GROUPES
+// ===========================================
+
+void handleGroupsAPI() {
+  Serial.println("=== handleGroupsAPI() appelée ===");
+  
+  if (webServer.method() == HTTP_GET) {
+    // GET : Retourner la liste des récepteurs découverts
+    DynamicJsonDocument response(2048);
+    JsonArray receivers = response.createNestedArray("receivers");
+    
+    for (int i = 0; i < receiverCount; i++) {
+      if (discoveredReceivers[i].isValid) {
+        JsonObject receiver = receivers.createNestedObject();
+        
+        // Convertir la MAC en string
+        String macStr = getMACString(discoveredReceivers[i].macAddress);
+        receiver["mac"] = macStr;
+        receiver["group"] = discoveredReceivers[i].groupNumber;
+        receiver["lastSeen"] = discoveredReceivers[i].lastSeen;
+      }
+    }
+    
+    response["count"] = receiverCount;
+    response["discoveryActive"] = discoveryActive;
+    response["discoveryComplete"] = discoveryComplete;
+    
+    // Ajouter les valeurs DMX actuelles pour les groupes (canaux 1-30 = groupes 0-9)
+    JsonArray dmxValues = response.createNestedArray("dmxValues");
+    for (int i = 1; i <= 30; i++) {  // Canaux 1-30 (mode + 3*9 groupes)
+      dmxValues.add(myDMX[i]);
+    }
+    
+    String responseStr;
+    serializeJson(response, responseStr);
+    
+    webServer.send(200, "application/json", responseStr);
+    Serial.printf("Liste des récepteurs envoyée: %d récepteurs + valeurs DMX\n", receiverCount);
+    
+  } else if (webServer.method() == HTTP_POST) {
+    // POST : Commandes pour la gestion des groupes
+    DynamicJsonDocument doc(512);
+    DeserializationError error = deserializeJson(doc, webServer.arg("plain"));
+    
+    if (error) {
+      Serial.println("Erreur parsing JSON pour groups API");
+      webServer.send(400, "application/json", "{\"error\":\"Invalid JSON\"}");
+      return;
+    }
+    
+    String command = doc["command"];
+    Serial.printf("Commande reçue: %s\n", command.c_str());
+    
+    if (command == "scan_receivers") {
+      // Démarrer le scanning des récepteurs
+      Serial.println("Démarrage du scan des récepteurs...");
+      startReceiversDiscovery();
+      webServer.send(200, "application/json", "{\"status\":\"scanning_started\"}");
+      
+    } else if (command == "select_receiver") {
+      // Sélectionner un récepteur (le faire clignoter)
+      String macStr = doc["mac"];
+      
+      // Trouver le récepteur par MAC
+      for (int i = 0; i < receiverCount; i++) {
+        if (discoveredReceivers[i].isValid) {
+          String receiverMac = getMACString(discoveredReceivers[i].macAddress);
+          if (receiverMac == macStr) {
+            Serial.printf("Sélection du récepteur: %s\n", macStr.c_str());
+            sendEnterRemoteSetup(discoveredReceivers[i].macAddress);
+            webServer.send(200, "application/json", "{\"status\":\"receiver_selected\"}");
+            return;
+          }
+        }
+      }
+      
+      webServer.send(404, "application/json", "{\"error\":\"Receiver not found\"}");
+      
+    } else if (command == "set_group") {
+      // Changer le groupe d'un récepteur
+      String macStr = doc["mac"];
+      int newGroup = doc["group"];
+      
+      if (newGroup < 0 || newGroup >= NBGROUPS) {
+        webServer.send(400, "application/json", "{\"error\":\"Invalid group number\"}");
+        return;
+      }
+      
+      // Trouver le récepteur par MAC
+      for (int i = 0; i < receiverCount; i++) {
+        if (discoveredReceivers[i].isValid) {
+          String receiverMac = getMACString(discoveredReceivers[i].macAddress);
+          if (receiverMac == macStr) {
+            Serial.printf("Changement de groupe pour %s: %d -> %d\n", 
+                         macStr.c_str(), discoveredReceivers[i].groupNumber, newGroup);
+            
+            // Mettre à jour localement
+            discoveredReceivers[i].groupNumber = newGroup;
+            
+            // Envoyer la commande au récepteur
+            sendSetGroupNumber(discoveredReceivers[i].macAddress, newGroup);
+            
+            webServer.send(200, "application/json", "{\"status\":\"group_updated\"}");
+            return;
+          }
+        }
+      }
+      
+      webServer.send(404, "application/json", "{\"error\":\"Receiver not found\"}");
+      
+    } else if (command == "deselect_receiver") {
+      // Désélectionner le récepteur (arrêter le clignotement)
+      String macStr = doc["mac"];
+      
+      // Trouver le récepteur par MAC  
+      for (int i = 0; i < receiverCount; i++) {
+        if (discoveredReceivers[i].isValid) {
+          String receiverMac = getMACString(discoveredReceivers[i].macAddress);
+          if (receiverMac == macStr) {
+            Serial.printf("Désélection du récepteur: %s\n", macStr.c_str());
+            sendExitRemoteSetup(discoveredReceivers[i].macAddress);
+            webServer.send(200, "application/json", "{\"status\":\"receiver_deselected\"}");
+            return;
+          }
+        }
+      }
+      
+      webServer.send(404, "application/json", "{\"error\":\"Receiver not found\"}");
+      
+    } else if (command == "panic_restart") {
+      // PANIC - Redémarrer tous les récepteurs
+      Serial.println("PANIC: Redémarrage de tous les récepteurs...");
+      sendPanicRestart();
+      webServer.send(200, "application/json", "{\"status\":\"panic_sent\"}");
+      
+    } else {
+      webServer.send(400, "application/json", "{\"error\":\"Unknown command\"}");
+    }
+    
+  } else {
+    webServer.send(405, "application/json", "{\"error\":\"Method not allowed\"}");
+  }
+}
