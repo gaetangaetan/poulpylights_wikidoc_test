@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>OTA Update - PoulpyLights</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      text-align: center;
+      background: #1a1a1a;
+      padding: 40px;
+      border-radius: 12px;
+      border: 2px solid #667eea;
+    }
+    h1 {
+      color: #667eea;
+      margin-bottom: 20px;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 10px;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+    }
+    #status {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 6px;
+      display: none;
+    }
+    .success { background: #4CAF50; display: block; }
+    .error { background: #ff4444; display: block; }
+    .info { background: #2196F3; display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚀 Mise à jour OTA</h1>
+    <p>Cliquez sur le bouton pour mettre à jour vers la dernière version</p>
+    <button onclick="updateLatest()">Mettre à jour maintenant</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    async function updateLatest() {
+      const statusDiv = document.getElementById('status');
+      statusDiv.className = 'info';
+      statusDiv.style.display = 'block';
+      statusDiv.textContent = '⏳ Lancement de la mise à jour...';
+
+      try {
+        const response = await fetch('/api/ota/update-latest', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+
+        if (data.status === 'ok') {
+          statusDiv.className = 'success';
+          statusDiv.textContent = '✅ Mise à jour démarrée ! L\'ESP32 va redémarrer dans quelques secondes...';
+          
+          // Attendre 10 secondes puis essayer de recharger
+          setTimeout(() => {
+            statusDiv.textContent = '🔄 Reconnexion en cours...';
+            window.location.href = '/';
+          }, 10000);
+        } else {
+          statusDiv.className = 'error';
+          statusDiv.textContent = '❌ Erreur: ' + data.message;
+        }
+      } catch (error) {
+        statusDiv.className = 'error';
+        statusDiv.textContent = '❌ Erreur de connexion: ' + error.message;
+      }
+    }
+  </script>
+</body>
+</html>
+

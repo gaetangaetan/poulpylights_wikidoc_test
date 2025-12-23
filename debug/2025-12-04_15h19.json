@@ -1,0 +1,1301 @@
+{
+  "version": "1.0",
+  "timestamp": 1764857999229,
+  "name": "Snapshot 04/12/2025 15:19:59",
+  "setup": {
+    "fixtures": [
+      {
+        "id": "fx_par_rgb",
+        "name": "PAR RGB",
+        "type": "rgb",
+        "startAddress": 162,
+        "channelCount": 3,
+        "params": {
+          "Red": 0,
+          "Green": 25,
+          "Blue": 0,
+          "targetColor": {
+            "r": 0,
+            "g": 255,
+            "b": 0
+          }
+        },
+        "d1": true,
+        "d2": false
+      },
+      {
+        "id": "fx_tube",
+        "name": "TUBE",
+        "type": "rgb",
+        "startAddress": 2,
+        "channelCount": 3,
+        "params": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 34,
+          "targetColor": {
+            "r": 0,
+            "g": 0,
+            "b": 255
+          }
+        },
+        "d1": true,
+        "d2": false
+      },
+      {
+        "id": "fx_rgb_1",
+        "name": "RGB Spot 1",
+        "type": "rgb",
+        "startAddress": 10,
+        "channelCount": 3,
+        "params": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 128,
+          "targetColor": {
+            "r": 0,
+            "g": 255,
+            "b": 128
+          }
+        },
+        "d1": true,
+        "d2": false
+      },
+      {
+        "id": "fx_rgb_2",
+        "name": "RGB Spot 2",
+        "type": "rgb",
+        "startAddress": 13,
+        "channelCount": 3,
+        "params": {
+          "Red": 0,
+          "Green": 128,
+          "Blue": 255,
+          "targetColor": {
+            "r": 0,
+            "g": 128,
+            "b": 255
+          }
+        },
+        "d1": true,
+        "d2": false
+      },
+      {
+        "id": "fx_rgbw_1",
+        "name": "RGBW Wash 1",
+        "type": "rgbw",
+        "startAddress": 20,
+        "channelCount": 4,
+        "params": {
+          "Red": 255,
+          "Green": 255,
+          "Blue": 255,
+          "White": 255,
+          "targetColor": {
+            "r": 255,
+            "g": 255,
+            "b": 255
+          }
+        },
+        "d1": true,
+        "d2": false
+      },
+      {
+        "id": "fx_dimmer_1",
+        "name": "Dimmer 1",
+        "type": "dimmer",
+        "startAddress": 30,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 200
+        },
+        "d1": true,
+        "d2": false
+      },
+      {
+        "id": "fx_dimmer_2",
+        "name": "Dimmer 2",
+        "type": "dimmer",
+        "startAddress": 31,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 180
+        },
+        "d1": true,
+        "d2": false
+      },
+      {
+        "id": "fx_dimmer_3",
+        "name": "Dimmer 3",
+        "type": "dimmer",
+        "startAddress": 32,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 220
+        },
+        "d1": true,
+        "d2": false
+      },
+      {
+        "id": "vd_global",
+        "type": "virtualDimmer",
+        "name": "GLOBAL",
+        "startAddress": 0,
+        "channelCount": 1,
+        "params": {
+          "dimmer": 174
+        },
+        "vdTargets": [
+          {
+            "type": "fixture",
+            "fixtureId": "fx_par_rgb",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_par_rgb",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_par_rgb",
+            "param": "Blue"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_tube",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_tube",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_tube",
+            "param": "Blue"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgb_1",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgb_1",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgb_1",
+            "param": "Blue"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgb_2",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgb_2",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgb_2",
+            "param": "Blue"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgbw_1",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgbw_1",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgbw_1",
+            "param": "Blue"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgbw_1",
+            "param": "White"
+          }
+        ],
+        "d1": true,
+        "d2": false
+      },
+      {
+        "id": "vd_dimmers",
+        "type": "virtualDimmer",
+        "name": "DIMMERS",
+        "startAddress": 0,
+        "channelCount": 1,
+        "params": {
+          "dimmer": 255
+        },
+        "vdTargets": [
+          {
+            "type": "fixture",
+            "fixtureId": "fx_dimmer_1",
+            "param": "Intensity"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_dimmer_2",
+            "param": "Intensity"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_dimmer_3",
+            "param": "Intensity"
+          }
+        ],
+        "d1": true,
+        "d2": false
+      },
+      {
+        "id": "vd_spots",
+        "type": "virtualDimmer",
+        "name": "SPOTS",
+        "startAddress": 0,
+        "channelCount": 1,
+        "params": {
+          "dimmer": 255
+        },
+        "vdTargets": [
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgb_1",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgb_1",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgb_1",
+            "param": "Blue"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgb_2",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgb_2",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fx_rgb_2",
+            "param": "Blue"
+          }
+        ],
+        "d1": true,
+        "d2": false
+      }
+    ],
+    "universeSize": 512
+  },
+  "lockedChannels": {
+    "101": 255,
+    "103": 125
+  },
+  "scenes": [
+    {
+      "id": "scene_1",
+      "name": "Rouge Global",
+      "color": "#ff0000",
+      "fadeTime": 1000,
+      "flashMode": false,
+      "fadeOutTime": 1000,
+      "fixtureStates": {
+        "fx_par_rgb": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fx_tube": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fx_rgb_1": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fx_rgb_2": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "links": [],
+      "d1": true,
+      "d2": false,
+      "activeParams": {
+        "fx_par_rgb.Red": true,
+        "fx_par_rgb.Green": true,
+        "fx_par_rgb.Blue": true,
+        "fx_tube.Red": true,
+        "fx_tube.Green": true,
+        "fx_tube.Blue": true,
+        "fx_rgb_1.Red": true,
+        "fx_rgb_1.Green": true,
+        "fx_rgb_1.Blue": true,
+        "fx_rgb_2.Red": true,
+        "fx_rgb_2.Green": true,
+        "fx_rgb_2.Blue": true
+      },
+      "folder": "__unsorted__",
+      "locked": false
+    },
+    {
+      "id": "scene_2",
+      "name": "Vert et Bleu",
+      "color": "#00ff00",
+      "fadeTime": 1500,
+      "flashMode": false,
+      "fadeOutTime": 1000,
+      "fixtureStates": {
+        "fx_par_rgb": {
+          "Red": 0,
+          "Green": 25,
+          "Blue": 0
+        },
+        "fx_tube": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 34
+        },
+        "fx_rgb_1": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 128
+        },
+        "fx_rgb_2": {
+          "Red": 0,
+          "Green": 128,
+          "Blue": 255
+        }
+      },
+      "links": [],
+      "d1": true,
+      "d2": false,
+      "activeParams": {
+        "fx_par_rgb.Red": true,
+        "fx_par_rgb.Green": true,
+        "fx_par_rgb.Blue": true,
+        "fx_tube.Red": true,
+        "fx_tube.Green": true,
+        "fx_tube.Blue": true,
+        "fx_rgb_1.Red": true,
+        "fx_rgb_1.Green": true,
+        "fx_rgb_1.Blue": true,
+        "fx_rgb_2.Red": true,
+        "fx_rgb_2.Green": true,
+        "fx_rgb_2.Blue": true
+      },
+      "folder": "__unsorted__",
+      "locked": false
+    },
+    {
+      "id": "scene_3",
+      "name": "Blanc avec Dimmers",
+      "color": "#ffffff",
+      "fadeTime": 2000,
+      "flashMode": false,
+      "fadeOutTime": 1500,
+      "fixtureStates": {
+        "fx_rgbw_1": {
+          "Red": 255,
+          "Green": 255,
+          "Blue": 255,
+          "White": 255
+        },
+        "fx_dimmer_1": {
+          "Intensity": 200
+        },
+        "fx_dimmer_2": {
+          "Intensity": 180
+        },
+        "fx_dimmer_3": {
+          "Intensity": 220
+        }
+      },
+      "links": [],
+      "d1": true,
+      "d2": false,
+      "activeParams": {
+        "fx_rgbw_1.Red": true,
+        "fx_rgbw_1.Green": true,
+        "fx_rgbw_1.Blue": true,
+        "fx_rgbw_1.White": true,
+        "fx_dimmer_1.Intensity": true,
+        "fx_dimmer_2.Intensity": true,
+        "fx_dimmer_3.Intensity": true
+      },
+      "folder": "__unsorted__",
+      "locked": false
+    },
+    {
+      "id": "scene_4",
+      "name": "Arc-en-ciel",
+      "color": "#ff00ff",
+      "fadeTime": 1000,
+      "flashMode": false,
+      "fadeOutTime": 1000,
+      "fixtureStates": {
+        "fx_par_rgb": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fx_tube": {
+          "Red": 64,
+          "Green": 32,
+          "Blue": 0
+        },
+        "fx_rgb_1": {
+          "Red": 58,
+          "Green": 58,
+          "Blue": 0
+        },
+        "fx_rgb_2": {
+          "Red": 0,
+          "Green": 49,
+          "Blue": 0
+        },
+        "fx_rgbw_1": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 255
+        }
+      },
+      "links": [],
+      "d1": true,
+      "d2": false,
+      "activeParams": {
+        "fx_par_rgb.Red": true,
+        "fx_par_rgb.Green": true,
+        "fx_par_rgb.Blue": true,
+        "fx_tube.Red": true,
+        "fx_tube.Green": true,
+        "fx_tube.Blue": true,
+        "fx_rgb_1.Red": true,
+        "fx_rgb_1.Green": true,
+        "fx_rgb_1.Blue": true,
+        "fx_rgb_2.Red": true,
+        "fx_rgb_2.Green": true,
+        "fx_rgb_2.Blue": true,
+        "fx_rgbw_1.Red": true,
+        "fx_rgbw_1.Green": true,
+        "fx_rgbw_1.Blue": true,
+        "fx_rgbw_1.White": true
+      },
+      "folder": "__unsorted__",
+      "locked": false
+    },
+    {
+      "id": "scene_5",
+      "name": "Flash Rouge",
+      "color": "#ff0000",
+      "fadeTime": 0,
+      "flashMode": true,
+      "fadeOutTime": 500,
+      "fixtureStates": {
+        "fx_par_rgb": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fx_tube": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "links": [],
+      "d1": true,
+      "d2": false,
+      "activeParams": {
+        "fx_par_rgb.Red": true,
+        "fx_par_rgb.Green": true,
+        "fx_par_rgb.Blue": true,
+        "fx_tube.Red": true,
+        "fx_tube.Green": true,
+        "fx_tube.Blue": true
+      },
+      "folder": "__unsorted__",
+      "locked": true
+    }
+  ],
+  "sceneFolders": {
+    "folders": [],
+    "order": []
+  },
+  "sequences": [],
+  "sets": [],
+  "currentDmxValues": [
+    0,
+    0,
+    0,
+    23,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    174,
+    87,
+    0,
+    87,
+    174,
+    0,
+    0,
+    0,
+    0,
+    174,
+    174,
+    174,
+    174,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    200,
+    180,
+    220,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    255,
+    0,
+    125,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    17,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "links": [],
+  "virtualDimmers": [
+    {
+      "id": "vd_global",
+      "name": "GLOBAL",
+      "value": 174,
+      "vdTargets": [
+        {
+          "type": "fixture",
+          "fixtureId": "fx_par_rgb",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_par_rgb",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_par_rgb",
+          "param": "Blue"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_tube",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_tube",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_tube",
+          "param": "Blue"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgb_1",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgb_1",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgb_1",
+          "param": "Blue"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgb_2",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgb_2",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgb_2",
+          "param": "Blue"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgbw_1",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgbw_1",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgbw_1",
+          "param": "Blue"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgbw_1",
+          "param": "White"
+        }
+      ],
+      "d1": true,
+      "d2": false
+    },
+    {
+      "id": "vd_dimmers",
+      "name": "DIMMERS",
+      "value": 255,
+      "vdTargets": [
+        {
+          "type": "fixture",
+          "fixtureId": "fx_dimmer_1",
+          "param": "Intensity"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_dimmer_2",
+          "param": "Intensity"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_dimmer_3",
+          "param": "Intensity"
+        }
+      ],
+      "d1": true,
+      "d2": false
+    },
+    {
+      "id": "vd_spots",
+      "name": "SPOTS",
+      "value": 255,
+      "vdTargets": [
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgb_1",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgb_1",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgb_1",
+          "param": "Blue"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgb_2",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgb_2",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fx_rgb_2",
+          "param": "Blue"
+        }
+      ],
+      "d1": true,
+      "d2": false
+    }
+  ],
+  "midiMappings": {
+    "faders": {},
+    "scenes": {}
+  },
+  "monitor2d": {
+    "mode": "float",
+    "gridWidth": 5,
+    "gridHeight": 5,
+    "zoom": 1,
+    "fixturePositions": {
+      "fx_par_rgb": {
+        "x": 0,
+        "y": 0
+      },
+      "fx_tube": {
+        "x": 1,
+        "y": 0
+      },
+      "fx_rgb_1": {
+        "x": 2,
+        "y": 0
+      },
+      "fx_rgb_2": {
+        "x": 3,
+        "y": 0
+      },
+      "fx_rgbw_1": {
+        "x": 4,
+        "y": 0
+      },
+      "fx_dimmer_1": {
+        "x": 0,
+        "y": 1
+      },
+      "fx_dimmer_2": {
+        "x": 1,
+        "y": 1
+      },
+      "fx_dimmer_3": {
+        "x": 2,
+        "y": 1
+      }
+    },
+    "dimmerColors": {},
+    "floatPosition": {
+      "x": 570,
+      "y": 351
+    },
+    "floatSize": {
+      "width": 300,
+      "height": 334
+    }
+  },
+  "customDesks": [
+    {
+      "id": "custom1",
+      "name": "Custom 1",
+      "width": 1024,
+      "height": 768,
+      "gridSize": 10,
+      "baseSet": null,
+      "elements": []
+    },
+    {
+      "id": "custom2",
+      "name": "Custom 2",
+      "width": 1024,
+      "height": 768,
+      "gridSize": 10,
+      "baseSet": null,
+      "elements": []
+    },
+    {
+      "id": "custom3",
+      "name": "Custom 3",
+      "width": 1024,
+      "height": 768,
+      "gridSize": 10,
+      "baseSet": null,
+      "elements": []
+    }
+  ],
+  "currentCustomDesk": 1
+}

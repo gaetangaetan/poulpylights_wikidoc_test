@@ -1,0 +1,151 @@
+=== Analyse complète du problème Monitor 2D dans les Custom Desks ===
+
+(SUPPRESSION DES TRONQUAGES – VERSION INTÉGRALE)
+
+1) PROBLÈME STRUCTUREL : renderGrid() ne trouve pas le container
+----------------------------------------------------------------
+Dans monitor2d-manager.js, la fonction renderGrid() cherche le conteneur avec :
+    gridElement.closest('.monitor2d-container')
+
+Mais dans les custom desks, le DOM ressemble à :
+    wrapper
+      └── container.monitor2d-container
+            ├── header
+            └── gridContainer.monitor2d-grid-container
+                 └── grid.monitor2d-grid
+
+Le problème : renderGrid() est souvent appelé AVANT que le gridElement soit réellement attaché au DOM → closest() renvoie null → le rendu s’arrête.
+
+Logs correspondants :
+    [Monitor2D] Container not found for grid
+
+
+2) PROBLÈME DE TIMING : rendu avant insertion DOM complète
+----------------------------------------------------------
+Dans custom-desks-manager.js (renderLiveDesk), tu utilises double requestAnimationFrame.
+Sur une page complexe, cela ne garantit pas toujours que :
+- le wrapper est dans le DOM,
+- le container est inséré,
+- le gridContainer existe,
+- les dimensions sont connues (offsetWidth, offsetHeight).
+
+Cela produit des rendus incorrects ou vides.
+
+Conséquence :
+    renderGrid() est appelé trop tôt → échec silencieux.
+
+
+3) updateFixtureColors() ignore les custom desks
+------------------------------------------------
+La fonction updateFixtureColors() dans monitor2d-manager.js ne met à jour QUE les grilles :
+- monitor2d-grid-split
+- monitor2d-grid-float
+
+Les custom desks utilisent :
+    monitor2d-grid-${instanceId}
+
+Résultat :
+- Les couleurs ne changent pas en temps réel.
+- Les fixtures semblent figées alors que la grille est bien rendue.
+
+
+4) PROBLÈME CSS : embedded n’a aucune règle spécifique
+-------------------------------------------------------
+Dans dmx-monitor2d.css, tu as les modes :
+- split
+- float
+
+Mais pas :
+- embedded
+
+Donc le container embedded peut se réduire à une taille insuffisante, rendant la grille invisible ou minuscule.
+
+
+5) PROBLÈME D’IDENTIFIANTS
+---------------------------
+Tu utilises :
+    monitor2d-grid-${instanceId}
+
+Parfois instanceId provient du modèle, parfois du DOM, parfois de l’ordre des éléments → risque de collisions.
+
+
+=========================
+ SOLUTIONS À APPLIQUER
+=========================
+
+A) Corriger le timing du rendu
+------------------------------
+Dans renderLiveDesk(), remplace le double requestAnimationFrame par une séquence plus robuste :
+
+    await new Promise(r => setTimeout(r, 0));
+    await new Promise(r => requestAnimationFrame(r));
+    await new Promise(r => requestAnimationFrame(r));
+
+Ensuite seulement :
+    monitor2dManager.renderGrid(gridElement);
+
+
+B) Étendre updateFixtureColors() à toutes les grilles
+-----------------------------------------------------
+Remplacer le code actuel par :
+
+    const grids = document.querySelectorAll('.monitor2d-grid');
+    grids.forEach(grid => {
+        const fixtures = grid.querySelectorAll('.monitor2d-fixture');
+        fixtures.forEach(f => {
+            const id = f.dataset.fixtureId;
+            const color = this.getFixtureColor(id);
+            if (color) f.style.backgroundColor = color;
+        });
+    });
+
+
+C) Ajouter CSS pour le mode embedded
+------------------------------------
+Ajouter ceci dans dmx-monitor2d.css :
+
+.monitor2d-container.embedded {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.monitor2d-container.embedded .monitor2d-grid {
+    width: 100%;
+    height: 100%;
+}
+
+
+D) Fiabiliser la recherche du conteneur
+---------------------------------------
+Dans renderGrid(), ajouter :
+
+    if (!container) container = gridElement.parentElement.closest('.monitor2d-container');
+
+Et retarder le rendu si offsetWidth == 0.
+
+
+E) Recommandation : créer un composant Monitor2DInstance
+--------------------------------------------------------
+Actuellement, la logique est globale. La version la plus propre est d’avoir :
+- une instance par grille
+- gestion complète encapsulée
+
+Mais ce n’est pas obligatoire maintenant.
+
+=========================
+ CONCLUSION
+=========================
+
+Le problème principal est un COMBO :
+  - rendu trop tôt,
+  - container non trouvé,
+  - absence de mise à jour temps réel,
+  - CSS manquant.
+
+Avec les correctifs A+B+C, ton Monitor 2D affichera :
+  - rendu correct,
+  - resizing correct,
+  - couleurs mises à jour en temps réel,
+  - stabilité dans les custom desks.
+

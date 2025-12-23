@@ -1,0 +1,9 @@
+{
+  "name": "Dimmer",
+  "manufacturer": "Generic",
+  "channels": [
+    {"index": 1, "name": "Intensity", "type": "intensity", "color": "dimmer", "default": 0}
+  ],
+  "channelCount": 1
+}
+

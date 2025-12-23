@@ -1,0 +1,219 @@
+/* Styles pour le système de Links et Virtual Dimmers */
+
+/* Boutons mode édition */
+.edit-mode-controls {
+  display: flex;
+  gap: 8px;
+  margin-left: 15px;
+}
+
+body.mode-live .edit-mode-controls {
+  display: none;
+}
+
+.btn-edit-mode {
+  background: #2a2a2a;
+  border: 2px solid #666;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-edit-mode:hover {
+  border-color: #888;
+  background: #333;
+}
+
+.btn-edit-mode.active {
+  border-color: #dc2626;
+  background: #dc2626;
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+}
+
+/* Bouton SEL */
+.btn-sel {
+  background: #667eea;
+  border: none;
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 3px;
+  font-size: 10px;
+  cursor: pointer;
+  margin-top: 4px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-sel:hover {
+  background: #5568d3;
+  box-shadow: 0 0 6px rgba(102, 126, 234, 0.5);
+}
+
+.btn-sel:active {
+  transform: scale(0.9);
+}
+
+/* Masquer boutons SEL en LIVE ou si pas en mode édition */
+body.mode-live .btn-sel {
+  display: none !important;
+}
+
+/* Backgrounds colorés en mode édition links */
+.fixture-group.link-editing {
+  background: rgba(255, 0, 255, 0.2) !important; /* Fuschia */
+  border: 2px solid #ff00ff !important;
+  box-shadow: 0 0 15px rgba(255, 0, 255, 0.4);
+}
+
+/* Backgrounds colorés en mode édition virtual dimmers */
+.fixture-group.vd-main-editing,
+.virtual-dimmer-item.vd-main-editing {
+  background: rgba(255, 165, 0, 0.2) !important; /* Orange */
+  border: 2px solid #ffa500 !important;
+  box-shadow: 0 0 15px rgba(255, 165, 0, 0.4);
+}
+
+.fixture-group.vd-target-editing,
+.virtual-dimmer-item.vd-target-editing {
+  background: rgba(135, 206, 250, 0.2) !important; /* Bleu ciel */
+  border: 2px solid #87ceeb !important;
+  box-shadow: 0 0 15px rgba(135, 206, 250, 0.4);
+}
+
+/* Section Virtual Dimmers */
+.virtual-dimmers-section {
+  margin-bottom: 24px;
+}
+
+body.mode-live #add-virtual-dimmer-btn {
+  display: none;
+}
+
+.virtual-dimmers-container {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.virtual-dimmer-item {
+  background: #2a2a2a;
+  border: 2px solid #444;
+  border-radius: 8px;
+  padding: 12px;
+  min-width: 80px;
+  max-width: 100px;
+  transition: all 0.2s;
+}
+
+.virtual-dimmer-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #667eea;
+  margin-bottom: 8px;
+  text-align: center;
+  word-break: break-word;
+}
+
+.virtual-dimmer-targets-count {
+  font-size: 10px;
+  color: #888;
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* Modal de mapping de paramètres */
+#param-mapping-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+}
+
+#param-mapping-modal .modal-content {
+  background: #1a1a1a;
+  border: 2px solid #667eea;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+#param-mapping-modal h2 {
+  color: #667eea;
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.param-mapping-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 8px;
+  background: #2a2a2a;
+  border-radius: 6px;
+}
+
+.param-mapping-row label {
+  flex: 1;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.param-mapping-row select {
+  flex: 1;
+  background: #333;
+  border: 1px solid #555;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.param-mapping-row select:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+#param-mapping-modal button {
+  background: #667eea;
+  border: none;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: 10px;
+  margin-top: 16px;
+  transition: all 0.2s;
+}
+
+#param-mapping-modal button:hover {
+  background: #5568d3;
+  box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+}
+
+#param-mapping-modal button:last-child {
+  background: #666;
+}
+
+#param-mapping-modal button:last-child:hover {
+  background: #777;
+}
+

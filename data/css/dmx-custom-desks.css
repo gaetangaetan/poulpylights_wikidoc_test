@@ -1,0 +1,733 @@
+/* Custom Desks - Styles pour l'éditeur et le mode LIVE */
+
+/* Vue principale */
+.custom-view {
+  display: none;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  background: #0a0a0a;
+  overflow: hidden;
+}
+
+.custom-view.active {
+  display: flex;
+}
+
+/* Toolbar */
+.custom-toolbar {
+  background: #151515;
+  border-bottom: 2px solid #333;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.custom-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.custom-toolbar-left label {
+  color: #888;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#custom-desk-selector {
+  padding: 6px 12px;
+  background: #222;
+  color: #fff;
+  border: 1px solid #444;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#custom-desk-selector:hover {
+  background: #2a2a2a;
+}
+
+.custom-desk-name {
+  color: #667eea;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.custom-toolbar-right {
+  display: flex;
+  gap: 8px;
+}
+
+/* Éditeur */
+.custom-editor {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Palette */
+.custom-palette {
+  width: 200px;
+  background: #111;
+  border-right: 2px solid #333;
+  display: flex;
+  flex-direction: column;
+}
+
+.custom-palette-header {
+  padding: 12px;
+  background: #1a1a1a;
+  color: #888;
+  font-weight: 600;
+  font-size: 13px;
+  border-bottom: 1px solid #333;
+}
+
+.custom-palette-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.palette-section {
+  margin-bottom: 16px;
+}
+
+.palette-section-header {
+  color: #667eea;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  padding: 4px 8px;
+  background: #1a1a2a;
+  border-radius: 3px;
+}
+
+.palette-item {
+  padding: 8px 12px;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  cursor: grab;
+  color: #ccc;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+
+.palette-item:hover {
+  background: #252525;
+  border-color: #667eea;
+  color: #fff;
+}
+
+.palette-item:active {
+  cursor: grabbing;
+}
+
+/* Ghost element pour le drag */
+.palette-drag-ghost {
+  position: fixed;
+  pointer-events: none;
+  padding: 8px 12px;
+  background: rgba(102, 126, 234, 0.9);
+  color: #fff;
+  border-radius: 4px;
+  z-index: 10000;
+  font-size: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Workspace */
+.custom-workspace-container {
+  flex: 1;
+  background: #0a0a0a;
+  overflow: auto;
+  position: relative;
+}
+
+.custom-workspace-scroll {
+  padding: 20px;
+  min-height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.custom-editor-workspace {
+  position: relative;
+  background: #1a1a1a;
+  border: 2px solid #333;
+  /* La grille est ajoutée via background-image en JS */
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent calc(var(--grid-size, 10px) - 1px), #2a2a2a calc(var(--grid-size, 10px) - 1px), #2a2a2a var(--grid-size, 10px)),
+    repeating-linear-gradient(90deg, transparent, transparent calc(var(--grid-size, 10px) - 1px), #2a2a2a calc(var(--grid-size, 10px) - 1px), #2a2a2a var(--grid-size, 10px));
+}
+
+/* Éléments sur le canvas */
+.custom-element {
+  position: absolute;
+  border: 2px solid #555;
+  background: rgba(26, 26, 26, 0.8);
+  cursor: move;
+  transition: border-color 0.2s;
+  overflow: hidden;
+}
+
+.custom-element:hover {
+  border-color: #888;
+}
+
+.custom-element.selected {
+  border: 3px solid #667eea;
+  box-shadow: 0 0 12px rgba(102, 126, 234, 0.5);
+}
+
+.custom-element-content {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Bouton de suppression */
+.custom-element-delete {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  background: #ff4444;
+  color: #fff;
+  border: none;
+  border-radius: 3px;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 10;
+}
+
+.custom-element:hover .custom-element-delete {
+  opacity: 1;
+}
+
+.custom-element-delete:hover {
+  background: #ff6666;
+}
+
+/* Poignées de redimensionnement */
+.resize-handle {
+  position: absolute;
+  background: #667eea;
+  border: 1px solid #fff;
+  z-index: 11;
+}
+
+.resize-nw, .resize-ne, .resize-sw, .resize-se {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.resize-n, .resize-s {
+  width: 40px;
+  height: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.resize-e, .resize-w {
+  width: 6px;
+  height: 40px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.resize-nw {
+  top: -5px;
+  left: -5px;
+  cursor: nw-resize;
+}
+
+.resize-n {
+  top: -3px;
+  cursor: n-resize;
+}
+
+.resize-ne {
+  top: -5px;
+  right: -5px;
+  cursor: ne-resize;
+}
+
+.resize-e {
+  right: -3px;
+  cursor: e-resize;
+}
+
+.resize-se {
+  bottom: -5px;
+  right: -5px;
+  cursor: se-resize;
+}
+
+.resize-s {
+  bottom: -3px;
+  cursor: s-resize;
+}
+
+.resize-sw {
+  bottom: -5px;
+  left: -5px;
+  cursor: sw-resize;
+}
+
+.resize-w {
+  left: -3px;
+  cursor: w-resize;
+}
+
+/* Panneau de propriétés */
+.custom-properties {
+  width: 240px;
+  background: #111;
+  border-left: 2px solid #333;
+  display: flex;
+  flex-direction: column;
+}
+
+.custom-properties-panel {
+  padding: 16px;
+}
+
+.properties-empty {
+  color: #666;
+  font-size: 13px;
+  text-align: center;
+  padding: 20px;
+}
+
+.properties-title {
+  color: #667eea;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #333;
+}
+
+.properties-row {
+  margin-bottom: 12px;
+}
+
+.properties-row label {
+  display: block;
+  color: #888;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.properties-row input[type="number"] {
+  width: 100%;
+  padding: 6px 8px;
+  background: #1a1a1a;
+  border: 1px solid #444;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 13px;
+}
+
+.properties-row input[type="number"]:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+/* Conteneur de fixture (style cyan) */
+.custom-fixture-container {
+  border: 2px solid #00ffff !important;
+  border-radius: 4px;
+}
+
+.custom-fixture-label {
+  color: #00ffff;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+/* Boutons de scènes/séquences/sets - Style fader avec fond coloré */
+.custom-scene-button,
+.custom-sequence-button,
+.custom-set-button {
+  position: absolute;
+  margin: 0;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  overflow: visible;
+  transition: all 0.2s;
+  /* Style identique aux faders mais avec couleur de fond */
+  border: 2px solid;
+  border-radius: 8px;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+/* Mode ÉDITION : bordure temporaire, boutons collés bordure contre bordure */
+.canvas-editor-overlay.edit-mode .custom-scene-button,
+.canvas-editor-overlay.edit-mode .custom-sequence-button,
+.canvas-editor-overlay.edit-mode .custom-set-button {
+  border: 2px dashed;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+/* Mode LIVE : fond coloré avec bordure fine, sans shadow qui déborde */
+.canvas-editor-overlay.live-mode .custom-scene-button,
+.canvas-editor-overlay.live-mode .custom-sequence-button,
+.canvas-editor-overlay.live-mode .custom-set-button {
+  border: 1px solid rgba(255,255,255,0.3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+  box-sizing: border-box;
+}
+
+/* Hover en mode LIVE */
+.canvas-editor-overlay.live-mode .custom-scene-button:hover,
+.canvas-editor-overlay.live-mode .custom-sequence-button:hover,
+.canvas-editor-overlay.live-mode .custom-set-button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+/* Active en mode LIVE */
+.canvas-editor-overlay.live-mode .custom-scene-button:active,
+.canvas-editor-overlay.live-mode .custom-sequence-button:active,
+.canvas-editor-overlay.live-mode .custom-set-button:active {
+  filter: brightness(0.85);
+  transform: translateY(0);
+}
+
+/* Styles pour les noms dans l'éditeur */
+.canvas-editor-overlay .scene-name,
+.canvas-editor-overlay .sequence-name,
+.canvas-editor-overlay .set-name {
+  font-weight: 700;
+  font-size: 14px;
+  text-align: center;
+  padding: 8px;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  word-wrap: break-word;
+  overflow: hidden;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Styles pour le fadeTime */
+.canvas-editor-overlay .fade-time {
+  font-size: 11px;
+  opacity: 0.7;
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  color: #888;
+  pointer-events: none;
+}
+
+/* Mode LIVE - éléments interactifs */
+.custom-live-element {
+  /* Les éléments en mode LIVE héritent du style de base */
+}
+
+/* Masquer la vue custom en mode LIVE si pas de custom desk actif */
+body.mode-live .custom-view:not(.active) {
+  display: none;
+}
+
+/* En mode EDIT, masquer les poignées sur les éléments non sélectionnés */
+.custom-element:not(.selected) .resize-handle {
+  display: none;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .custom-palette {
+    width: 160px;
+  }
+
+  .custom-properties {
+    width: 200px;
+  }
+}
+
+@media (max-width: 900px) {
+  .custom-editor {
+    flex-direction: column;
+  }
+  
+  .custom-palette {
+    width: 100%;
+    height: 150px;
+    border-right: none;
+    border-bottom: 2px solid #333;
+  }
+  
+  .custom-palette-content {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+  }
+  
+  .palette-section {
+    flex-shrink: 0;
+    margin-bottom: 0;
+  }
+  
+  .custom-properties {
+    width: 100%;
+    height: auto;
+    border-left: none;
+    border-top: 2px solid #333;
+  }
+}
+
+/* Mode sombre additionnel */
+@media (prefers-color-scheme: dark) {
+  .custom-editor-workspace {
+    background: #0d0d0d;
+  }
+}
+
+/* Scrollbars personnalisées */
+.custom-palette-content::-webkit-scrollbar,
+.custom-workspace-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-palette-content::-webkit-scrollbar-track,
+.custom-workspace-container::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+
+.custom-palette-content::-webkit-scrollbar-thumb,
+.custom-workspace-container::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 4px;
+}
+
+.custom-palette-content::-webkit-scrollbar-thumb:hover,
+.custom-workspace-container::-webkit-scrollbar-thumb:hover {
+  background: #444;
+}
+
+/* ========================================
+   Styles pour le mode LIVE Custom Desk
+   ======================================== */
+
+/* Appliquer les styles de l'éditeur aux éléments en mode LIVE */
+.custom-live-canvas .fixture-group {
+  background: #222 !important;
+  border: 1px solid #333 !important;
+  border-radius: 8px !important;
+  padding: 4px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  border-color: #667eea !important;
+}
+
+.custom-live-canvas .fixture-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  margin-bottom: 2px !important;
+  padding-bottom: 2px !important;
+  border-bottom: 1px solid #333 !important;
+  flex-shrink: 0 !important;
+}
+
+.custom-live-canvas .fixture-name {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #667eea !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  max-width: 100% !important;
+  transition: font-size 0.1s ease !important;
+}
+
+.custom-live-canvas .fixture-header > div {
+  width: 100% !important;
+  overflow: hidden !important;
+}
+
+.custom-live-canvas .faders-row {
+  display: flex !important;
+  gap: 3px !important;
+  justify-content: center !important;
+  flex: 1 !important;
+  min-height: 0 !important;
+  align-items: stretch !important;
+  overflow: hidden !important;
+}
+
+.custom-live-canvas .fader {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.custom-live-canvas .fader-value {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  margin-bottom: 2px !important;
+  font-variant-numeric: tabular-nums !important;
+  text-align: center !important;
+  color: #ffa726 !important;
+  min-width: 40px !important;
+  flex-shrink: 0 !important;
+}
+
+.custom-live-canvas .fader.color-red .fader-value {
+  color: #ff5252 !important;
+}
+
+.custom-live-canvas .fader.color-green .fader-value {
+  color: #4caf50 !important;
+}
+
+.custom-live-canvas .fader.color-blue .fader-value {
+  color: #2196f3 !important;
+}
+
+.custom-live-canvas .fader.color-cyan .fader-value {
+  color: #00bcd4 !important;
+}
+
+.custom-live-canvas .fader-track-container {
+  position: relative !important;
+  width: 100% !important;
+  flex: 1 !important;
+  min-height: 30px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  margin: 1px 0 !important;
+  padding: 0 2px !important;
+  box-sizing: border-box !important;
+}
+
+.custom-live-canvas .fader-track {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: #1a1a1a !important;
+  border-radius: 4px !important;
+  overflow: hidden !important;
+  border: 1px solid #2a2a2a !important;
+  box-sizing: border-box !important;
+}
+
+.custom-live-canvas .fader-label {
+  display: none !important;
+}
+
+/* Mode LIVE dans custom-live-canvas - Style fader avec fond coloré */
+.custom-live-canvas .scene-button,
+.custom-live-canvas .sequence-button,
+.custom-live-canvas .set-button {
+  position: absolute !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  cursor: pointer !important;
+  overflow: hidden !important;
+  transition: all 0.2s !important;
+  border: 1px solid rgba(255,255,255,0.3) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important; /* Pas de shadow qui déborde */
+  box-sizing: border-box !important;
+  z-index: 10 !important;
+  /* Espacement vertical uniquement pour éviter le chevauchement vertical */
+  width: 100% !important;
+  height: calc(100% - 4px) !important;
+  top: 2px !important;
+  left: 0 !important;
+}
+
+.custom-live-canvas .scene-button:hover,
+.custom-live-canvas .sequence-button:hover,
+.custom-live-canvas .set-button:hover {
+  filter: brightness(1.15) !important;
+  transform: translateY(-1px) !important;
+}
+
+.custom-live-canvas .scene-button:active,
+.custom-live-canvas .sequence-button:active,
+.custom-live-canvas .set-button:active {
+  filter: brightness(0.85) !important;
+  transform: translateY(0) !important;
+}
+
+/* Bouton actif avec glow coloré - la couleur sera définie inline */
+.custom-live-canvas .scene-button.active,
+.custom-live-canvas .sequence-button.active,
+.custom-live-canvas .set-button.active {
+  filter: brightness(1.1) !important;
+}
+
+.custom-live-canvas .scene-name,
+.custom-live-canvas .sequence-name,
+.custom-live-canvas .set-name {
+  font-weight: 600 !important;
+  font-size: 9px !important; /* Police fixe petite */
+  text-align: center !important;
+  padding: 1px !important;
+  width: 100% !important;
+  height: 100% !important;
+  flex: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  word-wrap: break-word !important;
+  overflow: hidden !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8) !important;
+  pointer-events: none !important;
+  line-height: 1.0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Boutons custom desk - pas de padding ni bordure qui prend de la place */
+.custom-live-canvas .custom-scene-button,
+.custom-live-canvas .custom-sequence-button,
+.custom-live-canvas .custom-set-button {
+  overflow: hidden !important;
+  padding: 0 !important;
+  border-width: 1px !important;
+  box-sizing: border-box !important;
+}
+
+

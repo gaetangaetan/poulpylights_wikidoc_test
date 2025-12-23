@@ -1,0 +1,817 @@
+/* Patch DMX - Grille visuelle de réorganisation des fixtures */
+
+.patch-view {
+  display: none;
+  flex-direction: column;
+  min-height: 100%; /* Permet l'expansion au-delà de la hauteur de l'écran */
+  padding: 0;
+  gap: 0;
+  overflow-y: auto; /* Permet le scroll si le contenu dépasse */
+  overflow-x: hidden;
+}
+
+.patch-view.active {
+  display: flex;
+}
+
+/* Toolbar */
+.patch-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1a1a1a;
+  border-bottom: 1px solid #2b2b2b;
+  padding: 12px 16px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.patch-tab-group {
+  display: flex;
+  gap: 8px;
+}
+
+.patch-tab-button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid #3a3a3a;
+  background: #121212;
+  color: #d1d5db;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.patch-tab-button:hover {
+  background: #1f1f1f;
+}
+
+.patch-tab-button.active {
+  border-color: #667eea;
+  background: #243189;
+  color: #f8fafc;
+  box-shadow: 0 0 0 1px rgba(102, 126, 234, 0.4);
+}
+
+/* Main content */
+.patch-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+}
+
+.patch-main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0; /* Permet au flex child de scroller */
+  overflow-y: auto; /* Permet le scroll si le contenu dépasse */
+  overflow-x: hidden;
+}
+
+.patch-sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: #151515;
+  border: 1px solid #2c2c2c;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0; /* Permet au flex child de scroller */
+  overflow-y: auto; /* Permet le scroll si le contenu dépasse */
+  overflow-x: hidden;
+}
+
+.patch-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  border-bottom: 1px solid #2c2c2c;
+  padding-bottom: 6px;
+}
+
+.patch-sidebar-header h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #d1d5db;
+}
+
+.patch-add-type-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid #3a3a3a;
+  background: #121212;
+  color: #d1d5db;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.patch-add-type-btn:hover {
+  border-color: #667eea;
+  background: #1e1e1e;
+}
+
+.patch-available-fixtures-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.patch-fixture-type-item {
+  padding: 10px;
+  background: #121212;
+  border: 1px solid #2b2b2b;
+  border-radius: 6px;
+  cursor: grab;
+  user-select: none;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.patch-fixture-type-item:hover {
+  border-color: #667eea;
+  transform: translateX(2px);
+}
+
+.patch-fixture-type-item:active {
+  cursor: grabbing;
+}
+
+.patch-fixture-type-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f8fafc;
+  margin-bottom: 4px;
+}
+
+.patch-fixture-type-channels {
+  font-size: 11px;
+  color: #a0a8c0;
+}
+
+/* Conteneur de la grille */
+.patch-grid-container {
+  flex: 1;
+  display: none;
+  overflow: auto;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 20px;
+  position: relative;
+}
+
+.patch-grid-container.active {
+  display: block;
+}
+
+/* Grille principale */
+.patch-grid {
+  display: grid;
+  grid-template-columns: repeat(24, 30px);
+  gap: 0;
+  position: relative;
+  width: fit-content;
+}
+
+/* En-tête des colonnes */
+.patch-grid-header {
+  display: contents;
+}
+
+.patch-header-cell {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: #667eea;
+  background: #0a0a0a;
+  border: 1px solid #222;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* Cellules de la grille */
+.patch-cell {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: #444;
+  background: #222;
+  border: 1px solid #2a2a2a;
+  position: relative;
+  transition: all 0.1s;
+}
+
+.patch-cell:hover {
+  background: #2a2a2a;
+  border-color: #333;
+}
+
+/* Indicateurs de drop */
+.patch-cell.drop-target {
+  background: #667eea;
+  border-color: #667eea;
+  color: #fff;
+  box-shadow: 0 0 8px rgba(102, 126, 234, 0.5);
+}
+
+.patch-cell.drop-collision {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
+  box-shadow: 0 0 8px rgba(220, 38, 38, 0.5);
+}
+
+/* Segments de fixtures */
+.patch-fixture-segment {
+  position: absolute;
+  cursor: grab;
+  z-index: 5;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.patch-fixture-segment:hover {
+  z-index: 6;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.patch-fixture-segment.dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+  z-index: 100;
+}
+
+/* Indicateur de canal survolé pendant le drag */
+.patch-drag-channel-indicator {
+  position: fixed;
+  display: none;
+  font-size: 48px;
+  font-weight: 900;
+  color: #00ff88;
+  text-shadow: 
+    0 0 10px rgba(0, 255, 136, 0.8),
+    0 0 20px rgba(0, 255, 136, 0.6),
+    2px 2px 4px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  z-index: 1000;
+  user-select: none;
+  line-height: 1;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 12px 20px;
+  border-radius: 8px;
+  border: 2px solid #00ff88;
+  box-shadow: 0 4px 20px rgba(0, 255, 136, 0.5);
+}
+
+.patch-fixture-segment.selected {
+  box-shadow: 0 0 0 3px #667eea, 0 4px 12px rgba(102, 126, 234, 0.5);
+  z-index: 7;
+}
+
+/* Label de la fixture */
+.patch-fixture-label {
+  position: absolute;
+  top: -18px;
+  left: 0;
+  right: 0;
+  font-size: 10px;
+  font-weight: 600;
+  color: #667eea;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Conteneur des cellules de fixture */
+.patch-fixture-cells {
+  display: flex;
+  height: 100%;
+}
+
+/* Cellules individuelles de fixture */
+.patch-fixture-cell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 600;
+  color: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.1);
+}
+
+/* Couleurs des canaux */
+.patch-channel-red {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+.patch-channel-green {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.patch-channel-blue {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.patch-channel-white {
+  background: linear-gradient(135deg, #f3f4f6 0%, #d1d5db 100%);
+  color: #222;
+}
+
+.patch-channel-amber {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.patch-channel-dimmer {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  font-size: 14px;
+}
+
+.patch-channel-generic {
+  background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+}
+
+/* List view */
+.patch-list-container {
+  flex: 1;
+  display: none;
+  overflow: auto;
+  background: #141414;
+  border: 1px solid #2b2b2b;
+  border-radius: 8px;
+}
+
+.patch-list-container.active {
+  display: block;
+}
+
+.patch-list-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.patch-list-table thead {
+  position: sticky;
+  top: 0;
+  background: #1f1f1f;
+  z-index: 5;
+}
+
+.patch-list-table th,
+.patch-list-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #252525;
+  text-align: left;
+  color: #e5e7eb;
+}
+
+.patch-list-table th.sortable {
+  cursor: pointer;
+}
+
+.patch-list-table th.sortable:hover {
+  color: #93c5fd;
+}
+
+.patch-select-cell {
+  width: 36px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.patch-select-cell.selected {
+  background: rgba(102, 126, 234, 0.18);
+  color: #ffffff;
+}
+
+.patch-list-table tr.selected {
+  background: rgba(102, 126, 234, 0.15);
+}
+
+.patch-list-table tr.conflict {
+  background: rgba(220, 38, 38, 0.15);
+}
+
+.patch-address-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.patch-address-input {
+  width: 80px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #2f2f2f;
+  background: #0f0f0f;
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.patch-address-input.invalid {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.patch-address-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.patch-address-btn {
+  width: 24px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid #2f2f2f;
+  background: #1a1a1a;
+  color: #e5e7eb;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  line-height: 1;
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.patch-address-btn:hover {
+  background: #2a2a2a;
+  border-color: #444;
+  color: #fff;
+}
+
+.patch-address-btn:active {
+  background: #333;
+  transform: scale(0.95);
+}
+
+.patch-list-header-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.patch-list-icon-button {
+  width: 32px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid #313131;
+  background: #141414;
+  color: #e5e7eb;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.patch-list-icon-button:hover {
+  background: #1f1f1f;
+}
+
+/* Info panel */
+.patch-info-panel {
+  width: 320px;
+  min-width: 260px;
+  background: #1a1a1a;
+  border: 1px solid #302f3a;
+  border-radius: 10px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #f8fafc;
+}
+
+.patch-info-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #c7d2fe;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.patch-info-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #e5e7eb;
+}
+
+.patch-info-text .info-line {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.patch-info-text strong {
+  color: #f8fafc;
+}
+
+/* Mode LIVE : masquer l'onglet Patch */
+body.mode-live #tab-patch {
+  display: none;
+}
+
+/* Locked Channels View */
+.patch-locked-container {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: #0f0f0f;
+  border: 1px solid #2c2c2c;
+  border-radius: 10px;
+  overflow: auto;
+  height: 100%;
+}
+
+.patch-locked-container.active {
+  display: flex;
+}
+
+.patch-locked-grid {
+  display: grid;
+  grid-template-columns: repeat(32, 1fr);
+  gap: 4px;
+  width: fit-content;
+}
+
+.locked-fixture-overlay {
+  opacity: 0.85;
+  border: 2px solid rgba(102, 126, 234, 0.6);
+  background: rgba(102, 126, 234, 0.1);
+}
+
+.locked-fixture-overlay .patch-fixture-label {
+  font-size: 10px;
+  opacity: 0.9;
+}
+
+.locked-fixture-overlay .patch-fixture-cells {
+  opacity: 0.7;
+}
+
+.locked-channel-cell {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  border: 1px solid #2a2a2a;
+  background: #151515;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s ease;
+  position: relative;
+}
+
+.locked-channel-cell:hover {
+  border-color: #4a4a4a;
+  background: #1a1a1a;
+}
+
+.locked-channel-cell.locked {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a1a0a 100%);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.3);
+}
+
+.locked-channel-number {
+  font-size: 9px;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 2px;
+}
+
+.locked-channel-cell.locked .locked-channel-number {
+  color: #f59e0b;
+}
+
+.locked-channel-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e5e7eb;
+}
+
+.locked-channel-icon {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 8px;
+  opacity: 0.6;
+}
+
+/* Indicateur cadenas pour autres vues */
+.locked-channel-indicator {
+  display: inline-block;
+  font-size: 11px;
+  margin-left: 4px;
+  opacity: 0.7;
+  color: #f59e0b;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .patch-locked-grid {
+    grid-template-columns: repeat(24, 1fr);
+  }
+  
+  .locked-channel-cell {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 768px) {
+  .patch-locked-grid {
+    grid-template-columns: repeat(16, 1fr);
+  }
+  
+  .locked-channel-cell {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .locked-channel-number {
+    font-size: 8px;
+  }
+  
+  .locked-channel-value {
+    font-size: 11px;
+  }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .patch-grid {
+    grid-template-columns: repeat(24, 28px);
+  }
+  
+  .patch-cell,
+  .patch-header-cell {
+    width: 28px;
+    height: 28px;
+    font-size: 8px;
+  }
+  
+  .patch-fixture-cell {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .patch-grid {
+    grid-template-columns: repeat(24, 24px);
+  }
+  
+  .patch-cell,
+  .patch-header-cell {
+    width: 24px;
+    height: 24px;
+    font-size: 7px;
+  }
+  
+  .patch-fixture-label {
+    font-size: 9px;
+  }
+  
+  .patch-fixture-cell {
+    font-size: 7px;
+  }
+
+  .patch-info-panel {
+    width: 260px;
+  }
+}
+
+/* ========================================
+   PANNEAUX RÉDUCTIBLES (Collapsible Panels)
+   ======================================== */
+
+/* Sidebar collapsible */
+.patch-sidebar {
+  border-right: 1px solid #2c2c2c;
+  border-radius: 0;
+  transition: width 0.3s ease;
+}
+
+.patch-sidebar.collapsed {
+  width: 24px;
+  min-width: 24px;
+  padding: 4px;
+}
+
+.patch-sidebar.collapsed .patch-sidebar-header h3,
+.patch-sidebar.collapsed .patch-available-fixtures-list {
+  display: none;
+}
+
+.patch-sidebar.collapsed .patch-sidebar-header {
+  margin-bottom: 0;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* Info panel collapsible */
+.patch-info-panel {
+  transition: width 0.3s ease;
+  border-radius: 0;
+  border-left: 1px solid #302f3a;
+  border-right: none;
+  border-top: none;
+  border-bottom: none;
+}
+
+.patch-info-panel.collapsed {
+  width: 24px;
+  min-width: 24px;
+  padding: 4px;
+}
+
+.patch-info-panel.collapsed .patch-info-text {
+  display: none;
+}
+
+.patch-info-panel.collapsed .patch-info-title {
+  writing-mode: horizontal-tb;
+  font-size: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  height: 100%;
+}
+
+.patch-info-panel.collapsed .patch-collapse-btn {
+  writing-mode: horizontal-tb;
+  transform: rotate(180deg);
+}
+
+/* Boutons de réduction/extension */
+.patch-collapse-btn {
+  background: #2a2a2a;
+  border: none;
+  color: #888;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.patch-collapse-btn:hover {
+  background: #333;
+  color: #fff;
+}
+
+.patch-sidebar.collapsed .patch-collapse-btn {
+  transform: rotate(180deg);
+}
+
+/* Masquer les panneaux dans List et Locked Channels */
+.patch-view[data-patch-view="list"] .patch-sidebar,
+.patch-view[data-patch-view="list"] .patch-info-panel,
+.patch-view[data-patch-view="locked"] .patch-sidebar,
+.patch-view[data-patch-view="locked"] .patch-info-panel {
+  display: none;
+}
+

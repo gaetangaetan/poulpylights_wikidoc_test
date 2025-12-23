@@ -1,0 +1,190 @@
+/* Color Picker Modal - Version Compacte */
+
+.color-picker-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.color-picker-overlay.active {
+  display: flex;
+}
+
+.color-picker-content {
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 16px;
+  max-width: 380px;
+  width: 90%;
+  max-height: 95vh;
+  overflow-y: auto;
+}
+
+.color-picker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #333;
+}
+
+.color-picker-header h2 {
+  color: #667eea;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.color-picker-close {
+  background: transparent;
+  border: 1px solid #333;
+  color: #888;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all 0.2s;
+}
+
+.color-picker-close:hover {
+  background: #ff5252;
+  border-color: #ff5252;
+  color: #fff;
+}
+
+/* Layout principal : roue + infos à côté */
+.picker-main-layout {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.picker-wheel-section {
+  flex: 1;
+}
+
+.picker-info-section {
+  width: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Color Wheel */
+.color-wheel-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 220px;
+  margin: 0 auto;
+}
+
+#colorWheel {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  cursor: crosshair;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.wheel-cursor {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 3px solid white;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px rgba(0,0,0,0.5);
+  transition: all 0.05s ease;
+}
+
+/* Prévisualisation couleur */
+.color-preview {
+  width: 100%;
+  height: 60px;
+  border-radius: 8px;
+  border: 2px solid #333;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* Valeurs RGB */
+.rgb-values {
+  background: #252525;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 11px;
+  font-family: 'Courier New', monospace;
+}
+
+.rgb-values div {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: #aaa;
+}
+
+.rgb-values div:last-child {
+  margin-bottom: 0;
+}
+
+.rgb-values span {
+  color: #fff;
+  font-weight: bold;
+}
+
+/* Brightness Slider */
+.brightness-section {
+  margin-top: 12px;
+}
+
+.brightness-label {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.brightness-slider-container {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  overflow: hidden;
+  border: 1px solid #333;
+}
+
+#brightnessSlider {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to right, #000, #fff);
+  position: relative;
+}
+
+.brightness-cursor {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border: 3px solid white;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px rgba(0,0,0,0.5);
+  transition: left 0.05s ease;
+}

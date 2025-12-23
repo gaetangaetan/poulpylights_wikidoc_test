@@ -1,0 +1,586 @@
+/* ============================================
+   MONITEUR 2D - Visualisation des fixtures
+   ============================================ */
+
+/* Mode OFF : masqué */
+.monitor2d-container {
+  display: none;
+}
+
+/* ============================================
+   MODE SPLIT : colonne à droite de la page DESK
+   ============================================ */
+body.monitor2d-split .desk-1-view,
+body.monitor2d-split .desk-2-view {
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+}
+
+body.monitor2d-split .fixtures-grid {
+  width: 60%;
+  border-right: 2px solid #333;
+}
+
+body.monitor2d-split .monitor2d-container.split {
+  display: flex;
+  flex-direction: column;
+  width: 40%;
+  background: #0a0a0a;
+  overflow: hidden;
+}
+
+/* ============================================
+   MODE FLOAT : fenêtre volante draggable
+   ============================================ */
+.monitor2d-container.float {
+  position: fixed;
+  left: 100px;
+  top: 100px;
+  background: #1e1e1e;
+  border: 2px solid #4a9eff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: auto; /* Taille automatique basée sur le contenu */
+  height: auto; /* Taille automatique basée sur le contenu */
+  min-width: 300px;
+  min-height: 200px;
+  background: #1a1a1a;
+  border: 3px solid #667eea;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8),
+              0 0 40px rgba(102, 126, 234, 0.3);
+  z-index: 9999;
+  overflow: hidden; /* Cacher le débordement pour que les bords s'affichent correctement */
+  resize: none; /* Désactiver le resize par défaut, on gère ça manuellement */
+  box-sizing: border-box; /* Inclure les bordures dans le calcul de la taille */
+}
+
+/* ============================================
+   HANDLE DE REDIMENSIONNEMENT
+   ============================================ */
+.monitor2d-resize-handle {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  background: #667eea;
+  cursor: nwse-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #fff;
+  border-top-left-radius: 8px;
+  z-index: 10;
+  user-select: none;
+  transition: background 0.2s;
+}
+
+.monitor2d-resize-handle:hover {
+  background: #764ba2;
+}
+
+/* ============================================
+   HANDLE DE DÉPLACEMENT (visible en mode LIVE)
+   ============================================ */
+.monitor2d-drag-handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  background: #667eea;
+  cursor: move;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #fff;
+  border-bottom-right-radius: 8px;
+  z-index: 10;
+  user-select: none;
+  transition: background 0.2s;
+}
+
+.monitor2d-drag-handle:hover {
+  background: #764ba2;
+}
+
+.monitor2d-drag-handle::before {
+  content: '☰';
+  font-size: 14px;
+}
+
+/* Le conteneur float a déjà position: fixed, le handle sera positionné par rapport à lui */
+
+/* ============================================
+   HEADER DU MONITEUR
+   ============================================ */
+.monitor2d-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid #333;
+  flex-shrink: 0;
+}
+
+/* Masquer la barre en mode LIVE pour gagner de la place */
+body.mode-live .monitor2d-header { display: none; }
+
+.monitor2d-header.draggable {
+  cursor: move;
+  user-select: none;
+}
+
+.monitor2d-header span {
+  flex: 1;
+}
+
+.monitor2d-header button {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  padding: 6px 12px;
+  font-size: 16px;
+  transition: all 0.2s;
+  line-height: 1;
+}
+
+.monitor2d-header button:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+}
+
+/* Conteneur de la grille avec padding */
+.monitor2d-content {
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ============================================
+   GRILLE DU MONITEUR
+   ============================================ */
+.monitor2d-grid {
+  display: grid;
+  gap: 2px;
+  background: transparent;
+}
+
+/* Cases de la grille */
+.monitor2d-cell {
+  aspect-ratio: 1;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a1a1a;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.monitor2d-cell:hover {
+  border-color: #444;
+}
+
+.monitor2d-cell.droppable {
+  border-color: #667eea;
+  background: rgba(102, 126, 234, 0.15);
+  box-shadow: 0 0 12px rgba(102, 126, 234, 0.3);
+}
+
+/* Fixtures dans la grille - remplir toute la case */
+.monitor2d-fixture {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  cursor: grab;
+  transition: all 0.2s;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.3); /* Bordure visible même si fixture noire */
+  box-sizing: border-box;
+}
+
+.monitor2d-fixture:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 20px currentColor;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.monitor2d-fixture:active {
+  cursor: grabbing;
+  transform: scale(1.15);
+}
+
+.monitor2d-fixture.dragging {
+  opacity: 0.4;
+  transform: scale(0.9);
+}
+
+/* ============================================
+   MODAL DE CONFIGURATION
+   ============================================ */
+#monitor2d-settings-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 10000;
+  align-items: center;
+  justify-content: center;
+}
+
+.monitor2d-settings-content {
+  background: #1a1a1a;
+  border: 2px solid #667eea;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.monitor2d-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #333;
+}
+
+.monitor2d-settings-header h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #e0e0e0;
+}
+
+.monitor2d-settings-header button {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.monitor2d-settings-header button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.monitor2d-settings-section {
+  margin-bottom: 24px;
+}
+
+.monitor2d-settings-section h3 {
+  font-size: 14px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 0 12px 0;
+}
+
+.monitor2d-settings-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.monitor2d-settings-row label {
+  flex: 1;
+  color: #ccc;
+  font-size: 14px;
+}
+
+.monitor2d-settings-row input[type="number"] {
+  width: 80px;
+  padding: 8px 12px;
+  background: #0a0a0a;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #e0e0e0;
+  font-size: 14px;
+}
+
+.monitor2d-settings-row input[type="number"]:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 8px rgba(102, 126, 234, 0.3);
+}
+
+.monitor2d-settings-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 2px solid #333;
+}
+
+.monitor2d-settings-buttons button {
+  padding: 10px 20px;
+  border: 2px solid #667eea;
+  border-radius: 6px;
+  background: #1a1a1a;
+  color: #667eea;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.monitor2d-settings-buttons button:hover {
+  background: #667eea;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.monitor2d-settings-buttons button.secondary {
+  border-color: #888;
+  color: #888;
+}
+
+.monitor2d-settings-buttons button.secondary:hover {
+  background: #888;
+  color: #fff;
+}
+
+.monitor2d-settings-buttons button.danger {
+  border-color: #ff5252;
+  color: #ff5252;
+}
+
+.monitor2d-settings-buttons button.danger:hover {
+  background: #ff5252;
+  color: #fff;
+}
+
+/* Liste des couleurs de dimmers */
+#dimmer-colors-list {
+  max-height: 300px;
+  overflow-y: auto;
+  background: #0a0a0a;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.dimmer-color-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  margin-bottom: 4px;
+  background: #1a1a1a;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.dimmer-color-item:hover {
+  background: #222;
+}
+
+.dimmer-name {
+  color: #e0e0e0;
+  font-size: 14px;
+}
+
+.dimmer-color-item input[type="color"] {
+  width: 50px;
+  height: 30px;
+  border: 2px solid #444;
+  border-radius: 6px;
+  cursor: pointer;
+  background: none;
+  transition: all 0.2s;
+}
+
+.dimmer-color-item input[type="color"]:hover {
+  border-color: #667eea;
+}
+
+/* ============================================
+   BOUTON MONITOR DANS LA BARRE PRINCIPALE
+   ============================================ */
+#btn-monitor2d {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border: 2px solid #667eea;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+#btn-monitor2d:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+}
+
+#monitor2d-mode-label {
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 1200px) {
+  body.monitor2d-split .fixtures-grid {
+    width: 50%;
+  }
+  
+  body.monitor2d-split .monitor2d-container.split {
+    width: 50%;
+  }
+}
+
+@media (max-width: 768px) {
+  .monitor2d-container.float {
+    width: 90%;
+    height: 70vh;
+    left: 5%;
+    right: 5%;
+    top: 50px;
+  }
+  
+  body.monitor2d-split .desk-1-view,
+  body.monitor2d-split .desk-2-view {
+    flex-direction: column;
+  }
+  
+  body.monitor2d-split .fixtures-grid {
+    width: 100%;
+    border-right: none;
+    border-bottom: 2px solid #333;
+  }
+  
+  body.monitor2d-split .monitor2d-container.split {
+    width: 100%;
+    min-height: 400px;
+  }
+}
+
+/* ============================================
+   LISTE DE FIXTURES (Mode EDIT)
+   ============================================ */
+
+.monitor2d-fixtures-list {
+  background: #1a1a1a;
+  border-bottom: 1px solid #333;
+  max-height: 200px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.monitor2d-fixtures-list-title {
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: #222;
+  border-bottom: 1px solid #333;
+}
+
+.monitor2d-fixtures-list-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.monitor2d-fixtures-list-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 4px;
+  cursor: grab;
+  transition: all 0.15s ease;
+  font-size: 11px;
+  color: #ccc;
+}
+
+.monitor2d-fixtures-list-item:hover {
+  background: #333;
+  border-color: #667eea;
+}
+
+.monitor2d-fixtures-list-item.dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+}
+
+.monitor2d-fixtures-list-item.not-positioned {
+  border-color: #9c27b0;
+  background: rgba(156, 39, 176, 0.15);
+}
+
+.monitor2d-fixtures-list-item.not-positioned:hover {
+  background: rgba(156, 39, 176, 0.25);
+}
+
+.monitor2d-fixtures-list-item-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.monitor2d-fixtures-list-item-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100px;
+}
+
+.monitor2d-fixtures-list-item-check {
+  color: #4caf50;
+  font-size: 10px;
+  margin-left: auto;
+}
+

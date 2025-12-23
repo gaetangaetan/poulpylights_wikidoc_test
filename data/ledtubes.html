@@ -1,0 +1,3727 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LED Tubes - PoulpyLights</title>
+    <style>
+/* ===============================================
+   POULPYLIGHTS - LED TUBES CONTROL UI v2
+   Theme: Dark Cyber / Compact Modal
+   =============================================== */
+
+:root {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-tertiary: #21262d;
+    --bg-card: #1c2128;
+    --bg-modal: #0d1117;
+    --border: #30363d;
+    --border-highlight: #58a6ff;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --text-muted: #484f58;
+    --accent: #58a6ff;
+    --accent-hover: #79b8ff;
+    --success: #3fb950;
+    --warning: #d29922;
+    --danger: #f85149;
+    --purple: #a371f7;
+    --pink: #db61a2;
+    --cyan: #56d4dd;
+    --orange: #f0883e;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+/* ===== Header ===== */
+.header {
+    background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.logo {
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+}
+
+.nav-tabs {
+    display: flex;
+    gap: 4px;
+}
+
+.nav-tab {
+    font-size: 11px;
+    padding: 6px 12px;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+.nav-tab:hover {
+    background: var(--bg-secondary);
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.nav-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.nav-link {
+    font-size: 11px;
+    padding: 6px 12px;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.nav-link:hover {
+    background: var(--bg-secondary);
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+/* ===== Views ===== */
+.view {
+    display: none !important;
+}
+
+.view.active {
+    display: block !important;
+}
+
+/* ===== Main Content ===== */
+.main-content {
+    padding: 16px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* ===== Action Bar ===== */
+.action-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex: 1;
+}
+
+.btn:hover {
+    background: var(--bg-secondary);
+    border-color: var(--accent);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: var(--accent-hover);
+}
+
+.btn-danger {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+    flex: 0;
+    padding: 10px 16px;
+}
+
+.btn-small {
+    padding: 6px 12px;
+    font-size: 12px;
+    flex: 0;
+}
+
+/* ===== Receiver List ===== */
+.receiver-list-container {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.list-header {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-secondary);
+}
+
+.list-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.receiver-list {
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+}
+
+.receiver-card {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.receiver-card:last-child {
+    border-bottom: none;
+}
+
+.receiver-card:hover {
+    background: var(--bg-tertiary);
+}
+
+.receiver-card:active {
+    background: var(--bg-secondary);
+}
+
+.receiver-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+.receiver-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.receiver-mac {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.receiver-meta {
+    font-size: 10px;
+    color: var(--text-secondary);
+    display: flex;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.badge {
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.badge-group {
+    background: var(--purple);
+    color: #fff;
+}
+
+/* ===== MODAL OVERLAY ===== */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 1000;
+    overflow-y: auto;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-content {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 16px;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+/* ===== Modal Header ===== */
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.modal-title .icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--cyan), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.modal-title-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.modal-title-sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.close-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.close-btn:hover {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+}
+
+/* ===== Stats Section (compact) ===== */
+.stats-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, rgba(63, 185, 80, 0.15), rgba(63, 185, 80, 0.05));
+    border: 1px solid rgba(63, 185, 80, 0.3);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--success);
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* ===== Info Grid (compact) ===== */
+.info-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.info-header {
+    padding: 10px 12px;
+    background: var(--bg-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--border);
+}
+
+.info-item {
+    background: var(--bg-card);
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info-item.editable {
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.info-item.editable:hover {
+    background: var(--bg-tertiary);
+}
+
+.info-label {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.info-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.info-value.highlight {
+    color: var(--cyan);
+}
+
+.info-value.editable-value {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.info-value .edit-icon {
+    font-size: 10px;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.info-item.editable:hover .edit-icon {
+    opacity: 1;
+}
+
+/* ===== Edit Row (inline) ===== */
+.edit-row {
+    display: none;
+    padding: 10px 12px;
+    background: var(--bg-tertiary);
+    border-top: 1px solid var(--border);
+    align-items: center;
+    gap: 8px;
+}
+
+.edit-row.active {
+    display: flex;
+}
+
+.edit-row input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+}
+
+.edit-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+}
+
+.edit-row input[type="number"] {
+    width: 70px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 13px;
+    text-align: center;
+}
+
+.edit-row .edit-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    width: 35px;
+    text-align: right;
+}
+
+.edit-row .btn {
+    flex: 0;
+    padding: 6px 14px;
+}
+
+/* ===== Group Selector ===== */
+.group-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.group-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    padding: 12px;
+}
+
+.group-btn {
+    padding: 10px 8px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.group-btn:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.group-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+/* ===== Actions (compact grid) ===== */
+.actions-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+}
+
+.action-btn {
+    background: var(--bg-card);
+    border: none;
+    padding: 14px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-secondary);
+}
+
+.action-btn:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.action-btn .icon {
+    font-size: 18px;
+}
+
+.action-btn .label {
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.action-btn.danger:hover {
+    background: rgba(248, 81, 73, 0.15);
+    color: var(--danger);
+}
+
+/* ===== Empty State ===== */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+}
+
+.empty-state .icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+}
+
+/* ===== WiFi Update Modal ===== */
+#wifi-update-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+#wifi-update-modal .modal-content {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+#wifi-update-modal .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+#wifi-update-modal .modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--text-primary);
+}
+
+#wifi-update-modal .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 24px;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+}
+
+#wifi-update-modal .modal-close:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+#wifi-update-modal .form-group {
+    margin-bottom: 16px;
+}
+
+#wifi-update-modal .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+#wifi-update-modal .form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+#wifi-update-modal .form-group input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+#wifi-update-modal .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+#wifi-update-modal .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+#wifi-update-modal .btn-secondary {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+#wifi-update-modal .btn-secondary:hover {
+    background: var(--bg-hover);
+}
+
+#wifi-update-modal .btn-primary {
+    background: var(--accent);
+    color: #fff;
+}
+
+#wifi-update-modal .btn-primary:hover {
+    opacity: 0.9;
+}
+
+/* ===== Toast ===== */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    padding: 10px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    transition: transform 0.3s ease;
+    z-index: 200;
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+}
+
+.toast.success {
+    border-color: var(--success);
+    background: rgba(63, 185, 80, 0.15);
+}
+
+.toast.error {
+    border-color: var(--danger);
+    background: rgba(248, 81, 73, 0.15);
+}
+
+/* ===== COLORS VIEW ===== */
+.color-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.color-mode-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.color-mode-tab {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.color-mode-tab:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.color-mode-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.color-panel {
+    display: none;
+}
+
+.color-panel.active {
+    display: block;
+}
+
+/* Color Picker */
+.color-picker-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+/* Color Wheel */
+.color-wheel-container {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 16px;
+}
+
+#color-wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    cursor: crosshair;
+    border: 2px solid var(--border);
+}
+
+.wheel-cursor {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 6px rgba(0,0,0,0.8), inset 0 0 2px rgba(0,0,0,0.3);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    top: 50%;
+    left: 50%;
+}
+
+/* RGB Sliders */
+.rgb-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.slider-label {
+    width: 20px;
+    font-weight: 700;
+    font-size: 14px;
+    text-align: center;
+}
+
+.slider-label.red { color: #ff6b6b; }
+.slider-label.green { color: #51cf66; }
+.slider-label.blue { color: #339af0; }
+
+.color-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 8px;
+    border-radius: 4px;
+    outline: none;
+}
+
+.color-slider.red { background: linear-gradient(to right, #000, #ff0000); }
+.color-slider.green { background: linear-gradient(to right, #000, #00ff00); }
+.color-slider.blue { background: linear-gradient(to right, #000, #0000ff); }
+
+.color-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.slider-value {
+    width: 32px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-align: right;
+    color: var(--text-muted);
+}
+
+.color-preview-large {
+    height: 50px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    background: #ff0000;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.intensity-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.intensity-row label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    width: 60px;
+}
+
+.intensity-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #000 0%, var(--warning) 100%);
+}
+
+.intensity-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--warning);
+    cursor: pointer;
+    border: 2px solid #fff;
+}
+
+.intensity-value {
+    width: 35px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--warning);
+    text-align: right;
+}
+
+/* Preset Colors */
+.preset-colors {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.preset-color {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.preset-color:hover {
+    border-color: var(--accent);
+    transform: scale(1.1);
+}
+
+/* Group Colors */
+.group-color-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.group-color-btn {
+    padding: 12px 8px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-tertiary);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.group-color-btn .color-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.group-color-btn:hover {
+    border-color: var(--accent);
+}
+
+.group-color-btn.active {
+    border-color: var(--accent);
+    background: var(--bg-secondary);
+}
+
+/* FX Panel */
+.fx-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.fx-btn {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.fx-btn .icon {
+    font-size: 24px;
+}
+
+.fx-btn:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.fx-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+/* Speed Slider */
+.speed-control {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.speed-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+/* ===== Receivers Table ===== */
+.receivers-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.receivers-table thead {
+    background: var(--bg-secondary);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.receivers-table th {
+    padding: 10px 8px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+}
+
+.receivers-table th:first-child {
+    padding-left: 14px;
+}
+
+.receivers-table th:last-child {
+    padding-right: 14px;
+}
+
+.receivers-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+}
+
+.receivers-table tbody tr:hover {
+    background: var(--bg-tertiary);
+}
+
+.receivers-table tbody tr.selected {
+    background: rgba(88, 166, 255, 0.15);
+    border-left: 3px solid var(--accent);
+}
+
+.receivers-table tbody tr.selected:hover {
+    background: rgba(88, 166, 255, 0.2);
+}
+
+.receivers-table td {
+    padding: 10px 8px;
+    color: var(--text-primary);
+    vertical-align: middle;
+}
+
+.receivers-table td:first-child {
+    padding-left: 14px;
+}
+
+.receivers-table td:last-child {
+    padding-right: 14px;
+}
+
+.receiver-table-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.receiver-table-btn:hover {
+    background: var(--bg-secondary);
+    border-color: var(--accent);
+}
+
+.receiver-table-btn.group-btn {
+    min-width: 40px;
+}
+
+.receiver-table-btn.color-btn {
+    min-width: 60px;
+    height: 24px;
+    padding: 0;
+    border-radius: 4px;
+}
+
+.receiver-table-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-primary);
+}
+
+.receiver-table-value.muted {
+    color: var(--text-secondary);
+}
+
+/* ===== Mode Tabs ===== */
+.mode-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 12px 14px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+}
+
+.mode-tab {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.mode-tab:hover {
+    background: var(--bg-card);
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.mode-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+/* ===== Single Color Button ===== */
+.single-color-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+}
+
+.single-color-btn {
+    width: 60px;
+    height: 30px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.single-color-btn:hover {
+    border-color: var(--accent);
+    transform: scale(1.05);
+}
+
+/* ===== Toggle Switch ===== */
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    transition: 0.3s;
+    border-radius: 24px;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 2px;
+    bottom: 2px;
+    background-color: var(--text-secondary);
+    transition: 0.3s;
+    border-radius: 50%;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.toggle-switch input:checked + .toggle-slider:before {
+    transform: translateX(20px);
+    background-color: #fff;
+}
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">⚡ PoulpyLights</div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchView('receivers')">📡 Receivers</button>
+            <button class="nav-tab" onclick="switchView('colors')">🎨 Colors</button>
+            <button class="nav-tab" onclick="switchView('settings')">⚙️ Settings</button>
+                </div>
+        <a href="/dmx-console" class="nav-link">DMX Console</a>
+    </header>
+
+    <!-- ===== RECEIVERS VIEW ===== -->
+    <main class="main-content view active" id="receivers-view">
+        <div class="action-bar">
+            <button id="btn-diffuse" class="btn" onclick="broadcastChannel()">
+                📡 Diffuse Channel
+            </button>
+            <button class="btn" id="btn-scan" onclick="scanReceivers()">
+                🔍 Scan
+            </button>
+            <button class="btn" id="btn-update">
+                🔄 Update
+            </button>
+            <button class="btn" id="btn-led-mode" onclick="toggleLEDMode()">
+                Single
+            </button>
+            <button class="btn btn-danger" onclick="sendPanic()">
+                🚨 Panic
+            </button>
+        </div>
+                
+        <div class="receiver-list-container">
+            <div class="mode-tabs">
+                <button class="mode-tab active" id="mode-connection" onclick="switchDisplayMode('connection')">Connection</button>
+                <button class="mode-tab" id="mode-version" onclick="switchDisplayMode('version')">Version</button>
+                <button class="mode-tab" id="mode-config" onclick="switchDisplayMode('config')">Config</button>
+                <button class="mode-tab" id="mode-stats" onclick="switchDisplayMode('stats')">Stats</button>
+                <span id="receiver-count" style="margin-left: auto; font-size: 11px; color: var(--text-muted); align-self: center; padding: 0 8px;">0</span>
+            </div>
+            <div class="receiver-list" id="receiver-list">
+                <div class="empty-state">
+                    <div class="icon">📡</div>
+                    <p>Tap "Scan" to discover receivers</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== COLORS VIEW ===== -->
+    <main class="main-content view" id="colors-view">
+        <div class="color-mode-tabs">
+            <button class="color-mode-tab active" onclick="switchColorMode('single')">🎯 Single</button>
+            <button class="color-mode-tab" onclick="switchColorMode('group')">👥 Group</button>
+            <button class="color-mode-tab" onclick="switchColorMode('fx')">✨ FX</button>
+                </div>
+
+        <!-- Single Color Panel -->
+        <div class="color-panel active" id="panel-single">
+            <div class="color-picker-box">
+                <!-- Color Wheel -->
+                <div class="color-wheel-container">
+                    <canvas id="color-wheel" width="200" height="200"></canvas>
+                    <div class="wheel-cursor" id="wheel-cursor"></div>
+            </div>
+            
+                <!-- Color Preview -->
+                <div class="color-preview-large" id="color-preview">
+                    <span id="rgb-display">R:255 G:0 B:0</span>
+            </div>
+            
+                <!-- RGB Sliders -->
+                <div class="rgb-sliders">
+                    <div class="slider-row">
+                        <span class="slider-label red">R</span>
+                        <input type="range" class="color-slider red" id="slider-r" min="0" max="255" value="255" oninput="updateFromRGBSliders()">
+                        <span class="slider-value" id="value-r">255</span>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label green">G</span>
+                        <input type="range" class="color-slider green" id="slider-g" min="0" max="255" value="0" oninput="updateFromRGBSliders()">
+                        <span class="slider-value" id="value-g">0</span>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label blue">B</span>
+                        <input type="range" class="color-slider blue" id="slider-b" min="0" max="255" value="0" oninput="updateFromRGBSliders()">
+                        <span class="slider-value" id="value-b">0</span>
+                    </div>
+                </div>
+                
+                <!-- Intensity Slider -->
+                <div class="intensity-row">
+                    <label>Intensity</label>
+                    <input type="range" class="intensity-slider" id="slider-intensity" min="0" max="255" value="255" oninput="updateIntensity()">
+                    <span class="intensity-value" id="value-intensity">255</span>
+                </div>
+                
+                <!-- Preset Colors -->
+                <div class="preset-colors">
+                    <div class="preset-color" style="background:#ff0000" onclick="setPresetColor(255,0,0)"></div>
+                    <div class="preset-color" style="background:#ff8000" onclick="setPresetColor(255,128,0)"></div>
+                    <div class="preset-color" style="background:#ffff00" onclick="setPresetColor(255,255,0)"></div>
+                    <div class="preset-color" style="background:#00ff00" onclick="setPresetColor(0,255,0)"></div>
+                    <div class="preset-color" style="background:#00ffff" onclick="setPresetColor(0,255,255)"></div>
+                    <div class="preset-color" style="background:#0080ff" onclick="setPresetColor(0,128,255)"></div>
+                    <div class="preset-color" style="background:#0000ff" onclick="setPresetColor(0,0,255)"></div>
+                    <div class="preset-color" style="background:#8000ff" onclick="setPresetColor(128,0,255)"></div>
+                    <div class="preset-color" style="background:#ff00ff" onclick="setPresetColor(255,0,255)"></div>
+                    <div class="preset-color" style="background:#ff0080" onclick="setPresetColor(255,0,128)"></div>
+                    <div class="preset-color" style="background:#ffffff" onclick="setPresetColor(255,255,255)"></div>
+                    <div class="preset-color" style="background:#000000; border-color:#333" onclick="setPresetColor(0,0,0)"></div>
+                </div>
+                </div>
+            </div>
+            
+        <!-- Group Color Panel -->
+        <div class="color-panel" id="panel-group">
+            <div class="color-picker-box">
+                <div class="group-color-grid" id="group-color-grid">
+                    <!-- Generated by JS -->
+                </div>
+                <div class="color-preview-large" id="group-color-preview"></div>
+                <div class="rgb-sliders">
+                    <div class="slider-row">
+                        <span class="slider-label red">R</span>
+                        <input type="range" class="color-slider red" id="group-slider-r" min="0" max="255" value="255" oninput="updateGroupColor()">
+                        <span class="slider-value" id="group-value-r">255</span>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label green">G</span>
+                        <input type="range" class="color-slider green" id="group-slider-g" min="0" max="255" value="0" oninput="updateGroupColor()">
+                        <span class="slider-value" id="group-value-g">0</span>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label blue">B</span>
+                        <input type="range" class="color-slider blue" id="group-slider-b" min="0" max="255" value="0" oninput="updateGroupColor()">
+                        <span class="slider-value" id="group-value-b">0</span>
+                    </div>
+                </div>
+            </div>
+                </div>
+                
+        <!-- FX Panel -->
+        <div class="color-panel" id="panel-fx">
+            <div class="fx-buttons">
+                <button class="fx-btn" onclick="setFX('rainbow')">
+                    <span class="icon">🌈</span>
+                    <span>Rainbow</span>
+                </button>
+                <button class="fx-btn" onclick="setFX('rainbow_intensity')">
+                    <span class="icon">🌈💡</span>
+                    <span>Rainbow + I</span>
+                </button>
+                <button class="fx-btn" onclick="setFX('test')">
+                    <span class="icon">🔬</span>
+                    <span>Test Mode</span>
+                </button>
+                <button class="fx-btn" onclick="setFX('off')">
+                    <span class="icon">⬛</span>
+                    <span>Blackout</span>
+                </button>
+                </div>
+            <div class="speed-control">
+                <div class="speed-label">
+                    <span>⚡ Speed</span>
+                    <span id="speed-value">128</span>
+            </div>
+                <input type="range" class="color-slider" id="slider-speed" min="0" max="255" value="128" oninput="updateSpeed()">
+        </div>
+        </div>
+    </main>
+
+    <!-- ===== SETTINGS VIEW ===== -->
+    <main class="main-content view" id="settings-view">
+        <div class="info-section">
+            <div class="info-header">📊 Global Settings</div>
+            <div class="info-grid">
+                <div class="info-item editable" onclick="toggleSettingEdit('dmxOffset')">
+                    <span class="info-label">DMX Offset</span>
+                    <span class="info-value editable-value">
+                        <span id="setting-dmxOffset">0</span>
+                        <span class="edit-icon">✏️</span>
+                    </span>
+                </div>
+                <div class="info-item editable" onclick="toggleSettingEdit('globalLedCount')">
+                    <span class="info-label">Global LED Count</span>
+                    <span class="info-value editable-value">
+                        <span id="setting-globalLedCount">144</span>
+                        <span class="edit-icon">✏️</span>
+                    </span>
+                </div>
+            </div>
+            <div class="edit-row" id="edit-setting-dmxOffset">
+                <input type="number" id="input-setting-dmxOffset" min="0" max="512" value="0">
+                <button class="btn btn-primary" onclick="saveSetting('dmxOffset')">Set</button>
+            </div>
+            <div class="edit-row" id="edit-setting-globalLedCount">
+                <input type="number" id="input-setting-globalLedCount" min="1" max="300" value="144">
+                <button class="btn btn-primary" onclick="saveSetting('globalLedCount')">Set</button>
+            </div>
+            </div>
+            
+        <div class="info-section">
+            <div class="info-header">🔧 Actions</div>
+            <div class="actions-grid">
+                <button class="action-btn" onclick="loadConfig()">
+                    <span class="icon">📥</span>
+                    <span class="label">Load Config</span>
+                </button>
+                <button class="action-btn" onclick="saveGlobalConfig()">
+                    <span class="icon">💾</span>
+                    <span class="label">Save Config</span>
+                </button>
+                <button class="action-btn danger" onclick="restartAllReceivers()">
+                    <span class="icon">🔁</span>
+                    <span class="label">Restart All</span>
+                </button>
+                <button class="action-btn danger" onclick="sendPanic()">
+                    <span class="icon">🚨</span>
+                    <span class="label">Panic</span>
+                </button>
+                </div>
+        </div>
+    </main>
+
+    <!-- Modal Overlay (Selected Receiver) -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="modal-title">
+                    <div class="icon">💡</div>
+                    <div>
+                        <div class="modal-title-text" id="modal-mac">--:--:--:--:--:--</div>
+                        <div class="modal-title-sub">Receiver <span id="modal-firmware">-</span></div>
+                </div>
+            </div>
+                <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+
+            <!-- Live Stats (always visible) -->
+            <div class="stats-section">
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-packets">--</div>
+                    <div class="stat-label">Packets/sec</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-rssi">--</div>
+                    <div class="stat-label">RSSI (dBm)</div>
+                </div>
+    </div>
+
+            <!-- Info Section with editable fields -->
+            <div class="info-section">
+                <div class="info-header">📊 Info</div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Channel</span>
+                        <span class="info-value" id="info-channel">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Uptime</span>
+                        <span class="info-value" id="info-uptime">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Free Heap</span>
+                        <span class="info-value" id="info-heap">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Mode</span>
+                        <span class="info-value" id="info-mode">-</span>
+                    </div>
+            </div>
+            
+                <!-- Editable: LED Count -->
+                <div class="info-item editable" onclick="toggleEdit('leds')">
+                    <span class="info-label">LED Count</span>
+                    <span class="info-value editable-value">
+                        <span id="info-leds">144</span>
+                        <span class="edit-icon">✏️</span>
+                    </span>
+                </div>
+                <div class="edit-row" id="edit-leds">
+                    <input type="number" id="input-leds" min="1" max="300" value="144">
+                    <button class="btn btn-primary" onclick="setLedCountFromDetail()">Set</button>
+            </div>
+            
+                <!-- Editable: Brightness -->
+                <div class="info-item editable" onclick="toggleEdit('brightness')">
+                    <span class="info-label">Brightness</span>
+                    <span class="info-value editable-value">
+                        <span id="info-brightness">255</span>
+                        <span class="edit-icon">✏️</span>
+                    </span>
+                    </div>
+                <div class="edit-row" id="edit-brightness">
+                    <input type="range" id="input-brightness" min="0" max="255" value="255" oninput="updateBrightnessPreview()">
+                    <span class="edit-value" id="brightness-preview">255</span>
+                    <button class="btn btn-primary" onclick="setBrightnessFromDetail()">Set</button>
+                    </div>
+                </div>
+                
+            <!-- Group Assignment -->
+            <div class="group-section">
+                <div class="info-header">👥 Group</div>
+                <div class="group-grid" id="group-grid">
+                    <!-- Generated by JS -->
+                    </div>
+                </div>
+                
+            <!-- Actions -->
+            <div class="actions-section">
+                <div class="info-header">🛠️ Actions</div>
+                <div class="actions-grid">
+                    <button class="action-btn" onclick="getReceiverInfo()">
+                        <span class="icon">ℹ️</span>
+                        <span class="label">Refresh</span>
+                    </button>
+                    <button class="action-btn" onclick="updateFirmware()">
+                        <span class="icon">🔄</span>
+                        <span class="label">Update</span>
+                    </button>
+                    <button class="action-btn" onclick="saveConfig()">
+                        <span class="icon">💾</span>
+                        <span class="label">Save</span>
+                    </button>
+                    <button class="action-btn danger" onclick="restartReceiver()">
+                        <span class="icon">🔁</span>
+                        <span class="label">Restart</span>
+                    </button>
+                    </div>
+                </div>
+                </div>
+            </div>
+            
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Modal WiFi Update -->
+    <div id="wifi-update-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content" style="max-width: 400px; margin-top: 50px;">
+            <div class="modal-header">
+                <h3>WiFi Configuration</h3>
+                <button class="close-btn" onclick="closeWifiModal()">✕</button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="wifi-ssid" style="display: block; margin-bottom: 8px; color: #aaa;">WiFi SSID:</label>
+                    <input type="text" id="wifi-ssid" placeholder="Enter WiFi SSID" required 
+                           style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 14px;">
+                </div>
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="wifi-password" style="display: block; margin-bottom: 8px; color: #aaa;">WiFi Password:</label>
+                    <input type="password" id="wifi-password" placeholder="Enter WiFi Password (optional)"
+                           style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 14px;">
+                </div>
+            </div>
+            <div class="modal-footer" style="padding: 20px; border-top: 1px solid #333; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-secondary" onclick="closeWifiModal()">Cancel</button>
+                <button class="btn btn-primary" id="wifi-update-confirm-btn">Update</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Group Select -->
+    <div id="group-select-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content" style="max-width: 400px; margin-top: 50px;">
+            <div class="modal-header">
+                <h3>Select Group</h3>
+                <button class="close-btn" onclick="closeGroupSelectModal()">✕</button>
+            </div>
+            <div class="group-section">
+                <div class="group-grid" id="group-select-grid">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Group Color -->
+    <div id="group-color-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content" style="max-width: 400px; margin-top: 50px;">
+            <div class="modal-header">
+                <h3>Select Group Color</h3>
+                <button class="close-btn" onclick="closeGroupColorModal()">✕</button>
+            </div>
+            <div class="color-picker-box">
+                <div class="preset-colors" id="group-color-presets">
+                    <!-- Generated by JS -->
+                </div>
+                <div class="color-preview-large" id="group-color-preview-modal" style="margin-top: 16px;"></div>
+                <div class="rgb-sliders" style="margin-top: 16px;">
+                    <div class="slider-row">
+                        <span class="slider-label red">R</span>
+                        <input type="range" class="color-slider red" id="group-modal-slider-r" min="0" max="255" value="255" oninput="updateGroupColorModal()">
+                        <span class="slider-value" id="group-modal-value-r">255</span>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label green">G</span>
+                        <input type="range" class="color-slider green" id="group-modal-slider-g" min="0" max="255" value="0" oninput="updateGroupColorModal()">
+                        <span class="slider-value" id="group-modal-value-g">0</span>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label blue">B</span>
+                        <input type="range" class="color-slider blue" id="group-modal-slider-b" min="0" max="255" value="0" oninput="updateGroupColorModal()">
+                        <span class="slider-value" id="group-modal-value-b">0</span>
+                    </div>
+                </div>
+                <div style="margin-top: 16px;">
+                    <button class="btn btn-primary" onclick="saveGroupColor()">Apply</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Single Color -->
+    <div id="single-color-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content" style="max-width: 400px; margin-top: 50px;">
+            <div class="modal-header">
+                <h3>Single Color Mode</h3>
+                <button class="close-btn" onclick="closeSingleColorModal()">✕</button>
+            </div>
+            <div class="color-picker-box">
+                <div class="preset-colors" id="single-color-presets">
+                    <!-- Generated by JS -->
+                </div>
+                <div class="color-preview-large" id="single-color-preview-modal" style="margin-top: 16px;"></div>
+                <div class="rgb-sliders" style="margin-top: 16px;">
+                    <div class="slider-row">
+                        <span class="slider-label red">R</span>
+                        <input type="range" class="color-slider red" id="single-modal-slider-r" min="0" max="255" value="255" oninput="updateSingleColorModal()">
+                        <span class="slider-value" id="single-modal-value-r">255</span>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label green">G</span>
+                        <input type="range" class="color-slider green" id="single-modal-slider-g" min="0" max="255" value="0" oninput="updateSingleColorModal()">
+                        <span class="slider-value" id="single-modal-value-g">0</span>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label blue">B</span>
+                        <input type="range" class="color-slider blue" id="single-modal-slider-b" min="0" max="255" value="0" oninput="updateSingleColorModal()">
+                        <span class="slider-value" id="single-modal-value-b">0</span>
+                    </div>
+                </div>
+                <div style="margin-top: 16px;">
+                    <button class="btn btn-primary" onclick="saveSingleColor()">Apply</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal LED Count -->
+    <div id="led-count-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content" style="max-width: 350px; margin-top: 100px;">
+            <div class="modal-header">
+                <h3>LED Count</h3>
+                <button class="close-btn" onclick="closeLedCountModal()">✕</button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <p style="margin-bottom: 16px; color: #aaa;">Receiver: <span id="led-count-mac" style="color: #fff;"></span></p>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <input type="number" id="led-count-input" min="1" max="300" value="144" 
+                           style="flex: 1; padding: 12px; font-size: 18px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; text-align: center;">
+                    <button class="btn btn-primary" onclick="confirmLedCount()">Set</button>
+                </div>
+                <p style="margin-top: 12px; color: #888; font-size: 12px;">Valid range: 1-300</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Brightness -->
+    <div id="brightness-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content" style="max-width: 350px; margin-top: 100px;">
+            <div class="modal-header">
+                <h3>Brightness</h3>
+                <button class="close-btn" onclick="closeBrightnessModal()">✕</button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <p style="margin-bottom: 16px; color: #aaa;">Receiver: <span id="brightness-mac" style="color: #fff;"></span></p>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <input type="range" id="brightness-slider" min="0" max="255" value="255" 
+                           style="flex: 1;" oninput="updateBrightnessPreviewModal()">
+                    <span id="brightness-value" style="min-width: 40px; text-align: right; font-size: 18px;">255</span>
+                </div>
+                <div style="margin-top: 16px; text-align: center;">
+                    <button class="btn btn-primary" onclick="confirmBrightness()">Set</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+// ===== STATE =====
+let receivers = [];
+let selectedReceiver = null;
+let selectedMac = null;
+let currentView = 'receivers';
+let currentColorMode = 'single';
+let selectedColorGroup = 0;
+let receiverStats = {}; // Stats par MAC: {mac: {packetCount, rssi, channel, uptime, group}}
+let currentLEDMode = 0; // 0 = single, 6 = group
+let currentDisplayMode = 'connection'; // connection, version, config, stats
+let receiverFirmware = {}; // {mac: firmwareTimestamp}
+let statsHistory = {}; // {mac: {packets: [], rssi: []}} pour calculer moyennes
+let statsModeInterval = null; // Intervalle pour le mode Stats
+
+// Color state
+let colorConfig = {
+    mode: 0,  // 0=single, 1=rainbow, 2=rainbow+intensity, 6=group, 255=test
+    r: 255, g: 0, b: 0,
+    intensity: 255,
+    speed: 128
+};
+
+// Group colors (10 groups)
+let groupColors = Array(10).fill(null).map(() => ({r: 255, g: 0, b: 0}));
+
+// ===== VIEW NAVIGATION =====
+function switchView(viewName) {
+    // Update tabs
+    document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+    document.querySelector(`.nav-tab[onclick*="${viewName}"]`).classList.add('active');
+    
+    // Update views
+    document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+    document.getElementById(viewName + '-view').classList.add('active');
+    
+    currentView = viewName;
+    
+    // Initialize view-specific content
+    if (viewName === 'colors') {
+        updateColorDisplay();
+        renderGroupColorButtons();
+    }
+}
+
+function switchColorMode(mode) {
+    // Update tabs
+    document.querySelectorAll('.color-mode-tab').forEach(tab => tab.classList.remove('active'));
+    document.querySelector(`.color-mode-tab[onclick*="${mode}"]`).classList.add('active');
+    
+    // Update panels
+    document.querySelectorAll('.color-panel').forEach(panel => panel.classList.remove('active'));
+    document.getElementById('panel-' + mode).classList.add('active');
+    
+    currentColorMode = mode;
+    
+    // Set DMX mode
+    switch(mode) {
+        case 'single': colorConfig.mode = 0; break;
+        case 'group': colorConfig.mode = 6; renderGroupColorButtons(); break;
+        case 'fx': if (colorConfig.mode < 1 || colorConfig.mode > 2) colorConfig.mode = 1; break;
+    }
+    
+    sendColorUpdate();
+}
+
+// ===== API CALLS =====
+async function apiCall(command, params = {}) {
+    try {
+        const body = { command, ...params };
+        const response = await fetch('/api/groups', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('API Error:', error);
+        throw error;
+    }
+}
+
+// ===== SWITCH DISPLAY MODE =====
+function switchDisplayMode(mode) {
+    // Mettre à jour les boutons
+    document.querySelectorAll('.mode-tab').forEach(tab => tab.classList.remove('active'));
+    document.getElementById('mode-' + mode).classList.add('active');
+    
+    currentDisplayMode = mode;
+    
+    // Gérer le mode Stats
+    if (mode === 'stats') {
+        // Réinitialiser les statistiques
+        statsHistory = {};
+        receivers.forEach(r => {
+            statsHistory[r.mac] = {packets: [], rssi: []};
+        });
+        
+        // Démarrer les stats pour tous les récepteurs
+        startStatsMode();
+    } else {
+        // Arrêter les stats si on quitte le mode Stats
+        stopStatsMode();
+    }
+    
+    // Charger les firmwares si on passe en mode Version
+    if (mode === 'version') {
+        loadFirmwareVersions();
+    }
+    
+    // Re-rendre le tableau
+    renderReceivers();
+}
+
+// ===== SCAN RECEIVERS =====
+async function scanReceivers() {
+    const btn = document.getElementById('btn-scan');
+    btn.disabled = true;
+    btn.classList.add('btn-primary');  // Style actif
+    btn.textContent = '🔄 Scanning...';
+    showToast('🔍 Scanning...', 'info');
+    
+    try {
+        await apiCall('scan_receivers');
+        
+        // Attendre un peu que le scan se termine, puis récupérer les résultats
+        setTimeout(async () => {
+            try {
+                const response = await fetch('/api/groups');
+                const data = await response.json();
+                receivers = data.receivers || [];
+                
+                // Récupérer le canal WiFi de l'émetteur (tous les receivers répondent sur ce canal)
+                const emitterWifiChannel = data.wifiChannel || '-';
+                
+                // Initialiser les stats persistantes pour chaque receiver
+                const scanTime = Date.now();
+                receivers.forEach(r => {
+                    // Stocker le timestamp du scan pour calculer l'uptime local
+                    r.scanTime = scanTime;
+                    r.uptimeAtScan = r.uptime || 0;
+                    
+                    // Canal WiFi : tous les receivers qui répondent sont sur le même canal que l'émetteur
+                    r.channel = emitterWifiChannel;
+                    
+                    // Réinitialiser packets/sec et rssi lors d'un scan
+                    r.lastPacketsPerSec = '-';
+                    r.lastRssi = '-';
+                });
+                
+                // Réinitialiser l'historique des stats
+                statsHistory = {};
+                
+                renderReceivers();
+                showToast(`Found ${receivers.length} receivers (ch${emitterWifiChannel})`, 'success');
+            } catch (e) {
+                showToast('Failed to get results', 'error');
+            }
+            btn.disabled = false;
+            btn.classList.remove('btn-primary');  // Style normal
+            btn.textContent = '🔍 Scan';
+        }, 3000);
+    } catch (error) {
+        showToast('Scan failed', 'error');
+        btn.disabled = false;
+        btn.classList.remove('btn-primary');  // Style normal
+        btn.textContent = '🔍 Scan';
+    }
+}
+
+// ===== RENDER RECEIVER LIST =====
+function renderReceivers() {
+    const list = document.getElementById('receiver-list');
+    
+    if (receivers.length === 0) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <div class="icon">📡</div>
+                <p>Tap "Scan" to discover receivers</p>
+            </div>
+        `;
+        document.getElementById('receiver-count').textContent = '0';
+        return;
+    }
+    
+    // Extraire les 4 derniers caractères de la MAC (ex: "1C:44" depuis "AA:BB:CC:DD:1C:44")
+    function getMacShort(mac) {
+        const parts = mac.split(':');
+        if (parts.length >= 2) {
+            return parts[parts.length - 2] + ':' + parts[parts.length - 1];
+        }
+        return mac.slice(-5);
+    }
+    
+    // Format uptime
+    function formatUptime(seconds) {
+        if (!seconds) return '-';
+        const h = Math.floor(seconds / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+    
+    // Obtenir la couleur du groupe
+    function getGroupColor(groupNum) {
+        const color = groupColors[groupNum] || {r: 255, g: 0, b: 0};
+        return `rgb(${color.r}, ${color.g}, ${color.b})`;
+    }
+    
+    // Générer les colonnes selon le mode
+    let headers = [];
+    let rows = [];
+    
+    if (currentDisplayMode === 'connection') {
+        const singleColor = `rgb(${colorConfig.r}, ${colorConfig.g}, ${colorConfig.b})`;
+        headers = [
+            'Receiver', 
+            'Canal', 
+            'Uptime', 
+            'Packets/sec', 
+            'RSSI', 
+            'Groupe', 
+            `<div class="single-color-header"><button class="single-color-btn" style="background: ${singleColor};" onclick="openSingleColorModal()" title="Couleur mode Single"></button></div>Couleur`
+        ];
+        
+        rows = receivers.map((r) => {
+            const macShort = getMacShort(r.mac);
+            const isSelected = selectedMac === r.mac;
+            const groupColor = getGroupColor(r.group || 0);
+            
+            // Canal: valeur fixe du receiver (définie lors du scan)
+            const channel = r.channel !== undefined ? r.channel : '-';
+            
+            // Uptime: calculé depuis le scan
+            let uptime = '-';
+            if (r.uptimeAtScan !== undefined && r.scanTime) {
+                const elapsedSec = Math.floor((Date.now() - r.scanTime) / 1000);
+                uptime = formatUptime(r.uptimeAtScan + elapsedSec);
+            } else if (r.uptime !== undefined) {
+                uptime = formatUptime(r.uptime);
+            }
+            
+            // Packets/sec et RSSI: valeurs persistantes (mises à jour en mode Stats)
+            const packetsPerSec = r.lastPacketsPerSec !== undefined ? r.lastPacketsPerSec : '-';
+            const rssi = r.lastRssi !== undefined ? r.lastRssi : '-';
+            
+            return `
+                <tr class="${isSelected ? 'selected' : ''}" data-mac="${r.mac}">
+                    <td>
+                        <button class="receiver-table-btn group-btn" onclick="selectReceiver('${r.mac}')" title="${r.mac}">
+                            ${macShort}
+                        </button>
+                    </td>
+                    <td><span class="receiver-table-value">${channel}</span></td>
+                    <td><span class="receiver-table-value muted">${uptime}</span></td>
+                    <td><span class="receiver-table-value">${packetsPerSec}</span></td>
+                    <td><span class="receiver-table-value muted">${rssi}</span></td>
+                    <td>
+                        <button class="receiver-table-btn" onclick="openGroupSelectModal('${r.mac}', ${r.group || 0})">
+                            ${r.group !== undefined ? r.group : '?'}
+                        </button>
+                    </td>
+                    <td>
+                        <button class="receiver-table-btn color-btn" 
+                                style="background: ${groupColor}; border-color: ${groupColor};"
+                                onclick="openGroupColorModal('${r.mac}', ${r.group || 0})">
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+        
+    } else if (currentDisplayMode === 'version') {
+        headers = ['Receiver', 'Firmware', 'Canal', 'Uptime'];
+        rows = receivers.map((r) => {
+            const macShort = getMacShort(r.mac);
+            const firmware = receiverFirmware[r.mac] || '-';
+            const channel = r.channel !== undefined ? r.channel : '-';
+            
+            // Uptime calculé
+            let uptime = '-';
+            if (r.uptimeAtScan !== undefined && r.scanTime) {
+                const elapsedSec = Math.floor((Date.now() - r.scanTime) / 1000);
+                uptime = formatUptime(r.uptimeAtScan + elapsedSec);
+            } else if (r.uptime !== undefined) {
+                uptime = formatUptime(r.uptime);
+            }
+            
+            return `
+                <tr data-mac="${r.mac}">
+                    <td>
+                        <button class="receiver-table-btn group-btn" onclick="selectReceiver('${r.mac}')" title="${r.mac}">
+                            ${macShort}
+                        </button>
+                    </td>
+                    <td><span class="receiver-table-value muted">${firmware}</span></td>
+                    <td><span class="receiver-table-value">${channel}</span></td>
+                    <td><span class="receiver-table-value muted">${uptime}</span></td>
+                </tr>
+            `;
+        }).join('');
+        
+    } else if (currentDisplayMode === 'config') {
+        headers = ['Receiver', 'Stats Serial', 'LED Count', 'Brightness'];
+        rows = receivers.map((r) => {
+            const macShort = getMacShort(r.mac);
+            const statsSerial = r.statsSerial !== undefined ? r.statsSerial : false;
+            const ledCount = r.ledCount !== undefined ? r.ledCount : '-';
+            const brightness = r.brightness !== undefined ? r.brightness : '-';
+            
+            return `
+                <tr data-mac="${r.mac}">
+                    <td>
+                        <button class="receiver-table-btn group-btn" onclick="selectReceiver('${r.mac}')" title="${r.mac}">
+                            ${macShort}
+                        </button>
+                    </td>
+                    <td>
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${statsSerial ? 'checked' : ''} onchange="toggleStatsSerial('${r.mac}', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </td>
+                    <td>
+                        <button class="receiver-table-btn" onclick="openLedCountModal('${r.mac}', ${ledCount !== '-' ? ledCount : 144})">
+                            ${ledCount}
+                        </button>
+                    </td>
+                    <td>
+                        <button class="receiver-table-btn" onclick="openBrightnessModal('${r.mac}', ${brightness !== '-' ? brightness : 255})">
+                            ${brightness}
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+        
+    } else if (currentDisplayMode === 'stats') {
+        headers = ['Receiver', 'Packets/sec (moy)', 'RSSI (moy)', 'Canal', 'Uptime'];
+        rows = receivers.map((r) => {
+            const macShort = getMacShort(r.mac);
+            const history = statsHistory[r.mac] || {packets: [], rssi: []};
+            
+            // Calculer les moyennes
+            const avgPackets = history.packets.length > 0 
+                ? Math.round(history.packets.reduce((a, b) => a + b, 0) / history.packets.length)
+                : '-';
+            const avgRssi = history.rssi.length > 0
+                ? Math.round(history.rssi.reduce((a, b) => a + b, 0) / history.rssi.length)
+                : '-';
+            
+            // Canal fixe
+            const channel = r.channel !== undefined ? r.channel : '-';
+            
+            // Uptime calculé
+            let uptime = '-';
+            if (r.uptimeAtScan !== undefined && r.scanTime) {
+                const elapsedSec = Math.floor((Date.now() - r.scanTime) / 1000);
+                uptime = formatUptime(r.uptimeAtScan + elapsedSec);
+            } else if (r.uptime !== undefined) {
+                uptime = formatUptime(r.uptime);
+            }
+            
+            return `
+                <tr data-mac="${r.mac}">
+                    <td>
+                        <button class="receiver-table-btn group-btn" onclick="selectReceiver('${r.mac}')" title="${r.mac}">
+                            ${macShort}
+                        </button>
+                    </td>
+                    <td><span class="receiver-table-value">${avgPackets}</span></td>
+                    <td><span class="receiver-table-value muted">${avgRssi !== '-' ? avgRssi + ' dBm' : '-'}</span></td>
+                    <td><span class="receiver-table-value">${channel}</span></td>
+                    <td><span class="receiver-table-value muted">${uptime}</span></td>
+                </tr>
+            `;
+        }).join('');
+    }
+    
+    const tableHTML = `
+        <table class="receivers-table">
+            <thead>
+                <tr>
+                    ${headers.map(h => `<th>${h}</th>`).join('')}
+                </tr>
+            </thead>
+            <tbody>
+                ${rows}
+            </tbody>
+        </table>
+    `;
+    
+    list.innerHTML = tableHTML;
+    document.getElementById('receiver-count').textContent = receivers.length;
+}
+
+// ===== SELECT RECEIVER =====
+async function selectReceiver(mac) {
+    // Si le même récepteur est déjà sélectionné, le désélectionner
+    if (selectedMac === mac) {
+        await deselectReceiver();
+        return;
+    }
+    
+    // Désélectionner l'ancien récepteur si nécessaire
+    if (selectedMac) {
+        await apiCall('deselect_receiver', { mac: selectedMac }).catch(() => {});
+    }
+    
+    selectedMac = mac;
+    selectedReceiver = receivers.find(r => r.mac === mac) || { mac, group: 0 };
+    
+    // Mettre à jour l'affichage du tableau
+    renderReceivers();
+    
+    // Select the receiver on hardware
+    try {
+        await apiCall('select_receiver', { mac });
+        showToast(`Selected ${mac.slice(-5)}`, 'success');
+        
+        // Démarrer les stats pour ce récepteur
+        startStatsForReceiver(mac);
+    } catch (error) {
+        showToast('Selection failed', 'error');
+    }
+}
+
+// ===== DESELECT RECEIVER =====
+async function deselectReceiver() {
+    if (selectedMac) {
+        try {
+            await apiCall('deselect_receiver', { mac: selectedMac });
+        } catch (e) {}
+        stopStatsForReceiver(selectedMac);
+    }
+    selectedMac = null;
+    selectedReceiver = null;
+    renderReceivers();
+}
+
+// ===== CLOSE MODAL =====
+async function closeModal() {
+    await deselectReceiver();
+    document.getElementById('modal-overlay').classList.remove('active');
+}
+
+// ===== GROUP BUTTONS =====
+function renderGroupButtons() {
+    const grid = document.getElementById('group-grid');
+    grid.innerHTML = '';
+    
+    for (let i = 0; i < 10; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'group-btn' + (selectedReceiver?.group === i ? ' active' : '');
+        btn.textContent = i;
+        btn.onclick = () => assignGroup(i);
+        grid.appendChild(btn);
+    }
+}
+
+async function assignGroup(group) {
+    if (!selectedMac) return;
+    
+    try {
+        await apiCall('set_group', { mac: selectedMac, group });
+        selectedReceiver.group = group;
+        renderGroupButtons();
+        showToast(`Group → ${group}`, 'success');
+    } catch (error) {
+        showToast('Failed to set group', 'error');
+    }
+}
+
+// ===== GROUP SELECT MODAL =====
+let groupSelectModalMac = null;
+
+function openGroupSelectModal(mac, currentGroup) {
+    groupSelectModalMac = mac;
+    const modal = document.getElementById('group-select-modal');
+    const grid = document.getElementById('group-select-grid');
+    
+    // Générer les boutons de groupe
+    grid.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'group-btn' + (i === currentGroup ? ' active' : '');
+        btn.textContent = i;
+        btn.onclick = () => assignGroupToReceiver(i);
+        grid.appendChild(btn);
+    }
+    
+    modal.style.display = 'flex';
+}
+
+function closeGroupSelectModal() {
+    document.getElementById('group-select-modal').style.display = 'none';
+    groupSelectModalMac = null;
+}
+
+async function assignGroupToReceiver(group) {
+    if (!groupSelectModalMac) return;
+    
+    try {
+        await apiCall('set_group', { mac: groupSelectModalMac, group });
+        
+        // Mettre à jour le récepteur dans la liste
+        const receiver = receivers.find(r => r.mac === groupSelectModalMac);
+        if (receiver) {
+            receiver.group = group;
+        }
+        
+        renderReceivers();
+        closeGroupSelectModal();
+        showToast(`Group → ${group}`, 'success');
+    } catch (error) {
+        showToast('Failed to set group', 'error');
+    }
+}
+
+// ===== GROUP COLOR MODAL =====
+let groupColorModalMac = null;
+let groupColorModalGroup = 0;
+let groupColorModalColor = {r: 255, g: 0, b: 0};
+
+function openGroupColorModal(mac, groupNum) {
+    groupColorModalMac = mac;
+    groupColorModalGroup = groupNum;
+    groupColorModalColor = groupColors[groupNum] || {r: 255, g: 0, b: 0};
+    
+    const modal = document.getElementById('group-color-modal');
+    
+    // Générer les couleurs prédéfinies
+    const presets = [
+        {r: 255, g: 0, b: 0}, {r: 255, g: 128, b: 0}, {r: 255, g: 255, b: 0},
+        {r: 0, g: 255, b: 0}, {r: 0, g: 255, b: 255}, {r: 0, g: 128, b: 255},
+        {r: 0, g: 0, b: 255}, {r: 128, g: 0, b: 255}, {r: 255, g: 0, b: 255},
+        {r: 255, g: 0, b: 128}, {r: 255, g: 255, b: 255}, {r: 0, g: 0, b: 0}
+    ];
+    
+    const presetsContainer = document.getElementById('group-color-presets');
+    presetsContainer.innerHTML = presets.map((c, i) => `
+        <div class="preset-color" 
+             style="background: rgb(${c.r}, ${c.g}, ${c.b})" 
+             onclick="setGroupColorPreset(${c.r}, ${c.g}, ${c.b})"></div>
+    `).join('');
+    
+    // Mettre à jour les sliders et preview
+    document.getElementById('group-modal-slider-r').value = groupColorModalColor.r;
+    document.getElementById('group-modal-slider-g').value = groupColorModalColor.g;
+    document.getElementById('group-modal-slider-b').value = groupColorModalColor.b;
+    document.getElementById('group-modal-value-r').textContent = groupColorModalColor.r;
+    document.getElementById('group-modal-value-g').textContent = groupColorModalColor.g;
+    document.getElementById('group-modal-value-b').textContent = groupColorModalColor.b;
+    updateGroupColorPreview();
+    
+    modal.style.display = 'flex';
+}
+
+function closeGroupColorModal() {
+    document.getElementById('group-color-modal').style.display = 'none';
+    groupColorModalMac = null;
+}
+
+function setGroupColorPreset(r, g, b) {
+    groupColorModalColor = {r, g, b};
+    document.getElementById('group-modal-slider-r').value = r;
+    document.getElementById('group-modal-slider-g').value = g;
+    document.getElementById('group-modal-slider-b').value = b;
+    document.getElementById('group-modal-value-r').textContent = r;
+    document.getElementById('group-modal-value-g').textContent = g;
+    document.getElementById('group-modal-value-b').textContent = b;
+    updateGroupColorPreview();
+}
+
+function updateGroupColorModal() {
+    const r = parseInt(document.getElementById('group-modal-slider-r').value);
+    const g = parseInt(document.getElementById('group-modal-slider-g').value);
+    const b = parseInt(document.getElementById('group-modal-slider-b').value);
+    
+    groupColorModalColor = {r, g, b};
+    document.getElementById('group-modal-value-r').textContent = r;
+    document.getElementById('group-modal-value-g').textContent = g;
+    document.getElementById('group-modal-value-b').textContent = b;
+    updateGroupColorPreview();
+}
+
+function updateGroupColorPreview() {
+    const preview = document.getElementById('group-color-preview-modal');
+    if (preview) {
+        preview.style.background = `rgb(${groupColorModalColor.r}, ${groupColorModalColor.g}, ${groupColorModalColor.b})`;
+    }
+}
+
+async function saveGroupColor() {
+    if (groupColorModalMac === null || groupColorModalGroup === undefined) return;
+    
+    // Sauvegarder la couleur dans groupColors
+    groupColors[groupColorModalGroup] = {...groupColorModalColor};
+    
+    // Envoyer la commande DMX pour le groupe (mode 6)
+    try {
+        const baseChannel = 2 + groupColorModalGroup * 3;
+        const channels = [
+            [1, 6],  // Mode 6 = RGB par groupe
+            [baseChannel, groupColorModalColor.r],
+            [baseChannel + 1, groupColorModalColor.g],
+            [baseChannel + 2, groupColorModalColor.b]
+        ];
+        
+        const hexData = buildDMXHexData(channels);
+        
+        await fetch('/api/dmx', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                command: 'update_dmx_values',
+                data: hexData
+            })
+        });
+        
+        // Mettre à jour le tableau
+        renderReceivers();
+        closeGroupColorModal();
+        showToast(`Group ${groupColorModalGroup} color updated`, 'success');
+    } catch (error) {
+        showToast('Failed to update group color', 'error');
+    }
+}
+
+// ===== SINGLE COLOR MODAL =====
+let singleColorModalColor = {r: 255, g: 0, b: 0};
+
+function openSingleColorModal() {
+    singleColorModalColor = {...colorConfig};
+    
+    const modal = document.getElementById('single-color-modal');
+    
+    // Générer les couleurs prédéfinies
+    const presets = [
+        {r: 255, g: 0, b: 0}, {r: 255, g: 128, b: 0}, {r: 255, g: 255, b: 0},
+        {r: 0, g: 255, b: 0}, {r: 0, g: 255, b: 255}, {r: 0, g: 128, b: 255},
+        {r: 0, g: 0, b: 255}, {r: 128, g: 0, b: 255}, {r: 255, g: 0, b: 255},
+        {r: 255, g: 0, b: 128}, {r: 255, g: 255, b: 255}, {r: 0, g: 0, b: 0}
+    ];
+    
+    const presetsContainer = document.getElementById('single-color-presets');
+    presetsContainer.innerHTML = presets.map((c, i) => `
+        <div class="preset-color" 
+             style="background: rgb(${c.r}, ${c.g}, ${c.b})" 
+             onclick="setSingleColorPreset(${c.r}, ${c.g}, ${c.b})"></div>
+    `).join('');
+    
+    // Mettre à jour les sliders et preview
+    document.getElementById('single-modal-slider-r').value = singleColorModalColor.r;
+    document.getElementById('single-modal-slider-g').value = singleColorModalColor.g;
+    document.getElementById('single-modal-slider-b').value = singleColorModalColor.b;
+    document.getElementById('single-modal-value-r').textContent = singleColorModalColor.r;
+    document.getElementById('single-modal-value-g').textContent = singleColorModalColor.g;
+    document.getElementById('single-modal-value-b').textContent = singleColorModalColor.b;
+    updateSingleColorPreview();
+    
+    modal.style.display = 'flex';
+}
+
+function closeSingleColorModal() {
+    document.getElementById('single-color-modal').style.display = 'none';
+}
+
+function setSingleColorPreset(r, g, b) {
+    singleColorModalColor = {r, g, b};
+    document.getElementById('single-modal-slider-r').value = r;
+    document.getElementById('single-modal-slider-g').value = g;
+    document.getElementById('single-modal-slider-b').value = b;
+    document.getElementById('single-modal-value-r').textContent = r;
+    document.getElementById('single-modal-value-g').textContent = g;
+    document.getElementById('single-modal-value-b').textContent = b;
+    updateSingleColorPreview();
+}
+
+function updateSingleColorModal() {
+    const r = parseInt(document.getElementById('single-modal-slider-r').value);
+    const g = parseInt(document.getElementById('single-modal-slider-g').value);
+    const b = parseInt(document.getElementById('single-modal-slider-b').value);
+    
+    singleColorModalColor = {r, g, b};
+    document.getElementById('single-modal-value-r').textContent = r;
+    document.getElementById('single-modal-value-g').textContent = g;
+    document.getElementById('single-modal-value-b').textContent = b;
+    updateSingleColorPreview();
+}
+
+function updateSingleColorPreview() {
+    const preview = document.getElementById('single-color-preview-modal');
+    if (preview) {
+        preview.style.background = `rgb(${singleColorModalColor.r}, ${singleColorModalColor.g}, ${singleColorModalColor.b})`;
+    }
+}
+
+async function saveSingleColor() {
+    // Mettre à jour colorConfig
+    colorConfig.r = singleColorModalColor.r;
+    colorConfig.g = singleColorModalColor.g;
+    colorConfig.b = singleColorModalColor.b;
+    colorConfig.mode = 0; // Mode single
+    
+    // Envoyer la commande DMX (mode 0, canaux 2,3,4 = RGB)
+    try {
+        const channels = [
+            [1, 0],  // Mode 0 = single
+            [2, singleColorModalColor.r],
+            [3, singleColorModalColor.g],
+            [4, singleColorModalColor.b]
+        ];
+        
+        const hexData = buildDMXHexData(channels);
+        
+        await fetch('/api/dmx', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                command: 'update_dmx_values',
+                data: hexData
+            })
+        });
+        
+        // Mettre à jour le tableau pour rafraîchir le bouton de couleur
+        renderReceivers();
+        closeSingleColorModal();
+        showToast('Single color updated', 'success');
+    } catch (error) {
+        showToast('Failed to update single color', 'error');
+    }
+}
+
+// ===== BROADCAST CHANNEL =====
+async function broadcastChannel() {
+    const btn = document.getElementById('btn-diffuse');
+    if (btn) {
+        btn.disabled = true;
+        btn.classList.add('btn-primary');  // Style actif
+        btn.innerHTML = '📡 Canal 1/13...';
+    }
+    
+    showToast('📡 Diffusion du canal en cours...', 'info');
+    
+    // Simuler la progression (l'ESP se déconnecte pendant le broadcast)
+    let currentChannel = 1;
+    const progressInterval = setInterval(() => {
+        currentChannel++;
+        if (currentChannel <= 13 && btn) {
+            btn.innerHTML = `📡 Canal ${currentChannel}/13...`;
+        }
+    }, 1500); // ~1.5s par canal
+    
+    try {
+        // Lancer la requête avec un timeout long
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout
+        
+        const response = await fetch('/api/ledtubes/broadcast-channel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
+        clearInterval(progressInterval);
+
+        if (response.ok) {
+            const data = await response.json();
+            showToast(`✅ Canal ${data.channel} diffusé sur tous les canaux!`, 'success');
+        } else {
+            throw new Error(`HTTP ${response.status}`);
+        }
+    } catch (error) {
+        clearInterval(progressInterval);
+        
+        // Si timeout ou connexion coupée, c'est normal pendant le broadcast
+        if (error.name === 'AbortError' || error.message.includes('fetch')) {
+            showToast('📡 Diffusion terminée (reconnexion...)', 'info');
+            
+            // Attendre la reconnexion WiFi de l'ESP
+            await new Promise(r => setTimeout(r, 3000));
+            
+            // Vérifier si l'ESP est de nouveau accessible
+            try {
+                const check = await fetch('/api/config', { method: 'GET' });
+                if (check.ok) {
+                    const data = await check.json();
+                    showToast(`✅ Canal ${data.wifiChannel} diffusé avec succès!`, 'success');
+                } else {
+                    showToast('✅ Diffusion terminée', 'success');
+                }
+            } catch (e) {
+                showToast('✅ Diffusion terminée (vérifiez les receivers)', 'success');
+            }
+        } else {
+            console.error('Erreur broadcast:', error);
+            showToast(`❌ Erreur: ${error.message}`, 'error');
+        }
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.classList.remove('btn-primary');  // Style normal
+            btn.innerHTML = '📡 Diffuse Channel';
+        }
+    }
+}
+
+// ===== STATS =====
+let statsIntervals = {}; // {mac: intervalId}
+
+function startStatsForReceiver(mac) {
+    stopStatsForReceiver(mac);
+    
+    // Start stats command
+    apiCall('start_stats', { mac }).catch(() => {});
+    
+    // Poll for stats every second
+    statsIntervals[mac] = setInterval(async () => {
+        try {
+            const data = await apiCall('get_stats', { mac });
+            if (data) {
+                // Stocker les stats
+                receiverStats[mac] = {
+                    packetCount: data.packetCount,
+                    rssi: data.rssi,
+                    channel: data.channel,
+                    uptime: data.uptime,
+                    group: data.group
+                };
+                
+                // Mettre à jour le tableau
+                updateReceiverRow(mac);
+            }
+        } catch (e) {
+            console.warn('Failed to get stats for', mac, e);
+        }
+    }, 1000);
+}
+
+function stopStatsForReceiver(mac) {
+    if (statsIntervals[mac]) {
+        clearInterval(statsIntervals[mac]);
+        delete statsIntervals[mac];
+    }
+    
+    apiCall('stop_stats', { mac }).catch(() => {});
+}
+
+function updateReceiverRow(mac) {
+    const row = document.querySelector(`tr[data-mac="${mac}"]`);
+    if (!row) return;
+    
+    const stats = receiverStats[mac] || {};
+    const receiver = receivers.find(r => r.mac === mac);
+    if (!receiver) return;
+    
+    // Mettre à jour les cellules
+    const cells = row.querySelectorAll('td');
+    if (cells.length >= 7) {
+        // Canal
+        const channel = stats.channel !== undefined ? stats.channel : (receiver.channel !== undefined ? receiver.channel : '-');
+        if (cells[1]) cells[1].querySelector('.receiver-table-value').textContent = channel;
+        
+        // Uptime
+        const uptime = stats.uptime !== undefined ? formatUptime(stats.uptime) : (receiver.uptime !== undefined ? formatUptime(receiver.uptime) : '-');
+        if (cells[2]) cells[2].querySelector('.receiver-table-value').textContent = uptime;
+        
+        // Packets/sec
+        const packetsPerSec = stats.packetCount !== undefined ? stats.packetCount : '-';
+        if (cells[3]) cells[3].querySelector('.receiver-table-value').textContent = packetsPerSec;
+        
+        // RSSI
+        const rssi = stats.rssi !== undefined ? `${stats.rssi} dBm` : (receiver.rssi !== undefined ? `${receiver.rssi} dBm` : '-');
+        if (cells[4]) cells[4].querySelector('.receiver-table-value').textContent = rssi;
+    }
+}
+
+function formatUptime(seconds) {
+    if (!seconds) return '-';
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+// ===== LOAD FIRMWARE VERSIONS =====
+async function loadFirmwareVersions() {
+    // Charger les firmwares pour tous les récepteurs
+    for (const receiver of receivers) {
+        try {
+            const data = await apiCall('get_info', { mac: receiver.mac });
+            if (data.firmware) {
+                receiverFirmware[receiver.mac] = data.firmware;
+            }
+        } catch (e) {
+            console.warn('Failed to get firmware for', receiver.mac);
+        }
+    }
+    renderReceivers();
+}
+
+// ===== STATS MODE =====
+function startStatsMode() {
+    stopStatsMode();
+    
+    // Réinitialiser l'historique des stats pour tous les récepteurs
+    statsHistory = {};
+    receivers.forEach(r => {
+        statsHistory[r.mac] = {packets: [], rssi: []};
+        // Réinitialiser les valeurs persistantes pour le nouveau cycle
+        r.lastPacketsPerSec = '-';
+        r.lastRssi = '-';
+    });
+    
+    // Démarrer les stats pour tous les récepteurs avec étalement (100ms entre chaque)
+    receivers.forEach((r, index) => {
+        setTimeout(() => {
+            apiCall('start_stats', { mac: r.mac }).catch((e) => {
+                console.warn('Failed to start stats for', r.mac, e);
+            });
+        }, index * 100); // Étaler sur 100ms par receiver
+    });
+    
+    // Poller toutes les 500ms pour des stats réactives
+    statsModeInterval = setInterval(async () => {
+        for (const receiver of receivers) {
+            try {
+                const data = await apiCall('get_stats', { mac: receiver.mac });
+                if (data && data.packetCount !== undefined) {
+                    // Ajouter aux historiques
+                    if (!statsHistory[receiver.mac]) {
+                        statsHistory[receiver.mac] = {packets: [], rssi: []};
+                    }
+                    
+                    if (data.packetCount !== undefined) {
+                        statsHistory[receiver.mac].packets.push(data.packetCount);
+                    }
+                    if (data.rssi !== undefined) {
+                        statsHistory[receiver.mac].rssi.push(data.rssi);
+                    }
+                }
+            } catch (e) {
+                console.warn('Failed to get stats for', receiver.mac);
+            }
+        }
+        
+        // Mettre à jour le tableau si on est toujours en mode Stats
+        if (currentDisplayMode === 'stats') {
+            renderReceivers();
+        }
+    }, 500);
+}
+
+function stopStatsMode() {
+    if (statsModeInterval) {
+        clearInterval(statsModeInterval);
+        statsModeInterval = null;
+    }
+    
+    // Sauvegarder les moyennes finales dans l'objet receiver pour persistance
+    receivers.forEach(r => {
+        const history = statsHistory[r.mac];
+        if (history) {
+            if (history.packets.length > 0) {
+                r.lastPacketsPerSec = Math.round(history.packets.reduce((a, b) => a + b, 0) / history.packets.length);
+            }
+            if (history.rssi.length > 0) {
+                const avgRssi = Math.round(history.rssi.reduce((a, b) => a + b, 0) / history.rssi.length);
+                r.lastRssi = `${avgRssi} dBm`;
+            }
+        }
+    });
+    
+    // Arrêter les stats pour tous les récepteurs avec étalement (100ms entre chaque)
+    receivers.forEach((r, index) => {
+        setTimeout(() => {
+            apiCall('stop_stats', { mac: r.mac }).catch((e) => {
+                console.warn('Failed to stop stats for', r.mac, e);
+            });
+        }, index * 100); // Étaler sur 100ms par receiver
+    });
+}
+
+// ===== TOGGLE STATS SERIAL =====
+async function toggleStatsSerial(mac, enabled) {
+    try {
+        // TODO: Créer cette commande côté backend si elle n'existe pas
+        await apiCall('set_stats_serial', { mac, enabled });
+        const receiver = receivers.find(r => r.mac === mac);
+        if (receiver) {
+            receiver.statsSerial = enabled;
+        }
+        showToast(`Stats serial ${enabled ? 'enabled' : 'disabled'}`, 'success');
+    } catch (error) {
+        showToast('Failed to toggle stats serial', 'error');
+    }
+}
+
+// ===== LED COUNT MODAL =====
+let ledCountModalMac = null;
+
+function openLedCountModal(mac, currentValue) {
+    ledCountModalMac = mac;
+    document.getElementById('led-count-mac').textContent = mac.slice(-5);
+    document.getElementById('led-count-input').value = currentValue || 144;
+    document.getElementById('led-count-modal').style.display = 'flex';
+}
+
+function closeLedCountModal() {
+    document.getElementById('led-count-modal').style.display = 'none';
+    ledCountModalMac = null;
+}
+
+async function confirmLedCount() {
+    if (!ledCountModalMac) return;
+    
+    const count = parseInt(document.getElementById('led-count-input').value);
+    if (count >= 1 && count <= 300) {
+        await setLedCount(ledCountModalMac, count);
+        closeLedCountModal();
+    } else {
+        showToast('LED count must be 1-300', 'error');
+    }
+}
+
+async function setLedCount(mac, count) {
+    try {
+        await apiCall('set_led_count', { mac, ledCount: count });
+        const receiver = receivers.find(r => r.mac === mac);
+        if (receiver) {
+            receiver.ledCount = count;
+        }
+        renderReceivers();
+        showToast(`LED count → ${count}`, 'success');
+    } catch (error) {
+        showToast('Failed to set LED count', 'error');
+    }
+}
+
+// ===== BRIGHTNESS MODAL =====
+let brightnessModalMac = null;
+
+function openBrightnessModal(mac, currentValue) {
+    brightnessModalMac = mac;
+    document.getElementById('brightness-mac').textContent = mac.slice(-5);
+    const value = currentValue !== undefined ? currentValue : 255;
+    document.getElementById('brightness-slider').value = value;
+    document.getElementById('brightness-value').textContent = value;
+    document.getElementById('brightness-modal').style.display = 'flex';
+}
+
+function closeBrightnessModal() {
+    document.getElementById('brightness-modal').style.display = 'none';
+    brightnessModalMac = null;
+}
+
+function updateBrightnessPreviewModal() {
+    const value = document.getElementById('brightness-slider').value;
+    document.getElementById('brightness-value').textContent = value;
+}
+
+async function confirmBrightness() {
+    if (!brightnessModalMac) return;
+    
+    const brightness = parseInt(document.getElementById('brightness-slider').value);
+    await setBrightness(brightnessModalMac, brightness);
+    closeBrightnessModal();
+}
+
+async function setBrightness(mac, brightness) {
+    try {
+        await apiCall('set_brightness', { mac, brightness });
+        const receiver = receivers.find(r => r.mac === mac);
+        if (receiver) {
+            receiver.brightness = brightness;
+        }
+        renderReceivers();
+        showToast(`Brightness → ${brightness}`, 'success');
+    } catch (error) {
+        showToast('Failed to set brightness', 'error');
+    }
+}
+
+// ===== TOGGLE LED MODE =====
+async function toggleLEDMode() {
+    // Basculer entre mode 0 (single) et mode 6 (group)
+    currentLEDMode = currentLEDMode === 0 ? 6 : 0;
+    
+    // Mettre à jour le label du bouton
+    const btn = document.getElementById('btn-led-mode');
+    if (btn) {
+        btn.textContent = currentLEDMode === 0 ? 'Single' : 'Group';
+    }
+    
+    // Envoyer la commande DMX pour changer le canal 1 (LED MODE)
+    try {
+        const channels = [[1, currentLEDMode]]; // Canal 1 = LED MODE
+        const hexData = buildDMXHexData(channels);
+        
+        await fetch('/api/dmx', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                command: 'update_dmx_values',
+                data: hexData
+            })
+        });
+        
+        showToast(`LED Mode → ${currentLEDMode === 0 ? 'Single' : 'Group'}`, 'success');
+    } catch (error) {
+        showToast('Failed to change LED mode', 'error');
+        // Revenir en arrière en cas d'erreur
+        currentLEDMode = currentLEDMode === 0 ? 6 : 0;
+        if (btn) {
+            btn.textContent = currentLEDMode === 0 ? 'Single' : 'Group';
+        }
+    }
+}
+
+// ===== GET INFO =====
+async function getReceiverInfo() {
+    if (!selectedMac) return;
+    
+    showToast('ℹ️ Refreshing info...', 'info');
+    
+    try {
+        const data = await apiCall('get_info', { mac: selectedMac });
+        
+        if (data.firmware) document.getElementById('modal-firmware').textContent = data.firmware;
+        if (data.channel !== undefined) document.getElementById('info-channel').textContent = data.channel;
+        if (data.ledCount !== undefined) {
+            document.getElementById('info-leds').textContent = data.ledCount;
+            document.getElementById('input-leds').value = data.ledCount;
+        }
+        if (data.brightness !== undefined) {
+            document.getElementById('info-brightness').textContent = data.brightness;
+            document.getElementById('input-brightness').value = data.brightness;
+            document.getElementById('brightness-preview').textContent = data.brightness;
+        }
+        if (data.uptime !== undefined) document.getElementById('info-uptime').textContent = formatUptime(data.uptime);
+        if (data.freeHeap !== undefined) document.getElementById('info-heap').textContent = formatBytes(data.freeHeap);
+        if (data.mode !== undefined) document.getElementById('info-mode').textContent = getModeText(data.mode);
+        if (data.rssi !== undefined) document.getElementById('stat-rssi').textContent = data.rssi;
+        
+        showToast('Info updated', 'success');
+    } catch (error) {
+        showToast('Failed to get info', 'error');
+    }
+}
+
+// ===== EDITABLE FIELDS =====
+function toggleEdit(field) {
+    const editRow = document.getElementById('edit-' + field);
+    const isActive = editRow.classList.contains('active');
+    
+    // Close all edit rows
+    document.querySelectorAll('.edit-row').forEach(el => el.classList.remove('active'));
+    
+    // Toggle current
+    if (!isActive) {
+        editRow.classList.add('active');
+    }
+}
+
+function updateBrightnessPreview() {
+    document.getElementById('brightness-preview').textContent = 
+        document.getElementById('input-brightness').value;
+}
+
+async function setLedCountFromDetail() {
+    const value = parseInt(document.getElementById('input-leds').value);
+    if (value < 1 || value > 300) {
+        showToast('LED count must be 1-300', 'error');
+        return;
+    }
+    
+    if (!selectedMac) {
+        showToast('No receiver selected', 'error');
+        return;
+    }
+    
+    try {
+        await apiCall('set_led_count', { mac: selectedMac, ledCount: value });
+        document.getElementById('info-leds').textContent = value;
+        document.getElementById('edit-leds').classList.remove('active');
+        showToast(`LED count → ${value} (restart required)`, 'success');
+    } catch (error) {
+        showToast('Failed to set LED count', 'error');
+    }
+}
+
+async function setBrightnessFromDetail() {
+    const value = parseInt(document.getElementById('input-brightness').value);
+    
+    if (!selectedMac) {
+        showToast('No receiver selected', 'error');
+        return;
+    }
+    
+    try {
+        await apiCall('set_brightness', { mac: selectedMac, brightness: value });
+        document.getElementById('info-brightness').textContent = value;
+        document.getElementById('edit-brightness').classList.remove('active');
+        showToast(`Brightness → ${value}`, 'success');
+    } catch (error) {
+        showToast('Failed to set brightness', 'error');
+    }
+}
+
+// ===== WIFI MODAL =====
+let wifiModalCallback = null;
+
+function openWifiModal(callback) {
+    console.log('openWifiModal appelé');
+    wifiModalCallback = callback;
+    const modal = document.getElementById('wifi-update-modal');
+    if (!modal) {
+        console.error('Modal WiFi non trouvé!');
+        return;
+    }
+    document.getElementById('wifi-ssid').value = '';
+    document.getElementById('wifi-password').value = '';
+    modal.style.display = 'flex';
+    modal.style.alignItems = 'center';
+    modal.style.justifyContent = 'center';
+    console.log('Modal WiFi ouvert, display:', modal.style.display);
+}
+
+function closeWifiModal() {
+    document.getElementById('wifi-update-modal').style.display = 'none';
+    wifiModalCallback = null;
+}
+
+function confirmWifiModal() {
+    console.log('confirmWifiModal appelé');
+    const ssid = document.getElementById('wifi-ssid').value;
+    const password = document.getElementById('wifi-password').value;
+    
+    console.log('SSID:', ssid, 'Password:', password ? '***' : '(vide)');
+    
+    if (!ssid) {
+        showToast('SSID requis', 'error');
+        return;
+    }
+    
+    // IMPORTANT: Sauvegarder le callback AVANT de fermer le modal
+    // car closeWifiModal() met wifiModalCallback à null
+    const callback = wifiModalCallback;
+    
+    closeWifiModal();
+    
+    if (callback) {
+        console.log('Appel du callback WiFi');
+        callback(ssid, password);
+    } else {
+        console.error('Aucun callback WiFi défini!');
+    }
+}
+
+// ===== ACTIONS =====
+async function updateAllFirmware() {
+    console.log('updateAllFirmware appelé');
+    try {
+        openWifiModal(async (ssid, password) => {
+            console.log('Callback WiFi appelé avec SSID:', ssid);
+            showToast('🔄 Updating all receivers...', 'info');
+            
+            try {
+                console.log('Envoi commande update_firmware_all...');
+                const result = await apiCall('update_firmware_all', { ssid, password });
+                console.log('Résultat update:', result);
+                showToast('✅ Update command sent to all receivers', 'success');
+            } catch (error) {
+                console.error('Erreur update:', error);
+                showToast('❌ Update failed: ' + error.message, 'error');
+            }
+        });
+    } catch (error) {
+        console.error('Erreur lors de l\'ouverture du modal WiFi:', error);
+        showToast('❌ Erreur: impossible d\'ouvrir le modal', 'error');
+    }
+}
+
+async function sendPanic() {
+    try {
+        await apiCall('panic_restart');
+        showToast('🚨 PANIC - All OFF', 'error');
+    } catch (error) {
+        showToast('Panic failed', 'error');
+    }
+}
+
+async function updateFirmware() {
+    if (!selectedMac) return;
+    
+    const ssid = prompt('WiFi SSID:');
+    if (!ssid) return;
+    const password = prompt('WiFi Password:');
+    if (password === null) return;
+    
+    showToast('🔄 Starting update...', 'info');
+    
+    try {
+        await apiCall('update_firmware', { mac: selectedMac, ssid, password });
+        showToast('Update command sent', 'success');
+    } catch (error) {
+        showToast('Update failed', 'error');
+    }
+}
+
+async function saveConfig() {
+    if (!selectedMac) return;
+    
+    try {
+        await apiCall('save_config', { mac: selectedMac });
+        showToast('💾 Config saved to EEPROM', 'success');
+    } catch (error) {
+        showToast('Save failed', 'error');
+    }
+}
+
+async function restartReceiver() {
+    if (!selectedMac) return;
+    
+    try {
+        await apiCall('restart_single', { mac: selectedMac });
+        showToast('🔁 Restarting...', 'info');
+        setTimeout(() => closeModal(), 1000);
+    } catch (error) {
+        showToast('Restart failed', 'error');
+    }
+}
+
+// ===== UTILITIES =====
+function formatUptime(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function formatBytes(bytes) {
+    return (bytes / 1024).toFixed(1) + ' KB';
+}
+
+function getModeText(mode) {
+    const modes = ['DMX', 'SETUP', 'SCAN', 'CONFIG'];
+    return modes[mode] || `Mode ${mode}`;
+}
+
+function showToast(message, type = 'info') {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast ' + type + ' show';
+    
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 2500);
+}
+
+// ===== HSV COLOR PICKER =====
+let currentHue = 0;
+let currentSat = 1;
+let currentVal = 1;
+let isDraggingWheel = false;
+
+// Initialize color wheel
+function initColorPicker() {
+    const wheelCanvas = document.getElementById('color-wheel');
+    if (!wheelCanvas) return;
+    
+    // Draw initial state
+    drawColorWheel();
+    updateWheelCursor();
+    updateColorDisplay();
+    updateRGBSliders();
+    
+    // Wheel canvas events
+    wheelCanvas.addEventListener('mousedown', (e) => { isDraggingWheel = true; handleWheelInteraction(e); });
+    document.addEventListener('mousemove', (e) => { if (isDraggingWheel) handleWheelInteraction(e); });
+    document.addEventListener('mouseup', () => isDraggingWheel = false);
+    
+    // Touch events for wheel
+    wheelCanvas.addEventListener('touchstart', (e) => { isDraggingWheel = true; handleWheelInteraction(e.touches[0]); e.preventDefault(); });
+    document.addEventListener('touchmove', (e) => { if (isDraggingWheel && e.touches) handleWheelInteraction(e.touches[0]); });
+    document.addEventListener('touchend', () => isDraggingWheel = false);
+}
+
+function drawColorWheel() {
+    const canvas = document.getElementById('color-wheel');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const centerX = w / 2;
+    const centerY = h / 2;
+    const radius = Math.min(centerX, centerY) - 2;
+    
+    // Clear canvas
+    ctx.clearRect(0, 0, w, h);
+    
+    // Draw color wheel using polar coordinates
+    for (let angle = 0; angle < 360; angle++) {
+        const startAngle = (angle - 1) * Math.PI / 180;
+        const endAngle = (angle + 1) * Math.PI / 180;
+        
+        for (let r = 0; r <= radius; r++) {
+            const sat = r / radius;
+            const rgb = hsvToRgb(angle, sat, 1);
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, r, startAngle, endAngle);
+            ctx.strokeStyle = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+    }
+    
+    // Draw center (white)
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, 3, 0, 2 * Math.PI);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+}
+
+function handleWheelInteraction(e) {
+    const canvas = document.getElementById('color-wheel');
+    const rect = canvas.getBoundingClientRect();
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const radius = Math.min(centerX, centerY);
+    
+    const x = e.clientX - rect.left - centerX;
+    const y = e.clientY - rect.top - centerY;
+    
+    // Calculate angle and distance from center
+    let angle = Math.atan2(y, x) * 180 / Math.PI;
+    if (angle < 0) angle += 360;
+    
+    const distance = Math.min(Math.sqrt(x * x + y * y), radius);
+    const saturation = distance / radius;
+    
+    currentHue = angle;
+    currentSat = saturation;
+    currentVal = 1; // Color wheel always at full value
+    
+    updateWheelCursor();
+    updateColorDisplay();
+    updateRGBSliders();
+    sendColorUpdate();
+}
+
+function updateWheelCursor() {
+    const canvas = document.getElementById('color-wheel');
+    const cursor = document.getElementById('wheel-cursor');
+    if (!canvas || !cursor) return;
+    
+    const rect = canvas.getBoundingClientRect();
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const radius = Math.min(centerX, centerY);
+    
+    // Calculate cursor position from hue and saturation
+    const angle = currentHue * Math.PI / 180;
+    const distance = currentSat * radius;
+    
+    const x = centerX + Math.cos(angle) * distance;
+    const y = centerY + Math.sin(angle) * distance;
+    
+    cursor.style.left = x + 'px';
+    cursor.style.top = y + 'px';
+    
+    // Update cursor color for visibility
+    const rgb = hsvToRgb(currentHue, currentSat, currentVal);
+    const brightness = (rgb.r * 299 + rgb.g * 587 + rgb.b * 114) / 1000;
+    cursor.style.borderColor = brightness > 128 ? '#000' : '#fff';
+}
+
+function updateRGBSliders() {
+    const sliderR = document.getElementById('slider-r');
+    const sliderG = document.getElementById('slider-g');
+    const sliderB = document.getElementById('slider-b');
+    const valueR = document.getElementById('value-r');
+    const valueG = document.getElementById('value-g');
+    const valueB = document.getElementById('value-b');
+    
+    if (sliderR && sliderG && sliderB) {
+        sliderR.value = colorConfig.r;
+        sliderG.value = colorConfig.g;
+        sliderB.value = colorConfig.b;
+    }
+    if (valueR && valueG && valueB) {
+        valueR.textContent = colorConfig.r;
+        valueG.textContent = colorConfig.g;
+        valueB.textContent = colorConfig.b;
+    }
+}
+
+function updateFromRGBSliders() {
+    const r = parseInt(document.getElementById('slider-r').value);
+    const g = parseInt(document.getElementById('slider-g').value);
+    const b = parseInt(document.getElementById('slider-b').value);
+    
+    colorConfig.r = r;
+    colorConfig.g = g;
+    colorConfig.b = b;
+    
+    document.getElementById('value-r').textContent = r;
+    document.getElementById('value-g').textContent = g;
+    document.getElementById('value-b').textContent = b;
+    
+    // Convert RGB to HSV for wheel cursor
+    const hsv = rgbToHsv(r, g, b);
+    currentHue = hsv.h;
+    currentSat = hsv.s;
+    currentVal = hsv.v;
+    
+    updateWheelCursor();
+    updateColorDisplay();
+    sendColorUpdate();
+}
+
+function updateColorDisplay() {
+    const rgb = hsvToRgb(currentHue, currentSat, currentVal);
+    colorConfig.r = rgb.r;
+    colorConfig.g = rgb.g;
+    colorConfig.b = rgb.b;
+    
+    const preview = document.getElementById('color-preview');
+    const rgbDisplay = document.getElementById('rgb-display');
+    
+    if (preview) {
+        preview.style.background = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+    }
+    if (rgbDisplay) {
+        rgbDisplay.textContent = `R:${rgb.r} G:${rgb.g} B:${rgb.b}`;
+    }
+}
+
+function updateIntensity() {
+    const intensity = parseInt(document.getElementById('slider-intensity').value);
+    document.getElementById('value-intensity').textContent = intensity;
+    colorConfig.intensity = intensity;
+    sendColorUpdate();
+}
+
+// HSV to RGB conversion
+function hsvToRgb(h, s, v) {
+    let r, g, b;
+    const i = Math.floor(h / 60) % 6;
+    const f = h / 60 - Math.floor(h / 60);
+    const p = v * (1 - s);
+    const q = v * (1 - f * s);
+    const t = v * (1 - (1 - f) * s);
+    
+    switch (i) {
+        case 0: r = v; g = t; b = p; break;
+        case 1: r = q; g = v; b = p; break;
+        case 2: r = p; g = v; b = t; break;
+        case 3: r = p; g = q; b = v; break;
+        case 4: r = t; g = p; b = v; break;
+        case 5: r = v; g = p; b = q; break;
+    }
+    
+    return {
+        r: Math.round(r * 255),
+        g: Math.round(g * 255),
+        b: Math.round(b * 255)
+    };
+}
+
+// RGB to HSV conversion
+function rgbToHsv(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const d = max - min;
+    let h, s, v = max;
+    
+    s = max === 0 ? 0 : d / max;
+    
+    if (max === min) {
+        h = 0;
+    } else {
+        switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+        }
+        h *= 60;
+    }
+    
+    return { h, s, v };
+}
+
+function setPresetColor(r, g, b) {
+    colorConfig.r = r;
+    colorConfig.g = g;
+    colorConfig.b = b;
+    
+    const hsv = rgbToHsv(r, g, b);
+    currentHue = hsv.h;
+    currentSat = hsv.s;
+    currentVal = hsv.v;
+    
+    updateWheelCursor();
+    updateRGBSliders();
+    updateColorDisplay();
+    sendColorUpdate();
+}
+
+function renderGroupColorButtons() {
+    const grid = document.getElementById('group-color-grid');
+    grid.innerHTML = '';
+    
+    for (let i = 0; i < 10; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'group-color-btn' + (selectedColorGroup === i ? ' active' : '');
+        const c = groupColors[i];
+        btn.innerHTML = `
+            <div class="color-dot" style="background: rgb(${c.r}, ${c.g}, ${c.b})"></div>
+            <span>${i}</span>
+        `;
+        btn.onclick = () => selectColorGroup(i);
+        grid.appendChild(btn);
+    }
+}
+
+function selectColorGroup(groupNum) {
+    selectedColorGroup = groupNum;
+    const c = groupColors[groupNum];
+    
+    document.getElementById('group-slider-r').value = c.r;
+    document.getElementById('group-slider-g').value = c.g;
+    document.getElementById('group-slider-b').value = c.b;
+    document.getElementById('group-value-r').textContent = c.r;
+    document.getElementById('group-value-g').textContent = c.g;
+    document.getElementById('group-value-b').textContent = c.b;
+    document.getElementById('group-color-preview').style.background = `rgb(${c.r}, ${c.g}, ${c.b})`;
+    
+    renderGroupColorButtons();
+}
+
+function updateGroupColor() {
+    const r = parseInt(document.getElementById('group-slider-r').value);
+    const g = parseInt(document.getElementById('group-slider-g').value);
+    const b = parseInt(document.getElementById('group-slider-b').value);
+    
+    document.getElementById('group-value-r').textContent = r;
+    document.getElementById('group-value-g').textContent = g;
+    document.getElementById('group-value-b').textContent = b;
+    document.getElementById('group-color-preview').style.background = `rgb(${r}, ${g}, ${b})`;
+    
+    groupColors[selectedColorGroup] = { r, g, b };
+    renderGroupColorButtons();
+    
+    sendGroupColorUpdate(selectedColorGroup, r, g, b);
+}
+
+function setFX(fx) {
+    // Update buttons
+    document.querySelectorAll('.fx-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.closest('.fx-btn').classList.add('active');
+    
+    switch(fx) {
+        case 'rainbow': colorConfig.mode = 1; break;
+        case 'rainbow_intensity': colorConfig.mode = 2; break;
+        case 'test': colorConfig.mode = 255; break;
+        case 'off': colorConfig.mode = 0; colorConfig.r = 0; colorConfig.g = 0; colorConfig.b = 0; break;
+    }
+    
+    sendColorUpdate();
+}
+
+function updateSpeed() {
+    const speed = parseInt(document.getElementById('slider-speed').value);
+    document.getElementById('speed-value').textContent = speed;
+    colorConfig.speed = speed;
+    sendColorUpdate();
+}
+
+// DMX Channel mapping pour LED Tubes (Mode 6 = RGB par groupe)
+// Canal 1 = Mode (6 = RGB par groupe)
+// Canaux 2,3,4 = RGB groupe 0
+// Canaux 5,6,7 = RGB groupe 1, etc.
+const DMX_CHANNEL_MODE = 1;
+const DMX_CHANNEL_R = 2;
+const DMX_CHANNEL_G = 3;
+const DMX_CHANNEL_B = 4;
+
+// Convert channel/value pairs to hex format for API
+function buildDMXHexData(channels) {
+    // Format: count (1 byte) + pairs of channel/value (2 bytes each)
+    let hex = channels.length.toString(16).padStart(2, '0');
+    for (const [channel, value] of channels) {
+        hex += channel.toString(16).padStart(2, '0');
+        hex += value.toString(16).padStart(2, '0');
+    }
+    return hex;
+}
+
+// Throttle pour le color picker (évite de saturer l'ESP32)
+let lastColorUpdateTime = 0;
+const COLOR_UPDATE_THROTTLE_MS = 100; // 10Hz max - priorité à la stabilité
+
+async function sendColorUpdate() {
+    // Throttle pour éviter de saturer l'ESP32
+    const now = Date.now();
+    if (now - lastColorUpdateTime < COLOR_UPDATE_THROTTLE_MS) {
+        return; // Ignorer si trop rapide
+    }
+    lastColorUpdateTime = now;
+    
+    // Appliquer l'intensité aux valeurs RGB
+    const intensityFactor = colorConfig.intensity / 255;
+    const r = Math.round(colorConfig.r * intensityFactor);
+    const g = Math.round(colorConfig.g * intensityFactor);
+    const b = Math.round(colorConfig.b * intensityFactor);
+    
+    // Build DMX data: Mode + RGB pour groupe 0
+    // Mode 0 = Single (tous pixels même couleur)
+    // Mode 6 = Group (RGB par groupe)
+    // Mode 1/2 = Rainbow, Mode 255 = Test
+    const channels = [
+        [DMX_CHANNEL_MODE, colorConfig.mode],
+        [DMX_CHANNEL_R, r],
+        [DMX_CHANNEL_G, g],
+        [DMX_CHANNEL_B, b]
+    ];
+    
+    const hexData = buildDMXHexData(channels);
+    
+    try {
+        await fetch('/api/dmx', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                command: 'update_dmx_values',
+                data: hexData
+            })
+        });
+    } catch (e) {
+        console.warn('Color update failed:', e);
+    }
+}
+
+async function sendGroupColorUpdate(group, r, g, b) {
+    // Mode 6: chaque groupe utilise 3 canaux RGB
+    // Groupe 0: canaux 2,3,4 | Groupe 1: canaux 5,6,7 | etc.
+    const baseChannel = 2 + group * 3;
+    const channels = [
+        [DMX_CHANNEL_MODE, 6],  // Mode 6 = RGB par groupe
+        [baseChannel, r],
+        [baseChannel + 1, g],
+        [baseChannel + 2, b]
+    ];
+    
+    const hexData = buildDMXHexData(channels);
+    
+    try {
+        await fetch('/api/dmx', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                command: 'update_dmx_values',
+                data: hexData
+            })
+        });
+    } catch (e) {
+        console.warn('Group color update failed:', e);
+    }
+}
+
+// ===== SETTINGS =====
+function toggleSettingEdit(setting) {
+    const editRow = document.getElementById('edit-setting-' + setting);
+    const isActive = editRow.classList.contains('active');
+    
+    document.querySelectorAll('#settings-view .edit-row').forEach(el => el.classList.remove('active'));
+    
+    if (!isActive) {
+        editRow.classList.add('active');
+    }
+}
+
+async function saveSetting(setting) {
+    const value = parseInt(document.getElementById('input-setting-' + setting).value);
+    document.getElementById('setting-' + setting).textContent = value;
+    document.getElementById('edit-setting-' + setting).classList.remove('active');
+    showToast(`${setting} → ${value}`, 'success');
+}
+
+async function loadConfig() {
+    showToast('📥 Loading config...', 'info');
+}
+
+async function saveGlobalConfig() {
+    showToast('💾 Config saved', 'success');
+}
+
+async function restartAllReceivers() {
+    try {
+        await apiCall('panic_restart');
+        showToast('🔁 Restarting all receivers...', 'info');
+    } catch (e) {
+        showToast('Restart failed', 'error');
+    }
+}
+
+// ===== INIT =====
+// Activer la source LED Tubes au chargement
+async function activateLEDTubesSource() {
+    try {
+        await fetch('/api/set_source', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({source: 'led_tubes'})
+        });
+        console.log('✅ Source LED Tubes activée');
+    } catch (error) {
+        console.error('❌ Erreur activation source:', error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    activateLEDTubesSource(); // Activer la source LED Tubes
+    renderReceivers();
+    renderGroupColorButtons();
+    selectColorGroup(0);
+    initColorPicker();
+    
+    // Initialiser le bouton LED mode
+    const btnLEDMode = document.getElementById('btn-led-mode');
+    if (btnLEDMode) {
+        btnLEDMode.textContent = currentLEDMode === 0 ? 'Single' : 'Group';
+    }
+    
+    // Fermer les modals en cliquant en dehors
+    document.getElementById('group-select-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'group-select-modal') {
+            closeGroupSelectModal();
+        }
+    });
+    
+    document.getElementById('group-color-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'group-color-modal') {
+            closeGroupColorModal();
+        }
+    });
+    
+    document.getElementById('single-color-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'single-color-modal') {
+            closeSingleColorModal();
+        }
+    });
+    
+    document.getElementById('led-count-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'led-count-modal') {
+            closeLedCountModal();
+        }
+    });
+    
+    document.getElementById('brightness-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'brightness-modal') {
+            closeBrightnessModal();
+        }
+    });
+    
+    document.getElementById('wifi-update-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'wifi-update-modal') {
+            closeWifiModal();
+        }
+    });
+    
+    // Bouton confirm du modal WiFi
+    document.getElementById('wifi-update-confirm-btn').addEventListener('click', () => {
+        confirmWifiModal();
+    });
+    
+    // Bouton Update principal
+    document.getElementById('btn-update').addEventListener('click', () => {
+        console.log('Clic sur bouton Update principal');
+        updateAllFirmware();
+    });
+});
+
+// Close modal on escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        if (document.getElementById('wifi-update-modal').style.display === 'flex') {
+            closeWifiModal();
+        } else if (document.getElementById('group-select-modal').style.display === 'flex') {
+            closeGroupSelectModal();
+        } else if (document.getElementById('group-color-modal').style.display === 'flex') {
+            closeGroupColorModal();
+        } else if (document.getElementById('single-color-modal').style.display === 'flex') {
+            closeSingleColorModal();
+        } else if (document.getElementById('led-count-modal').style.display === 'flex') {
+            closeLedCountModal();
+        } else if (document.getElementById('brightness-modal').style.display === 'flex') {
+            closeBrightnessModal();
+        } else if (selectedMac) {
+            deselectReceiver();
+        }
+    }
+});
+    </script>
+</body>
+</html>

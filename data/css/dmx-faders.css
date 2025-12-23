@@ -1,0 +1,618 @@
+/* Faders - Style compact pleine largeur */
+
+.faders-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* En mode LIVE : réduire l'espace entre faders */
+body.mode-live .faders-row {
+  gap: 2px;
+}
+
+.fader {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Fader d'intensité en mode compact : largeur d'un seul fader, pas de la fixture entière */
+.fixture-group.multi-channel:has(.master-intensity-fader) {
+  min-width: 70px;
+  max-width: 90px;
+}
+
+.fader-value {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* En mode LIVE : réduire les marges des faders */
+body.mode-live .fader-value {
+  margin-bottom: 2px;
+}
+
+.fader-track-container {
+  position: relative;
+  width: 100%;
+  /* Allow the track to grow to fill available vertical space */
+  height: auto;
+  min-height: 150px;
+  flex: 1 1 auto;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  margin: 6px 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  padding: 0;
+}
+
+/* En mode LIVE : réduire les marges des tracks */
+body.mode-live .fader-track-container {
+  margin: 2px 0;
+}
+
+.fader-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #1a1a1a;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid #2a2a2a;
+  transition: border-color 0.2s;
+}
+
+.fader-track-container:hover .fader-track {
+  border-color: #3a3a3a;
+}
+
+.fader-track-container.dragging .fader-track {
+  border-color: #444;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+}
+
+/* Contours colorés pour les faders linkés dans DESK LIVE */
+.fader.link-member {
+  padding: 6px;
+  border-radius: 8px;
+  border: 2px solid var(--link-color, #ff6b6b);
+  background: rgba(var(--link-color-rgb, 255, 107, 107), 0.1);
+  transition: all 0.2s ease;
+}
+
+.fader.link-member.link-active {
+  border-width: 3px;
+}
+
+.fader.link-member .fader-value {
+  color: var(--link-color, #ff6b6b);
+}
+
+.fader.link-member .fader-label {
+  color: var(--link-color, #ff6b6b);
+  font-weight: 600;
+}
+
+.fader-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 0%;
+  transition: height 0.05s ease-out;
+}
+
+.fader-thumb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0%;
+  height: 3px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8), 0 1px 3px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  transition: all 0.1s ease-out;
+}
+
+.fader-track-container:active .fader-thumb {
+  height: 5px;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 1), 0 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+.fader-label {
+  font-size: 9px;
+  color: #888;
+  text-align: center;
+  margin-top: 6px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  line-height: 1.1;
+}
+
+/* En mode LIVE : masquer les labels sous les faders */
+body.mode-live .fader-label {
+  display: none;
+}
+
+/* Couleurs pour types de canaux */
+.fader.color-red .fader-fill {
+  background: linear-gradient(to top, #ff5252, #ff7b7b);
+}
+.fader.color-red .fader-value {
+  color: #ff5252;
+}
+
+.fader.color-green .fader-fill {
+  background: linear-gradient(to top, #4caf50, #6fbf73);
+}
+.fader.color-green .fader-value {
+  color: #4caf50;
+}
+
+.fader.color-blue .fader-fill {
+  background: linear-gradient(to top, #2196f3, #4dabf5);
+}
+.fader.color-blue .fader-value {
+  color: #2196f3;
+}
+
+.fader.color-white .fader-fill {
+  background: linear-gradient(to top, #e0e0e0, #ffffff);
+}
+.fader.color-white .fader-value {
+  color: #fff;
+}
+
+.fader.color-amber .fader-fill {
+  background: linear-gradient(to top, #ffc107, #ffd54f);
+}
+.fader.color-amber .fader-value {
+  color: #ffc107;
+}
+
+.fader.color-orange .fader-fill {
+  background: linear-gradient(to top, #ff9800, #ffb74d);
+}
+.fader.color-orange .fader-value {
+  color: #ff9800;
+}
+
+.fader.color-purple .fader-fill {
+  background: linear-gradient(to top, #9c27b0, #ba68c8);
+}
+.fader.color-purple .fader-value {
+  color: #9c27b0;
+}
+
+.fader.color-dimmer .fader-fill {
+  background: linear-gradient(to top, #ffa726, #ffb74d);
+}
+.fader.color-dimmer .fader-value {
+  color: #ffa726;
+}
+
+/* Faders simples (1 canal) - Plus hauts */
+.fixture-group.single-channel .fader-track-container {
+  /* Keep a taller minimum for single-channel faders but allow growth */
+  min-height: 180px;
+}
+
+/* En mode LIVE : optimiser pour afficher deux rangées sur iPad horizontal */
+body.mode-live .fader-track-container {
+  /* Keep minimum height guidance in LIVE but let it expand if needed */
+  min-height: 150px;
+}
+
+/* RGB en mode compact : même hauteur que les faders normaux */
+body.mode-live .fixture-group.compact-rgb .fader-track-container {
+  min-height: 150px;
+}
+
+/* Dimmers : plus hauts pour compenser l'absence de color picker */
+body.mode-live .fixture-group.single-channel .fader-track-container {
+  min-height: 175px;
+}
+
+/* Bouton Color Picker */
+.color-picker-btn {
+  margin-top: 8px;
+  height: 28px;
+  background: #000;
+  border: 1px solid #333;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.color-picker-btn:hover {
+  border-color: #667eea;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+}
+
+/* En mode LIVE : color picker optimisé pour iPad */
+body.mode-live .color-picker-btn {
+  height: 25px;
+  margin-top: 1px;
+}
+
+/* Faders horizontaux (Full Universe) */
+.horizontal-faders {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.horizontal-fader {
+  display: grid;
+  grid-template-columns: 80px 1fr 60px;
+  gap: 15px;
+  align-items: center;
+  background: #1a1a1a;
+  padding: 12px 15px;
+  border-radius: 6px;
+  border: 1px solid #333;
+}
+
+.horizontal-fader label {
+  font-size: 13px;
+  color: #888;
+  font-weight: 600;
+}
+
+.horizontal-fader input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  background: #333;
+  border-radius: 4px;
+  outline: none;
+}
+
+.horizontal-fader input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: #667eea;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(102, 126, 234, 0.4);
+}
+
+.horizontal-fader input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: #667eea;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+
+.horizontal-fader span {
+  font-size: 14px;
+  font-weight: 700;
+  color: #667eea;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Touch optimization */
+@media (hover: none) {
+  .fader-thumb {
+    height: 5px;
+  }
+  
+  .horizontal-fader input[type="range"]::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Layout Channels - 2 lignes de 24 faders verticaux */
+.channels-navigation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: #1a1a1a;
+  border-radius: 8px;
+}
+
+.channels-navigation .btn-nav {
+  min-width: 60px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.channels-navigation #channels-info {
+  font-size: 16px;
+  font-weight: 600;
+  color: #888;
+  min-width: 160px;
+  text-align: center;
+}
+
+.channels-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.channels-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.channel-fader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  max-width: 50px;
+}
+
+.channel-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.fader-vertical-container {
+  position: relative;
+  height: 180px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.fader-vertical {
+  width: 8px;
+  height: 100%;
+  background: #333;
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  -ms-writing-mode: bt-lr; /* Fallback IE */
+}
+
+.fader-vertical::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 12px;
+  background: #667eea;
+  border-radius: 3px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(102, 126, 234, 0.5);
+}
+
+.fader-vertical::-moz-range-thumb {
+  width: 20px;
+  height: 12px;
+  background: #667eea;
+  border-radius: 3px;
+  cursor: pointer;
+  border: none;
+}
+
+.channel-value {
+  font-size: 12px;
+  font-weight: 700;
+  color: #667eea;
+  margin-top: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  min-width: 30px;
+}
+
+/* Barre de configuration EDIT */
+.edit-config-bar {
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column; /* Empiler verticalement */
+  gap: 6px; /* Espacement vertical entre les boutons */
+  align-items: stretch; /* Les boutons prennent toute la largeur */
+  justify-content: flex-start;
+  max-width: 200px; /* Limiter la largeur */
+}
+
+.btn-config-toggle {
+  padding: 8px 12px;
+  background: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 5px;
+  color: #e0e0e0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%; /* Prendre toute la largeur dans la barre de config */
+  text-align: center;
+}
+
+.btn-config-toggle:hover {
+  background: #333;
+  border-color: #667eea;
+  color: #fff;
+}
+
+.btn-config-toggle:active {
+  background: #667eea;
+  border-color: #667eea;
+  transform: scale(0.98);
+}
+
+/* Fader d'intensité master (mode compact RGB) - styles supplémentaires */
+.fader.master-intensity-fader .fader-value {
+  color: #667eea;
+  font-size: 16px;
+}
+
+.fader.master-intensity-fader .fader-label {
+  color: #667eea;
+  font-weight: 600;
+  font-size: 10px;
+}
+
+.fader.master-intensity-fader .fader-track {
+  border: 2px solid #667eea;
+  background: rgba(102, 126, 234, 0.05);
+}
+
+/* Toolbar des groupes de links en mode DESK/EDIT */
+.desk-links-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #333;
+}
+
+.desk-link-button {
+  position: relative;
+  min-width: 70px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5f6fa;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.desk-link-button:hover {
+  border-color: var(--link-color, #ff6b6b);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.08);
+  transform: translateY(-1px);
+}
+
+.desk-link-button.active {
+  background: var(--link-color, #ff6b6b);
+  border-color: var(--link-color, #ff6b6b);
+  color: #0b0b0b;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.desk-link-button.add {
+  border-style: dashed;
+  border-color: #555;
+  background: transparent;
+  color: #bbb;
+}
+
+.desk-link-button.add:hover {
+  border-color: #888;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* En mode LIVE : masquer la barre de configuration */
+body.mode-live .edit-config-bar {
+  display: none;
+}
+
+/* ============================================
+   NOM VERTICAL DANS LES FADERS (VUE CHANNELS)
+   ============================================ */
+.fader-vertical-name {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 5;
+  max-width: 120px; /* Limite pour éviter les noms trop longs */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.5px;
+}
+
+/* Améliorer la visibilité au survol */
+.fader-track-container:hover .fader-vertical-name {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* En mode LIVE : réduire la taille de la police */
+body.mode-live .fader-vertical-name {
+  font-size: 9px;
+}
+
+/* Channel Lock / Manual Override Styles */
+.fader-locked {
+  border-bottom: 2px solid #ff0000;
+  position: relative;
+}
+
+.fader-lock-indicator {
+  position: absolute;
+  top: -8px;
+  right: 2px;
+  color: #ff0000;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: all 0.2s;
+}
+
+.fader-lock-indicator:hover {
+  background: rgba(255, 0, 0, 0.3);
+  transform: scale(1.1);
+}
+
+/* Mode filtré (Only Locked / Only Patched) : faders de largeur fixe */
+.channels-filtered-mode {
+  justify-content: flex-start !important;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.channels-filtered-mode .fader {
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+}

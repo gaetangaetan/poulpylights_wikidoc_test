@@ -1,0 +1,6706 @@
+{
+  "version": "1.0",
+  "timestamp": 1764772098356,
+  "name": "Snapshot 03/12/2025 15:28:18",
+  "setup": {
+    "fixtures": [
+      {
+        "id": "fixture_1764548945204_0",
+        "type": "Dimmer",
+        "name": "T1 DRUMS",
+        "startAddress": 6,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 98
+        },
+        "d1": true,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_1",
+        "type": "Dimmer",
+        "name": "T2 FAB",
+        "startAddress": 7,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 106
+        },
+        "d1": true,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_2",
+        "type": "Dimmer",
+        "name": "T3 JS",
+        "startAddress": 8,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 179
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_3",
+        "type": "Dimmer",
+        "name": "T4 CEL",
+        "startAddress": 9,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 0
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_4",
+        "type": "Dimmer",
+        "name": "LEDMODE",
+        "startAddress": 401,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 0
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_5",
+        "type": "Dimmer",
+        "name": "MOTOR 1 Fleur",
+        "startAddress": 402,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 0
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_6",
+        "type": "RGB",
+        "name": "PAR1",
+        "startAddress": 132,
+        "channelCount": 3,
+        "params": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0,
+          "targetColor": {
+            "r": 226,
+            "g": 0,
+            "b": 255
+          }
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_7",
+        "type": "RGB",
+        "name": "PAR2",
+        "startAddress": 142,
+        "channelCount": 3,
+        "params": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0,
+          "targetColor": {
+            "r": 255,
+            "g": 0,
+            "b": 155
+          }
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_8",
+        "type": "RGB",
+        "name": "PAR3",
+        "startAddress": 152,
+        "channelCount": 3,
+        "params": {
+          "Red": 111,
+          "Green": 111,
+          "Blue": 27,
+          "targetColor": {
+            "r": 255,
+            "g": 255,
+            "b": 62
+          }
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_9",
+        "type": "RGB",
+        "name": "PAR4",
+        "startAddress": 162,
+        "channelCount": 3,
+        "params": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0,
+          "targetColor": {
+            "r": 219,
+            "g": 0,
+            "b": 255
+          }
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_11",
+        "type": "RGB",
+        "name": "TAB1",
+        "startAddress": 408,
+        "channelCount": 3,
+        "params": {
+          "Red": 56,
+          "Green": 0,
+          "Blue": 0,
+          "targetColor": {
+            "r": 255,
+            "g": 0,
+            "b": 0
+          }
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_13",
+        "type": "Dimmer",
+        "name": "T7 J",
+        "startAddress": 237,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 0
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_12",
+        "type": "Dimmer",
+        "name": "T8 C",
+        "startAddress": 249,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 0
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_14",
+        "type": "RGB",
+        "name": "TAB2",
+        "startAddress": 405,
+        "channelCount": 3,
+        "params": {
+          "Red": 75,
+          "Green": 0,
+          "Blue": 0,
+          "targetColor": {
+            "r": 255,
+            "g": 0,
+            "b": 0
+          }
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_15",
+        "type": "RGB",
+        "name": "TAB3",
+        "startAddress": 411,
+        "channelCount": 3,
+        "params": {
+          "Red": 54,
+          "Green": 0,
+          "Blue": 0,
+          "targetColor": {
+            "r": 255,
+            "g": 0,
+            "b": 0
+          }
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_16",
+        "type": "Dimmer",
+        "name": "T5 LARGE 1",
+        "startAddress": 2,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 233
+        },
+        "d1": true,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_17",
+        "type": "Dimmer",
+        "name": "T6 LARGE 2",
+        "startAddress": 3,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 237
+        },
+        "d1": true,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_18",
+        "type": "Dimmer",
+        "name": "SALLE",
+        "startAddress": 490,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 0
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_19",
+        "type": "Dimmer",
+        "name": "FOG",
+        "startAddress": 512,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 0
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_20",
+        "type": "Dimmer",
+        "name": "W_PAR1",
+        "startAddress": 24,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 0
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_21",
+        "type": "Dimmer",
+        "name": "W_PAR2",
+        "startAddress": 34,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 0
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_22",
+        "type": "Dimmer",
+        "name": "W_PAR3",
+        "startAddress": 44,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 0
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_23",
+        "type": "Dimmer",
+        "name": "W_PAR4",
+        "startAddress": 54,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 0
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_1764548945204_24",
+        "type": "Dimmer",
+        "name": "DOUCHE JS",
+        "startAddress": 10,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 0
+        },
+        "d1": false,
+        "d2": true
+      },
+      {
+        "id": "fixture_legacy_5",
+        "name": "CONT FAB",
+        "type": "Dimmer",
+        "startAddress": 201,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 255
+        },
+        "d2": true,
+        "d1": false
+      },
+      {
+        "id": "fixture_legacy_6",
+        "name": "CONT JS",
+        "type": "Dimmer",
+        "startAddress": 213,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 255
+        },
+        "d2": true,
+        "d1": false
+      },
+      {
+        "id": "fixture_legacy_7",
+        "name": "CONT CEL",
+        "type": "Dimmer",
+        "startAddress": 225,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 255
+        },
+        "d2": true,
+        "d1": false
+      },
+      {
+        "id": "fixture_1764663369790_31",
+        "name": "FACE3",
+        "type": "Dimmer",
+        "startAddress": 4,
+        "channelCount": 1,
+        "params": {
+          "Intensity": 231
+        },
+        "d1": false,
+        "d2": false
+      },
+      {
+        "id": 2,
+        "type": "virtualDimmer",
+        "name": "FACE",
+        "startAddress": 0,
+        "channelCount": 1,
+        "params": {
+          "dimmer": 224
+        },
+        "vdTargets": [
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_0",
+            "param": "Intensity"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_1",
+            "param": "Intensity"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_2",
+            "param": "Intensity"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_3",
+            "param": "Intensity"
+          }
+        ],
+        "d1": true,
+        "d2": false
+      },
+      {
+        "id": 1,
+        "type": "virtualDimmer",
+        "name": "PARS",
+        "startAddress": 0,
+        "channelCount": 1,
+        "params": {
+          "dimmer": 255
+        },
+        "vdTargets": [
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_6",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_6",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_6",
+            "param": "Blue"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_7",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_7",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_7",
+            "param": "Blue"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_9",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_9",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_9",
+            "param": "Blue"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_8",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_8",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_8",
+            "param": "Blue"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_11",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_11",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_11",
+            "param": "Blue"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_14",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_14",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_14",
+            "param": "Blue"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_15",
+            "param": "Red"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_15",
+            "param": "Green"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_15",
+            "param": "Blue"
+          }
+        ],
+        "d1": true,
+        "d2": false
+      },
+      {
+        "id": 3,
+        "type": "virtualDimmer",
+        "name": "LARGE",
+        "startAddress": 0,
+        "channelCount": 1,
+        "params": {
+          "dimmer": 255
+        },
+        "vdTargets": [
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_16",
+            "param": "Intensity"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764548945204_17",
+            "param": "Intensity"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_1764663369790_31",
+            "param": "Intensity"
+          }
+        ],
+        "d1": false,
+        "d2": false
+      },
+      {
+        "id": 4,
+        "type": "virtualDimmer",
+        "name": "CONTRES",
+        "startAddress": 0,
+        "channelCount": 1,
+        "params": {
+          "dimmer": 0
+        },
+        "vdTargets": [
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_legacy_5",
+            "param": "Intensity"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_legacy_6",
+            "param": "Intensity"
+          },
+          {
+            "type": "fixture",
+            "fixtureId": "fixture_legacy_7",
+            "param": "Intensity"
+          }
+        ],
+        "d1": false,
+        "d2": false
+      }
+    ],
+    "universeSize": 512
+  },
+  "lockedChannels": {
+    "400": 6
+  },
+  "scenes": [
+    {
+      "id": "scene_1764548945204_0",
+      "name": "FLASH FLEUR",
+      "color": "#667eea",
+      "fadeTime": 0,
+      "fixtureStates": {
+        "fixture_1764548945204_5": {
+          "Intensity": 255
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_5.Intensity": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true,
+      "flashMode": true
+    },
+    {
+      "id": "scene_1764548945204_1",
+      "name": "FLASH NID",
+      "color": "#764ba2",
+      "fadeTime": 0,
+      "fixtureStates": {},
+      "activeParams": {},
+      "folder": "FX MOTEURS",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_2",
+      "name": "ZINZIN No 1",
+      "color": "#ff6f00",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 255,
+          "Green": 111,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 255,
+          "Green": 71,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 134,
+          "Green": 178,
+          "Blue": 74
+        },
+        "fixture_1764548945204_9": {
+          "Red": 181,
+          "Green": 70,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Red": 255,
+          "Green": 80,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Red": 255,
+          "Green": 71,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 255,
+          "Green": 86,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_3",
+      "name": "01 HOME",
+      "color": "#c08602",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 192,
+          "Green": 102,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 215,
+          "Green": 109,
+          "Blue": 20
+        },
+        "fixture_1764548945204_8": {
+          "Red": 147,
+          "Green": 93,
+          "Blue": 43
+        },
+        "fixture_1764548945204_9": {
+          "Red": 157,
+          "Green": 91,
+          "Blue": 31
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_4",
+      "name": "02 HOME copy",
+      "color": "#00ff00",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 255
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_5",
+      "name": "03 INSTALL",
+      "color": "#180004",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 24,
+          "Green": 0,
+          "Blue": 4
+        },
+        "fixture_1764548945204_7": {
+          "Red": 20,
+          "Green": 0,
+          "Blue": 3
+        },
+        "fixture_1764548945204_8": {
+          "Red": 108,
+          "Green": 53,
+          "Blue": 8
+        },
+        "fixture_1764548945204_9": {
+          "Red": 108,
+          "Green": 53,
+          "Blue": 8
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_6",
+      "name": "04 ENTREE",
+      "color": "#980015",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 152,
+          "Green": 0,
+          "Blue": 21
+        },
+        "fixture_1764548945204_7": {
+          "Red": 152,
+          "Green": 0,
+          "Blue": 21
+        },
+        "fixture_1764548945204_8": {
+          "Red": 255,
+          "Green": 14,
+          "Blue": 61
+        },
+        "fixture_1764548945204_9": {
+          "Red": 255,
+          "Green": 14,
+          "Blue": 61
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_7",
+      "name": "03 LE POTAGER",
+      "color": "#005700",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 87,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 90,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_8",
+      "name": "06 IVAN",
+      "color": "#a8edea",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 130,
+          "Green": 27,
+          "Blue": 11
+        },
+        "fixture_1764548945204_9": {
+          "Red": 126,
+          "Green": 26,
+          "Blue": 11
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_9",
+      "name": "07 ANIMAUX",
+      "color": "#014f6a",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 1,
+          "Green": 79,
+          "Blue": 106
+        },
+        "fixture_1764548945204_7": {
+          "Red": 1,
+          "Green": 76,
+          "Blue": 102
+        },
+        "fixture_1764548945204_8": {
+          "Red": 211,
+          "Green": 0,
+          "Blue": 49
+        },
+        "fixture_1764548945204_9": {
+          "Red": 211,
+          "Green": 0,
+          "Blue": 49
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_10",
+      "name": "08 HALLOWEEN 1",
+      "color": "#0000c0",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 192
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 206
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 180
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 191
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_11",
+      "name": "09 HALLOWEEN 2",
+      "color": "#0000ff",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_12",
+      "name": "10 HALLOWEEN 3",
+      "color": "#0000ff",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_13",
+      "name": "11 HALLOWEEN 4",
+      "color": "#480e0f",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 72,
+          "Green": 14,
+          "Blue": 15
+        },
+        "fixture_1764548945204_7": {
+          "Red": 111,
+          "Green": 22,
+          "Blue": 23
+        },
+        "fixture_1764548945204_8": {
+          "Red": 111,
+          "Green": 22,
+          "Blue": 23
+        },
+        "fixture_1764548945204_9": {
+          "Red": 122,
+          "Green": 24,
+          "Blue": 26
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_14",
+      "name": "12 PAPA",
+      "color": "#350013",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 53,
+          "Green": 0,
+          "Blue": 19
+        },
+        "fixture_1764548945204_7": {
+          "Red": 119,
+          "Green": 13,
+          "Blue": 14
+        },
+        "fixture_1764548945204_8": {
+          "Red": 128,
+          "Green": 5,
+          "Blue": 2
+        },
+        "fixture_1764548945204_9": {
+          "Red": 140,
+          "Green": 25,
+          "Blue": 72
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_15",
+      "name": "13 PAPA SOLO",
+      "color": "#b09700",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 176,
+          "Green": 151,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 241,
+          "Green": 64,
+          "Blue": 64
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_16",
+      "name": "14 BETISES",
+      "color": "#501011",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 80,
+          "Green": 16,
+          "Blue": 17
+        },
+        "fixture_1764548945204_7": {
+          "Red": 66,
+          "Green": 13,
+          "Blue": 14
+        },
+        "fixture_1764548945204_8": {
+          "Red": 1,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_17",
+      "name": "15 1 BETISES SEQ",
+      "color": "#f6f600",
+      "fadeTime": 0,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 246,
+          "Green": 246,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 251,
+          "Green": 52,
+          "Blue": 22
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_18",
+      "name": "15 2 BETISES SEQ",
+      "color": "#f093fb",
+      "fadeTime": 0,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 230,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 240,
+          "Green": 50,
+          "Blue": 21
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_19",
+      "name": "16 BETISES HALLELU",
+      "color": "#200e01",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 32,
+          "Green": 14,
+          "Blue": 1
+        },
+        "fixture_1764548945204_7": {
+          "Red": 39,
+          "Green": 17,
+          "Blue": 1
+        },
+        "fixture_1764548945204_8": {
+          "Red": 107,
+          "Green": 0,
+          "Blue": 88
+        },
+        "fixture_1764548945204_9": {
+          "Red": 107,
+          "Green": 0,
+          "Blue": 88
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_20",
+      "name": "17 HOQUET 1",
+      "color": "#900984",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 144,
+          "Green": 9,
+          "Blue": 132
+        },
+        "fixture_1764548945204_7": {
+          "Red": 122,
+          "Green": 6,
+          "Blue": 138
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 221,
+          "Blue": 147
+        },
+        "fixture_1764548945204_9": {
+          "Red": 23,
+          "Green": 171,
+          "Blue": 178
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_21",
+      "name": "18 HOQUET 2",
+      "color": "#7a5317",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 122,
+          "Green": 83,
+          "Blue": 23
+        },
+        "fixture_1764548945204_7": {
+          "Red": 123,
+          "Green": 83,
+          "Blue": 23
+        },
+        "fixture_1764548945204_8": {
+          "Red": 93,
+          "Green": 63,
+          "Blue": 18
+        },
+        "fixture_1764548945204_9": {
+          "Red": 123,
+          "Green": 83,
+          "Blue": 23
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_22",
+      "name": "19 HOULA 1",
+      "color": "#b82610",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 184,
+          "Green": 38,
+          "Blue": 16
+        },
+        "fixture_1764548945204_7": {
+          "Red": 162,
+          "Green": 34,
+          "Blue": 14
+        },
+        "fixture_1764548945204_8": {
+          "Red": 118,
+          "Green": 24,
+          "Blue": 10
+        },
+        "fixture_1764548945204_9": {
+          "Red": 90,
+          "Green": 19,
+          "Blue": 8
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_23",
+      "name": "20 1 HOULA SEQ",
+      "color": "#f6f600",
+      "fadeTime": 147,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 246,
+          "Green": 246,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 251,
+          "Green": 52,
+          "Blue": 22
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_24",
+      "name": "20 2 HOULA SEQ",
+      "color": "#a8edea",
+      "fadeTime": 0,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 230,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 240,
+          "Green": 50,
+          "Blue": 21
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_25",
+      "name": "21 SOURIS",
+      "color": "#415f15",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 65,
+          "Green": 95,
+          "Blue": 21
+        },
+        "fixture_1764548945204_7": {
+          "Red": 65,
+          "Green": 230,
+          "Blue": 21
+        },
+        "fixture_1764548945204_8": {
+          "Red": 240,
+          "Green": 93,
+          "Blue": 105
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 93,
+          "Blue": 105
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_26",
+      "name": "22 SALUT",
+      "color": "#edb232",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_7": {
+          "Red": 237,
+          "Green": 178,
+          "Blue": 50
+        },
+        "fixture_1764548945204_8": {
+          "Red": 237,
+          "Green": 178,
+          "Blue": 50
+        },
+        "fixture_1764548945204_6": {
+          "Red": 237,
+          "Green": 178,
+          "Blue": 50
+        },
+        "fixture_1764548945204_9": {
+          "Red": 237,
+          "Green": 178,
+          "Blue": 50
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_27",
+      "name": "ROSE",
+      "color": "#ff007f",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 127
+        },
+        "fixture_1764548945204_7": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 127
+        },
+        "fixture_1764548945204_8": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 127
+        },
+        "fixture_1764548945204_9": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 127
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_28",
+      "name": "VERT SOUPE",
+      "color": "#05ff61",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 5,
+          "Green": 255,
+          "Blue": 97
+        },
+        "fixture_1764548945204_7": {
+          "Red": 5,
+          "Green": 255,
+          "Blue": 97
+        },
+        "fixture_1764548945204_8": {
+          "Red": 5,
+          "Green": 255,
+          "Blue": 97
+        },
+        "fixture_1764548945204_9": {
+          "Red": 5,
+          "Green": 255,
+          "Blue": 97
+        },
+        "fixture_1764548945204_11": {
+          "Red": 5,
+          "Green": 255,
+          "Blue": 97
+        },
+        "fixture_1764548945204_14": {
+          "Red": 5,
+          "Green": 255,
+          "Blue": 97
+        },
+        "fixture_1764548945204_15": {
+          "Red": 5,
+          "Green": 255,
+          "Blue": 97
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_29",
+      "name": "VERT MAUVE",
+      "color": "#9800ff",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 152,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 238,
+          "Blue": 94
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 80
+        },
+        "fixture_1764548945204_9": {
+          "Red": 242,
+          "Green": 0,
+          "Blue": 246
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_30",
+      "name": "FLASH J",
+      "color": "#fcb69f",
+      "fadeTime": 0,
+      "fixtureStates": {
+        "fixture_1764548945204_13": {
+          "Intensity": 255
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_13.Intensity": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true,
+      "flashMode": true,
+      "links": [
+        {
+          "id": "link_1764552180048",
+          "baseType": null,
+          "color": "#FF6B6B",
+          "activeBaseParams": [],
+          "fixtures": []
+        }
+      ],
+      "fadeOutTime": 1000
+    },
+    {
+      "id": "scene_1764548945204_31",
+      "name": "FLASH C",
+      "color": "#ffd89b",
+      "fadeTime": 0,
+      "fixtureStates": {
+        "fixture_1764548945204_12": {
+          "Intensity": 255
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_12.Intensity": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true,
+      "flashMode": true,
+      "fadeOutTime": 1000
+    },
+    {
+      "id": "scene_1764548945204_32",
+      "name": "FLASH JC",
+      "color": "#667eea",
+      "fadeTime": 0,
+      "fixtureStates": {
+        "fixture_1764548945204_12": {
+          "Intensity": 255
+        },
+        "fixture_1764548945204_13": {
+          "Intensity": 255
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_12.Intensity": true,
+        "fixture_1764548945204_13.Intensity": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true,
+      "flashMode": true,
+      "fadeOutTime": 1000
+    },
+    {
+      "id": "scene_1764548945204_34",
+      "name": "15 3 BETISES SEQ",
+      "color": "#f6f600",
+      "fadeTime": 0,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 246,
+          "Green": 246,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 251,
+          "Green": 52,
+          "Blue": 22
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_35",
+      "name": "15 4 BETISES SEQ",
+      "color": "#001200",
+      "fadeTime": 0,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 18,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 240,
+          "Green": 50,
+          "Blue": 21
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 118,
+          "Blue": 255
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_36",
+      "name": "20 3 HOULA SEQ",
+      "color": "#f6f600",
+      "fadeTime": 0,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 246,
+          "Green": 246,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 251,
+          "Green": 52,
+          "Blue": 22
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_37",
+      "name": "20 4 HOULA SEQ",
+      "color": "#fa709a",
+      "fadeTime": 0,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 255,
+          "Green": 50,
+          "Blue": 21
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_39",
+      "name": "24 NOIR",
+      "color": "#30cfd0",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_40",
+      "name": "00 TESTS",
+      "color": "#a8edea",
+      "fadeTime": 2270,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 255
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true
+      },
+      "folder": "!10HATH",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_41",
+      "name": "ROUGE dur à cuire",
+      "color": "#ff0000",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_42",
+      "name": "ESCARGOT",
+      "color": "#ff9f00",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 255,
+          "Green": 159,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 136,
+          "Green": 57,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 136,
+          "Green": 202,
+          "Blue": 38
+        },
+        "fixture_1764548945204_9": {
+          "Red": 154,
+          "Green": 92,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Red": 255,
+          "Green": 63,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Red": 255,
+          "Green": 45,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 255,
+          "Green": 27,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_43",
+      "name": "papa poilu",
+      "color": "#ff9a9e",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_44",
+      "name": "tu dis n'importe quoi",
+      "color": "#00ffff",
+      "fadeTime": 6000,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 255
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 255
+        },
+        "fixture_1764548945204_8": {
+          "Red": 39,
+          "Green": 37,
+          "Blue": 37
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 255
+        },
+        "fixture_1764548945204_11": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 255
+        },
+        "fixture_1764548945204_14": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 255
+        },
+        "fixture_1764548945204_15": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 255
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_45",
+      "name": "CHAUFFEUR CHAMPION",
+      "color": "#ff0063",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 99
+        },
+        "fixture_1764548945204_7": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 99
+        },
+        "fixture_1764548945204_8": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 99
+        },
+        "fixture_1764548945204_9": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 99
+        },
+        "fixture_1764548945204_11": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 99
+        },
+        "fixture_1764548945204_14": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 99
+        },
+        "fixture_1764548945204_15": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 99
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_46",
+      "name": "J'ATTENDS",
+      "color": "#26ff54",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 38,
+          "Green": 255,
+          "Blue": 84
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 51,
+          "Blue": 14
+        },
+        "fixture_1764548945204_8": {
+          "Red": 73,
+          "Green": 0,
+          "Blue": 116
+        },
+        "fixture_1764548945204_9": {
+          "Red": 38,
+          "Green": 255,
+          "Blue": 84
+        },
+        "fixture_1764548945204_11": {
+          "Red": 196,
+          "Green": 106,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Red": 196,
+          "Green": 106,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 196,
+          "Green": 106,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_47",
+      "name": "DISCO BANANE 1",
+      "color": "#e200ff",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 226,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 133
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 112
+        },
+        "fixture_1764548945204_9": {
+          "Red": 219,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_11": {
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_48",
+      "name": "DISCO BANANE 2",
+      "color": "#e200ff",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 226,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_7": {
+          "Red": 41,
+          "Green": 0,
+          "Blue": 25
+        },
+        "fixture_1764548945204_8": {
+          "Red": 56,
+          "Green": 238,
+          "Blue": 248
+        },
+        "fixture_1764548945204_9": {
+          "Red": 219,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_11": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 60
+        },
+        "fixture_1764548945204_14": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 188
+        },
+        "fixture_1764548945204_15": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 110
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_49",
+      "name": "DISCO BANANE 3",
+      "color": "#e200ff",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 226,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 133
+        },
+        "fixture_1764548945204_8": {
+          "Red": 255,
+          "Green": 255,
+          "Blue": 255
+        },
+        "fixture_1764548945204_9": {
+          "Red": 219,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_11": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 60
+        },
+        "fixture_1764548945204_14": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_15": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 60
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_50",
+      "name": "01 HOME",
+      "color": "#f8ee7c",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 5,
+          "Blue": 6
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 5,
+          "Blue": 6
+        },
+        "fixture_1764548945204_8": {
+          "Red": 111,
+          "Green": 111,
+          "Blue": 27
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 5,
+          "Blue": 6
+        },
+        "fixture_1764548945204_11": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_16": {
+          "Intensity": 239
+        },
+        "fixture_1764548945204_17": {
+          "Intensity": 231
+        },
+        "fixture_1764548945204_0": {
+          "Intensity": 146
+        },
+        "fixture_1764548945204_1": {
+          "Intensity": 143
+        },
+        "fixture_1764548945204_2": {
+          "Intensity": 142
+        },
+        "fixture_1764548945204_3": {
+          "Intensity": 142
+        },
+        "fixture_1764548945204_5": {
+          "Intensity": 0
+        },
+        "fixture_1764548945204_24": {
+          "Intensity": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": false
+    },
+    {
+      "id": "scene_1764548945204_53",
+      "name": "ROUGE dur à cuire v2",
+      "color": "#fa709a",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 154,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 139,
+          "Green": 144,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_54",
+      "name": "VETERINAIRE flûte 1",
+      "color": "#0000ff",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_7": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 146
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 146
+        },
+        "fixture_1764548945204_14": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_55",
+      "name": "VETERINAIRE flûte 2",
+      "color": "#ff0090",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 144
+        },
+        "fixture_1764548945204_7": {
+          "Red": 28,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Red": 255,
+          "Green": 0,
+          "Blue": 146
+        },
+        "fixture_1764548945204_14": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_57",
+      "name": "DISCO BANANE ARRIVE",
+      "color": "#e200ff",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 226,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 133
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_60",
+      "name": "TOUT BLEU",
+      "color": "#0000ff",
+      "fadeTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_11": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_14": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_15": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_69",
+      "name": "01 HOME 2",
+      "color": "#fa709a",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 111,
+          "Green": 111,
+          "Blue": 27
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Red": 56,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Red": 75,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 54,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true
+      },
+      "folder": "!SHOW",
+      "d1": true,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_70",
+      "name": "test",
+      "color": "#fee140",
+      "fadeTime": 2007,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_16": {
+          "Intensity": 183
+        },
+        "fixture_1764548945204_17": {
+          "Intensity": 99
+        }
+      },
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true,
+        "fixture_1764548945204_16.Intensity": true,
+        "fixture_1764548945204_17.Intensity": true
+      },
+      "folder": "",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764548945204_71",
+      "name": "biduletest",
+      "color": "#30cfd0",
+      "fadeTime": 0,
+      "fixtureStates": {},
+      "activeParams": {},
+      "folder": "",
+      "d1": false,
+      "d2": true,
+      "locked": true
+    },
+    {
+      "id": "scene_1764551030727",
+      "name": "NOIR",
+      "color": "#2c14a3",
+      "fadeTime": 4000,
+      "flashMode": false,
+      "fadeOutTime": 4000,
+      "fixtureStates": {
+        "fixture_1764548945204_0": {},
+        "fixture_1764548945204_1": {},
+        "fixture_1764548945204_2": {},
+        "fixture_1764548945204_3": {},
+        "fixture_1764548945204_4": {},
+        "fixture_1764548945204_5": {
+          "Intensity": 0
+        },
+        "fixture_1764548945204_6": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_12": {},
+        "fixture_1764548945204_13": {},
+        "fixture_1764548945204_14": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_16": {},
+        "fixture_1764548945204_17": {},
+        "fixture_1764548945204_18": {},
+        "fixture_1764548945204_19": {},
+        "fixture_1764548945204_20": {},
+        "fixture_1764548945204_21": {},
+        "fixture_1764548945204_22": {},
+        "fixture_1764548945204_23": {},
+        "fixture_1764548945204_24": {}
+      },
+      "links": [],
+      "d1": true,
+      "d2": true,
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true,
+        "fixture_1764548945204_5.Intensity": true
+      },
+      "folder": "!SHOW",
+      "locked": true
+    },
+    {
+      "id": "scene_1764665432103",
+      "name": "FULL",
+      "color": "#e1ea66",
+      "fadeTime": 1000,
+      "flashMode": false,
+      "fadeOutTime": 100,
+      "fixtureStates": {
+        "fixture_legacy_5": {
+          "Intensity": 255
+        },
+        "fixture_legacy_6": {
+          "Intensity": 255
+        },
+        "fixture_legacy_7": {
+          "Intensity": 255
+        },
+        "fixture_1764548945204_0": {},
+        "fixture_1764548945204_1": {},
+        "fixture_1764548945204_2": {},
+        "fixture_1764548945204_3": {},
+        "fixture_1764548945204_4": {},
+        "fixture_1764548945204_5": {},
+        "fixture_1764548945204_6": {},
+        "fixture_1764548945204_7": {},
+        "fixture_1764548945204_8": {},
+        "fixture_1764548945204_9": {},
+        "fixture_1764548945204_11": {},
+        "fixture_1764548945204_13": {},
+        "fixture_1764548945204_12": {},
+        "fixture_1764548945204_14": {},
+        "fixture_1764548945204_15": {},
+        "fixture_1764548945204_16": {
+          "Intensity": 255
+        },
+        "fixture_1764548945204_17": {
+          "Intensity": 255
+        },
+        "fixture_1764548945204_18": {},
+        "fixture_1764548945204_19": {},
+        "fixture_1764548945204_20": {},
+        "fixture_1764548945204_21": {},
+        "fixture_1764548945204_22": {},
+        "fixture_1764548945204_23": {},
+        "fixture_1764548945204_24": {},
+        "fixture_1764663369790_31": {
+          "Intensity": 255
+        }
+      },
+      "links": [],
+      "d1": true,
+      "d2": false,
+      "activeParams": {
+        "fixture_1764548945204_16.Intensity": true,
+        "fixture_1764548945204_17.Intensity": true,
+        "fixture_1764663369790_31.Intensity": true,
+        "fixture_legacy_5.Intensity": true,
+        "fixture_legacy_6.Intensity": true,
+        "fixture_legacy_7.Intensity": true
+      },
+      "folder": "!SHOW",
+      "locked": true
+    },
+    {
+      "id": "scene_1764767100840",
+      "name": "DISCO BANANE ARRIVE",
+      "color": "#e200ff",
+      "fadeTime": 4203,
+      "flashMode": false,
+      "fadeOutTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 226,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 133
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "links": [],
+      "d1": true,
+      "d2": true,
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true
+      },
+      "folder": "!SHOW"
+    },
+    {
+      "id": "scene_1764767117868",
+      "name": "DISCO ARRIVE",
+      "color": "#e200ff",
+      "fadeTime": 4203,
+      "flashMode": false,
+      "fadeOutTime": 4203,
+      "fixtureStates": {
+        "fixture_1764548945204_6": {
+          "Red": 226,
+          "Green": 0,
+          "Blue": 255
+        },
+        "fixture_1764548945204_7": {
+          "Red": 0,
+          "Green": 255,
+          "Blue": 133
+        },
+        "fixture_1764548945204_8": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_9": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_11": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_14": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        },
+        "fixture_1764548945204_15": {
+          "Red": 0,
+          "Green": 0,
+          "Blue": 0
+        }
+      },
+      "links": [],
+      "d1": true,
+      "d2": true,
+      "activeParams": {
+        "fixture_1764548945204_6.Red": true,
+        "fixture_1764548945204_6.Green": true,
+        "fixture_1764548945204_6.Blue": true,
+        "fixture_1764548945204_7.Red": true,
+        "fixture_1764548945204_7.Green": true,
+        "fixture_1764548945204_7.Blue": true,
+        "fixture_1764548945204_11.Red": true,
+        "fixture_1764548945204_14.Red": true,
+        "fixture_1764548945204_15.Red": true,
+        "fixture_1764548945204_9.Red": true,
+        "fixture_1764548945204_9.Green": true,
+        "fixture_1764548945204_9.Blue": true,
+        "fixture_1764548945204_8.Red": true,
+        "fixture_1764548945204_8.Green": true,
+        "fixture_1764548945204_8.Blue": true,
+        "fixture_1764548945204_14.Green": true,
+        "fixture_1764548945204_14.Blue": true,
+        "fixture_1764548945204_15.Green": true,
+        "fixture_1764548945204_15.Blue": true,
+        "fixture_1764548945204_11.Green": true,
+        "fixture_1764548945204_11.Blue": true
+      },
+      "folder": "!SHOW"
+    }
+  ],
+  "sceneFolders": {
+    "folders": [],
+    "order": []
+  },
+  "sequences": [
+    {
+      "id": "seq_1764548945206_33",
+      "name": "15 BETISES SEQ",
+      "color": "#ff5500",
+      "loop": true,
+      "steps": [
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 246,
+              "Green": 246,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 251,
+              "Green": 52,
+              "Blue": 22
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true
+          },
+          "fadeTime": 221,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 230,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 240,
+              "Green": 50,
+              "Blue": 21
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true
+          },
+          "fadeTime": 221,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 246,
+              "Green": 246,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 251,
+              "Green": 52,
+              "Blue": 22
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true
+          },
+          "fadeTime": 221,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 18,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 255,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 240,
+              "Green": 50,
+              "Blue": 21
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 118,
+              "Blue": 255
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true
+          },
+          "fadeTime": 221,
+          "hold": 100
+        }
+      ],
+      "d2": true
+    },
+    {
+      "id": "seq_1764548945206_38",
+      "name": "20 HOULA SEQ",
+      "color": "#ff5500",
+      "loop": true,
+      "steps": [
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 246,
+              "Green": 246,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 251,
+              "Green": 52,
+              "Blue": 22
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true
+          },
+          "fadeTime": 500,
+          "hold": 1000
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 230,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 240,
+              "Green": 50,
+              "Blue": 21
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true
+          },
+          "fadeTime": 500,
+          "hold": 1000
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 246,
+              "Green": 246,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 251,
+              "Green": 52,
+              "Blue": 22
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true
+          },
+          "fadeTime": 500,
+          "hold": 1000
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 255,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 255,
+              "Green": 50,
+              "Blue": 21
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true
+          },
+          "fadeTime": 500,
+          "hold": 1000
+        }
+      ],
+      "d2": true
+    },
+    {
+      "id": "seq_1764548945206_56",
+      "name": "seq solo flûte",
+      "color": "#ff5500",
+      "loop": true,
+      "steps": [
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 255
+            },
+            "fixture_1764548945204_7": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 146
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 146
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 100,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 144
+            },
+            "fixture_1764548945204_7": {
+              "Red": 28,
+              "Green": 0,
+              "Blue": 255
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 146
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 100,
+          "hold": 100
+        }
+      ],
+      "d2": true
+    },
+    {
+      "id": "seq_1764548945206_59",
+      "name": "disco poursuite 1",
+      "color": "#ff00d0",
+      "loop": true,
+      "steps": [
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 255,
+              "Blue": 199
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 118
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 118
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 255,
+              "Blue": 199
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 118
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 255,
+              "Blue": 199
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 118
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 255,
+              "Blue": 199
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 118
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 255,
+              "Blue": 199
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 255,
+              "Blue": 199
+            },
+            "fixture_1764548945204_15": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 118
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 255,
+              "Blue": 199
+            },
+            "fixture_1764548945204_14": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 118
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 0,
+          "hold": 100
+        }
+      ],
+      "d1": true,
+      "d2": true
+    },
+    {
+      "id": "seq_1764548945206_65",
+      "name": "affiche disco",
+      "color": "#a600ff",
+      "loop": true,
+      "steps": [
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 189
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 250
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 250
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 255,
+              "Blue": 255
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 250
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 250
+        }
+      ],
+      "d1": true,
+      "d2": true
+    },
+    {
+      "id": "seq_1764548945206_66",
+      "name": "poursuite escargot",
+      "color": "#fe6e3e",
+      "loop": true,
+      "steps": [
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 255,
+              "Green": 186,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 255,
+              "Green": 186,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 255,
+              "Green": 186,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 255,
+              "Green": 186,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 255,
+              "Green": 186,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 255,
+              "Green": 186,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 150,
+          "hold": 100
+        },
+        {
+          "fixtureStates": {
+            "fixture_1764548945204_6": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_7": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_8": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_9": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_11": {
+              "Red": 255,
+              "Green": 186,
+              "Blue": 0
+            },
+            "fixture_1764548945204_14": {
+              "Red": 255,
+              "Green": 0,
+              "Blue": 0
+            },
+            "fixture_1764548945204_15": {
+              "Red": 0,
+              "Green": 0,
+              "Blue": 0
+            }
+          },
+          "activeParams": {
+            "fixture_1764548945204_6.Red": true,
+            "fixture_1764548945204_6.Green": true,
+            "fixture_1764548945204_6.Blue": true,
+            "fixture_1764548945204_7.Red": true,
+            "fixture_1764548945204_7.Green": true,
+            "fixture_1764548945204_7.Blue": true,
+            "fixture_1764548945204_8.Red": true,
+            "fixture_1764548945204_8.Green": true,
+            "fixture_1764548945204_8.Blue": true,
+            "fixture_1764548945204_9.Red": true,
+            "fixture_1764548945204_9.Green": true,
+            "fixture_1764548945204_9.Blue": true,
+            "fixture_1764548945204_11.Red": true,
+            "fixture_1764548945204_11.Green": true,
+            "fixture_1764548945204_11.Blue": true,
+            "fixture_1764548945204_14.Red": true,
+            "fixture_1764548945204_14.Green": true,
+            "fixture_1764548945204_14.Blue": true,
+            "fixture_1764548945204_15.Red": true,
+            "fixture_1764548945204_15.Green": true,
+            "fixture_1764548945204_15.Blue": true
+          },
+          "fadeTime": 0,
+          "hold": 100
+        }
+      ],
+      "d1": true,
+      "d2": true
+    }
+  ],
+  "sets": [
+    {
+      "id": "set_base_deck",
+      "name": "Deck principal",
+      "color": "#2f3d7a",
+      "isBase": true,
+      "initialized": true,
+      "items": [
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_0"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_1"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_2"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_3"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_4"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_5"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_6"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_7"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_8"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_9"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_10"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_11"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_12"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_13"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_14"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_15"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_16"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_17"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_18"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_19"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_20"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_21"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_22"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_23"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_24"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_25"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_26"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_27"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_28"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_29"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_30"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_31"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_32"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_34"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_35"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_36"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_37"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_39"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_40"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_41"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_42"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_43"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_44"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_45"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_46"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_47"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_48"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_49"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_50"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_53"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_54"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_55"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_57"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_60"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_69"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_70"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764548945204_71"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764551030727"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764665432103"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764767100840"
+        },
+        {
+          "type": "scene",
+          "id": "scene_1764767117868"
+        }
+      ]
+    }
+  ],
+  "currentDmxValues": [
+    0,
+    233,
+    237,
+    231,
+    0,
+    98,
+    106,
+    157,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    8,
+    0,
+    9,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    108,
+    115,
+    35,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    7,
+    0,
+    9,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    6,
+    0,
+    0,
+    0,
+    72,
+    9,
+    6,
+    53,
+    9,
+    2,
+    52,
+    9,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "links": [],
+  "virtualDimmers": [
+    {
+      "id": 2,
+      "name": "FACE",
+      "value": 224,
+      "vdTargets": [
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_0",
+          "param": "Intensity"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_1",
+          "param": "Intensity"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_2",
+          "param": "Intensity"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_3",
+          "param": "Intensity"
+        }
+      ],
+      "d1": true,
+      "d2": false
+    },
+    {
+      "id": 1,
+      "name": "PARS",
+      "value": 255,
+      "vdTargets": [
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_6",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_6",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_6",
+          "param": "Blue"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_7",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_7",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_7",
+          "param": "Blue"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_9",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_9",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_9",
+          "param": "Blue"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_8",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_8",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_8",
+          "param": "Blue"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_11",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_11",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_11",
+          "param": "Blue"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_14",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_14",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_14",
+          "param": "Blue"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_15",
+          "param": "Red"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_15",
+          "param": "Green"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_15",
+          "param": "Blue"
+        }
+      ],
+      "d1": true,
+      "d2": false
+    },
+    {
+      "id": 3,
+      "name": "LARGE",
+      "value": 255,
+      "vdTargets": [
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_16",
+          "param": "Intensity"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764548945204_17",
+          "param": "Intensity"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_1764663369790_31",
+          "param": "Intensity"
+        }
+      ],
+      "d1": false,
+      "d2": false
+    },
+    {
+      "id": 4,
+      "name": "CONTRES",
+      "value": 255,
+      "vdTargets": [
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_legacy_5",
+          "param": "Intensity"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_legacy_6",
+          "param": "Intensity"
+        },
+        {
+          "type": "fixture",
+          "fixtureId": "fixture_legacy_7",
+          "param": "Intensity"
+        }
+      ],
+      "d1": false,
+      "d2": false
+    }
+  ],
+  "midiMappings": {
+    "faders": {
+      "1": {
+        "type": "cc",
+        "number": 53
+      },
+      "3": {
+        "type": "cc",
+        "number": 56
+      },
+      "4": {
+        "type": "cc",
+        "number": 52
+      },
+      "fixture_1764548945204_0:0": {
+        "type": "cc",
+        "number": 48
+      },
+      "fixture_1764548945204_1:0": {
+        "type": "cc",
+        "number": 49
+      },
+      "fixture_1764548945204_2:0": {
+        "type": "cc",
+        "number": 50
+      },
+      "fixture_1764548945204_3:0": {
+        "type": "cc",
+        "number": 51
+      },
+      "fixture_1764548945204_13:0": {
+        "type": "cc",
+        "number": 54
+      },
+      "fixture_1764548945204_12:0": {
+        "type": "cc",
+        "number": 55
+      }
+    },
+    "scenes": {
+      "scene_1764548945204_3": {
+        "type": "note",
+        "number": 56
+      },
+      "scene_1764548945204_44": {
+        "type": "note",
+        "number": 48
+      },
+      "scene_1764548945204_45": {
+        "type": "note",
+        "number": 40
+      },
+      "scene_1764548945204_30": {
+        "type": "note",
+        "number": 6
+      },
+      "scene_1764548945204_31": {
+        "type": "note",
+        "number": 7
+      },
+      "scene_1764551030727": {
+        "type": "note",
+        "number": 63
+      },
+      "scene_1764548945204_0": {
+        "type": "note",
+        "number": 15
+      },
+      "scene_1764548945204_69": {
+        "type": "note",
+        "number": 60
+      },
+      "scene_1764548945204_50": {
+        "type": "note",
+        "number": 52
+      }
+    }
+  },
+  "monitor2d": {
+    "mode": "off",
+    "gridWidth": 11,
+    "gridHeight": 8,
+    "zoom": 1,
+    "fixturePositions": {
+      "fixture_legacy_5": {
+        "x": 1,
+        "y": 2
+      },
+      "fixture_legacy_6": {
+        "x": 5,
+        "y": 2
+      },
+      "fixture_legacy_7": {
+        "x": 8,
+        "y": 2
+      },
+      "fixture_1764548945204_6": {
+        "x": 1,
+        "y": 3
+      },
+      "fixture_1764548945204_7": {
+        "x": 1,
+        "y": 5
+      },
+      "fixture_1764548945204_8": {
+        "x": 8,
+        "y": 5
+      },
+      "fixture_1764548945204_9": {
+        "x": 8,
+        "y": 3
+      },
+      "fixture_1764548945204_2": {
+        "x": 5,
+        "y": 6
+      },
+      "fixture_1764548945204_11": {
+        "x": 3,
+        "y": 1
+      },
+      "fixture_1764548945204_15": {
+        "x": 7,
+        "y": 1
+      },
+      "fixture_1764548945204_14": {
+        "x": 5,
+        "y": 1
+      },
+      "fixture_1764548945204_0": {
+        "x": 1,
+        "y": 6
+      },
+      "fixture_1764548945204_1": {
+        "x": 3,
+        "y": 6
+      },
+      "fixture_1764548945204_3": {
+        "x": 8,
+        "y": 6
+      },
+      "fixture_1764663369790_31": {
+        "x": 7,
+        "y": 7
+      },
+      "fixture_1764548945204_16": {
+        "x": 3,
+        "y": 7
+      },
+      "fixture_1764548945204_13": {
+        "x": 1,
+        "y": 0
+      },
+      "fixture_1764548945204_12": {
+        "x": 9,
+        "y": 0
+      },
+      "fixture_1764548945204_17": {
+        "x": 5,
+        "y": 7
+      }
+    },
+    "dimmerColors": {},
+    "floatPosition": {
+      "x": 807,
+      "y": 462
+    },
+    "floatSize": {
+      "width": 338,
+      "height": 316
+    }
+  },
+  "customDesks": [
+    {
+      "id": "custom1",
+      "name": "Custom 1",
+      "width": 1024,
+      "height": 768,
+      "gridSize": 10,
+      "baseSet": null,
+      "elements": []
+    },
+    {
+      "id": "custom2",
+      "name": "Custom 2",
+      "width": 1024,
+      "height": 768,
+      "gridSize": 10,
+      "baseSet": null,
+      "elements": []
+    },
+    {
+      "id": "custom3",
+      "name": "Custom 3",
+      "width": 1024,
+      "height": 768,
+      "gridSize": 10,
+      "baseSet": null,
+      "elements": []
+    }
+  ],
+  "currentCustomDesk": 1
+}

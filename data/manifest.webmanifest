@@ -1,0 +1,16 @@
+{
+  "name": "PoulpyLights Console",
+  "short_name": "PoulpyLights",
+  "display": "standalone",
+  "start_url": "/dmx-console",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    {
+      "src": "/logo.webp",
+      "sizes": "192x192",
+      "type": "image/webp"
+    }
+  ]
+}
+

@@ -1,0 +1,1580 @@
+/* Scènes - Boutons carrés en colonnes verticales intégrés au flux */
+
+.scenes-section {
+  margin: 0;
+  padding: 0;
+  display: contents; /* Intégration dans le flux parent */
+}
+
+.scenes-grid {
+  display: contents; /* Les colonnes s'intègrent dans le flux des fixtures */
+}
+
+.sets-section {
+  width: 100%;
+  margin-bottom: 16px;
+  display: none;
+}
+
+.sets-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.set-card {
+  position: relative;
+  width: 140px;
+  flex: 0 0 auto;
+}
+
+.set-button {
+  background: linear-gradient(135deg, #3a3a3a 0%, #2a2a2a 100%);
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 90px;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.set-button:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.set-name {
+  font-weight: 700;
+  font-size: 14px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.set-count {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.set-edit-controls {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+}
+
+body.mode-edit .set-edit-controls {
+  display: flex;
+}
+
+.set-edit-btn,
+.set-delete-btn {
+  background: rgba(0, 0, 0, 0.4);
+  color: rgba(255, 255, 255, 0.8);
+  border: none;
+  font-size: 9px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.set-edit-btn:hover {
+  background: rgba(102, 126, 234, 0.6);
+  color: #fff;
+}
+
+.set-delete-btn:hover {
+  background: rgba(255, 99, 71, 0.6);
+  color: #fff;
+}
+
+.add-set-button {
+  background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+  border: 2px dashed #444;
+  align-items: center;
+  text-align: center;
+}
+
+.add-set-button:hover {
+  border-color: #667eea;
+  background: linear-gradient(135deg, #333 0%, #222 100%);
+}
+
+.add-set-button .set-name {
+  font-size: 24px;
+}
+
+.add-set-button .set-count {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.set-items-selection {
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 12px;
+  background: #181818;
+  border-radius: 8px;
+  border: 1px solid #2d2d2d;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.set-selection-section h4 {
+  margin: 0 0 6px 0;
+  font-size: 13px;
+  color: #bbb;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.set-selection-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.set-selection-item:last-child {
+  border-bottom: none;
+}
+
+.set-selection-item input[type="checkbox"] {
+  accent-color: #667eea;
+}
+
+.set-item-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.set-item-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.set-item-extra {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.set-selection-empty {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  padding: 4px 0 8px 0;
+}
+
+.set-view-modal .modal-body {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.set-edit-modal,
+.set-view-modal {
+  width: 520px;
+  max-width: 90vw;
+}
+
+.set-view-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.set-item-button {
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.set-item-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.set-item-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.set-item-type {
+  font-size: 10px;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.set-item-meta {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.set-view-empty {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  padding: 20px;
+  text-align: center;
+}
+
+/* === LISTE DES SETS DANS LA PAGE SCENES === */
+.sets-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #1a1a1a;
+  border-top: 2px solid #333;
+  border-bottom: 2px solid #333;
+  color: #888;
+  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.add-set-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #667eea;
+  color: #fff;
+  border: none;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.add-set-btn:hover {
+  background: #8095f0;
+  transform: scale(1.1);
+  box-shadow: 0 0 12px rgba(102, 126, 234, 0.5);
+}
+
+.add-set-btn:active {
+  transform: scale(0.95);
+}
+
+.sets-list-items {
+  max-height: 200px;
+  overflow-y: auto;
+  border-bottom: 1px solid #222;
+}
+
+.sets-empty {
+  padding: 16px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 13px;
+}
+
+.set-list-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid #222;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.set-list-item:hover {
+  background: #1a1a1a;
+}
+
+.set-list-item-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.set-list-item-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #e0e0e0;
+  font-weight: 600;
+}
+
+.set-list-item-info {
+  font-size: 11px;
+  color: #888;
+  flex-shrink: 0;
+}
+
+.set-list-edit-btn,
+.set-list-delete-btn {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.set-list-edit-btn {
+  background: rgba(102, 126, 234, 0.2);
+  color: #667eea;
+}
+
+.set-list-edit-btn:hover {
+  background: #667eea;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.set-list-delete-btn {
+  background: rgba(255, 68, 68, 0.2);
+  color: #ff4444;
+}
+
+.set-list-delete-btn:hover {
+  background: #ff4444;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+body.mode-live .set-list-edit-btn,
+body.mode-live .set-list-delete-btn,
+body.mode-live .add-set-btn {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Colonne de scènes (4 boutons empilés) - Style fixture */
+.scene-column {
+  /* Même style que .fixture-group pour s'intégrer au flux */
+  background: #222;
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 12px;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* Gap légèrement augmenté pour 4 boutons */
+  flex: 0 1 auto;
+  width: 105px; /* Largeur augmentée à 105px (150%) */
+  min-width: 105px;
+  max-width: 105px;
+}
+
+/* En mode LIVE : optimiser pour iPad horizontal (deux rangées) avec boutons rectangulaires */
+body.mode-live .scene-column {
+  gap: 4px; /* Espace uniforme entre les boutons */
+  max-height: none !important;
+  justify-content: flex-start;
+  padding: 4px; /* Padding égal au gap pour un espacement uniforme */
+  flex-grow: 0;
+  flex-shrink: 0;
+  /* La hauteur sera calculée dynamiquement pour correspondre aux conteneurs de faders */
+  align-items: stretch;
+  overflow: visible !important; /* Important pour voir tous les boutons */
+  transition: none !important; /* Désactiver toutes les transitions pour éviter les reflows */
+  will-change: auto; /* Désactiver l'optimisation GPU qui peut causer des problèmes de layout */
+}
+
+body.mode-live .scene-button {
+  aspect-ratio: auto; /* Désactiver le ratio carré en mode LIVE */
+  transition: none !important; /* Désactiver toutes les transitions pour éviter les reflows */
+}
+
+body.mode-live .scene-slot {
+  transition: none !important; /* Désactiver toutes les transitions pour éviter les reflows */
+}
+
+.scene-column:hover {
+  border-color: #444;
+  background: #252525;
+}
+
+.scene-button {
+  width: 100%;
+  aspect-ratio: 1 / 1; /* Force un carré parfait */
+  border-radius: 8px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease, filter 0.15s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  flex-shrink: 0;
+}
+
+/* Badge pour les scènes editables (triangle dans le coin supérieur droit) */
+.scene-button .scene-editable-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 7px solid #fff; /* Blanc pour indiquer "editable" */
+  transform: rotate(0deg);
+  pointer-events: none;
+  opacity: 0.9;
+  z-index: 10;
+}
+
+.scene-button.active .scene-editable-badge {
+  border-bottom-color: #fff; /* Blanc quand la scène est active */
+  opacity: 1;
+}
+
+/* Colonnes et boutons dans la grille des fixtures */
+#fixtures-container .scene-column {
+  position: relative;
+  padding-top: 26px;
+}
+
+body.mode-live #fixtures-container .scene-column {
+  padding-top: 4px; /* Réduire le padding-top en mode LIVE */
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+#fixtures-container .scene-column[data-column-label]::before {
+  content: attr(data-column-label);
+  position: absolute;
+  top: 4px;
+  left: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+#fixtures-container .scene-column-scenes {
+  background: linear-gradient(155deg, #37245b 0%, #221438 100%);
+  border-color: #5f46ad;
+}
+
+#fixtures-container .scene-column-sequences {
+  background: linear-gradient(155deg, #1d4f42 0%, #102a23 100%);
+  border-color: #3ab598;
+}
+
+#fixtures-container .scene-column-sets {
+  background: linear-gradient(155deg, #4d3718 0%, #2c1d0a 100%);
+  border-color: #c38f39;
+}
+
+body.mode-edit #fixtures-container .scene-column {
+  width: 180px;
+  min-width: 180px;
+  max-width: 180px;
+}
+
+#fixtures-container .scene-slot {
+  display: flex;
+  align-items: stretch;
+}
+
+.scene-button-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.mode-live .scene-button-wrapper {
+  aspect-ratio: 1 / 1;
+  height: 100%;
+}
+
+body.mode-edit .scene-button-wrapper {
+  aspect-ratio: auto;
+  height: 60px;
+  min-height: 60px;
+  max-height: 60px;
+}
+
+body.mode-live #fixtures-container .scene-slot.scene-slot-live {
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+body.mode-edit #fixtures-container .scene-slot.scene-slot-edit {
+  flex: 0 0 auto;
+  height: auto;
+}
+
+#fixtures-container .scene-button {
+  border-radius: 12px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0;
+  min-height: 72px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+}
+
+body.mode-live .scene-slot {
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+body.mode-live #fixtures-container .scene-button {
+  min-height: 56px;
+}
+
+body.mode-edit #fixtures-container .scene-button {
+  aspect-ratio: auto;
+  width: 150px;
+  min-width: 150px;
+  max-width: 150px;
+  height: 60px;
+  min-height: 60px;
+  max-height: 60px;
+  align-self: center;
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+
+#fixtures-container .scene-button:hover {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+#fixtures-container .scene-button:active,
+.scene-button:active {
+  filter: brightness(0.9);
+}
+
+#fixtures-container .scene-button.active {
+  border-color: #ff00ff !important;
+  box-shadow: 0 4px 16px rgba(255, 0, 255, 0.4), 0 0 20px rgba(255, 0, 255, 0.3) !important;
+}
+
+#fixtures-container .scene-button.active:hover {
+  box-shadow: 0 8px 24px rgba(255, 0, 255, 0.5), 0 0 25px rgba(255, 0, 255, 0.4) !important;
+}
+
+#fixtures-container .scene-button-footer {
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 0;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+}
+
+#fixtures-container .scene-button-update,
+#fixtures-container .scene-button-edit {
+  background: rgba(0, 0, 0, 0.4);
+  border: none;
+  padding: 0;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+#fixtures-container .scene-button-update {
+  border-radius: 0 0 0 8px;
+}
+
+#fixtures-container .scene-button-edit {
+  border-radius: 0 0 8px 0;
+}
+
+#fixtures-container .scene-button-update:hover {
+  background: rgba(102, 126, 234, 0.7);
+}
+
+#fixtures-container .scene-button-edit:hover {
+  background: rgba(251, 191, 36, 0.7);
+}
+
+/* Masquer les boutons Update et Edit en mode LIVE */
+body.mode-live #fixtures-container .scene-button-footer {
+  display: none !important;
+}
+
+.sequence-footer {
+  justify-content: space-between;
+}
+
+.sequence-meta,
+.set-meta {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+#fixtures-container .set-button {
+  border: 2px dashed rgba(255, 255, 255, 0.25);
+}
+
+#fixtures-container .set-button:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.scene-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+
+body.mode-live #fixtures-container .scene-name {
+  text-align: center;
+}
+
+body.mode-edit #fixtures-container .scene-name {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px 8px;
+  height: 50%;
+  -webkit-line-clamp: 2;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.add-scene-button {
+  background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+  border: 2px dashed #444 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-scene-button:hover {
+  background: linear-gradient(135deg, #333 0%, #222 100%);
+  border-color: #667eea !important;
+}
+
+.add-scene-button .scene-name {
+  font-size: 24px;
+  color: #667eea;
+  -webkit-line-clamp: 1;
+}
+
+/* Form nouvelle scène */
+.scene-form {
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.scene-form h4 {
+  color: #667eea;
+  font-size: 16px;
+  margin-bottom: 15px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.include-base-set-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #ccc;
+}
+
+.form-group input[type="text"],
+.form-group input[type="number"] {
+  width: 100%;
+  padding: 10px;
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #e0e0e0;
+  font-size: 14px;
+}
+
+.form-group input[type="color"] {
+  width: 60px;
+  height: 40px;
+  border: 1px solid #444;
+  border-radius: 6px;
+  background: #222;
+  cursor: pointer;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* Boutons d'édition de scène (update/edit) - visibles en mode EDIT uniquement */
+.scene-edit-controls {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 50%;
+  display: none;
+  flex-direction: column;
+  z-index: 2;
+  pointer-events: none;
+}
+
+body:not(.mode-live) .scene-edit-controls {
+  display: flex;
+}
+
+.scene-update-btn,
+.scene-edit-btn {
+  height: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 7px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(0, 0, 0, 0.3);
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  pointer-events: auto;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.scene-update-btn {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.scene-update-btn:hover {
+  background: rgba(102, 126, 234, 0.7);
+  color: #fff;
+}
+
+.scene-edit-btn:hover {
+  background: rgba(251, 191, 36, 0.7);
+  color: #fff;
+}
+
+.scene-update-btn:active,
+.scene-edit-btn:active {
+  transform: scale(0.95);
+}
+
+/* Masquer le titre "Scènes" (intégration au flux) */
+.scenes-section .section-title {
+  display: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .scene-button {
+    width: 48px;
+    height: 48px;
+  }
+  
+  .scene-name {
+    font-size: 8px;
+  }
+  
+  .scene-fade {
+    font-size: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .scene-button {
+    width: 44px;
+    height: 44px;
+  }
+  
+  .scene-name {
+    font-size: 7px;
+  }
+  
+  .scene-fade {
+    font-size: 6px;
+  }
+  
+  .scene-column {
+    gap: 6px;
+  }
+}
+
+/* Modal d'édition de scène */
+.scene-edit-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.scene-edit-modal {
+  background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+  border: 2px solid #444;
+  border-radius: 16px;
+  padding: 24px;
+  min-width: 320px;
+  max-width: 400px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  animation: scaleIn 0.2s ease-out;
+  position: relative;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.scene-edit-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #333;
+}
+
+.scene-edit-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.scene-edit-modal-color {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  border: 2px solid #444;
+}
+
+.scene-edit-modal-color-input {
+  width: 48px;
+  height: 40px;
+  border-radius: 8px;
+  border: 2px solid #444;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.scene-edit-modal-color-input:hover {
+  border-color: #667eea;
+  box-shadow: 0 0 12px rgba(102, 126, 234, 0.3);
+}
+
+.scene-edit-modal-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #e0e0e0;
+}
+
+.scene-edit-modal-name-input {
+  flex: 1;
+  padding: 8px 12px;
+  background: #222;
+  border: 2px solid #444;
+  border-radius: 8px;
+  color: #e0e0e0;
+  font-size: 16px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.scene-edit-modal-name-input:focus {
+  outline: none;
+  border-color: #667eea;
+  background: #2a2a2a;
+  box-shadow: 0 0 12px rgba(102, 126, 234, 0.2);
+}
+
+.scene-edit-modal-name-input:hover {
+  border-color: #555;
+}
+
+.scene-edit-modal-close {
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 4px 8px;
+  transition: all 0.2s;
+  line-height: 1;
+}
+
+.scene-edit-modal-close:hover {
+  color: #ff4444;
+  transform: scale(1.2);
+}
+
+.scene-edit-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scene-edit-modal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scene-edit-modal-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.scene-edit-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.scene-edit-modal-btn {
+  padding: 12px 16px;
+  border: 1px solid #444;
+  border-radius: 8px;
+  background: #333;
+  color: #e0e0e0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.scene-edit-modal-btn:hover {
+  background: #3a3a3a;
+  border-color: #555;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.scene-edit-modal-btn:active {
+  transform: translateY(0);
+}
+
+.scene-edit-modal-btn.primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: #667eea;
+  color: #fff;
+}
+
+.scene-edit-modal-btn.primary:hover {
+  background: linear-gradient(135deg, #5568d3 0%, #653a91 100%);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+}
+
+.scene-edit-modal-btn.danger {
+  background: #ff4444;
+  border-color: #ff3333;
+  color: #fff;
+}
+
+.scene-edit-modal-btn.danger:hover {
+  background: #ee3333;
+  box-shadow: 0 4px 16px rgba(255, 68, 68, 0.4);
+}
+
+.scene-edit-modal-desk-toggles {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.scene-edit-modal-desk-toggle {
+  flex: 1;
+  padding: 12px;
+  border: 2px solid #444;
+  border-radius: 8px;
+  background: #222;
+  color: #888;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.scene-edit-modal-desk-toggle:hover {
+  background: #2a2a2a;
+  border-color: #555;
+}
+
+.scene-edit-modal-desk-toggle.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-color: #667eea;
+  box-shadow: 0 2px 12px rgba(102, 126, 234, 0.4);
+}
+
+/* Section Propriétés */
+.scene-edit-modal-props {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scene-edit-modal-prop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scene-edit-modal-prop label {
+  font-size: 13px;
+  color: #ccc;
+  font-weight: 500;
+}
+
+.scene-edit-modal-prop input[type="number"] {
+  width: 120px;
+  padding: 8px 12px;
+  background: #222;
+  border: 2px solid #444;
+  border-radius: 8px;
+  color: #e0e0e0;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.scene-edit-modal-prop input[type="number"]:focus {
+  outline: none;
+  border-color: #667eea;
+  background: #2a2a2a;
+  box-shadow: 0 0 12px rgba(102, 126, 234, 0.2);
+}
+
+.scene-edit-modal-prop input[type="number"]:hover {
+  border-color: #555;
+}
+
+/* Bouton d'édition sur les scènes (remplace UPDATE/EDIT/D1/D2) */
+.scene-edit-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  opacity: 0;
+  z-index: 10;
+}
+
+body.mode-edit .scene-button:hover .scene-edit-btn,
+body.mode-edit .scene-edit-btn:hover {
+  opacity: 1;
+}
+
+.scene-edit-btn:hover {
+  background: rgba(102, 126, 234, 0.9);
+  border-color: #667eea;
+  transform: scale(1.1);
+}
+
+/* Masquer et désactiver le bouton crayon en mode LIVE */
+body.mode-live .scene-edit-btn {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Masquer et désactiver le bouton crayon en mode MIDI LEARN */
+body.midi-learn-active .scene-edit-btn {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* ========== SÉQUENCES (Chasers) ========== */
+
+/* Boutons de séquence - bordure verte distincte (sans glow) */
+.sequence-button {
+  border: 3px solid #00ffaa !important;
+}
+
+.sequence-button:hover {
+  border-color: #00ffbb !important;
+}
+
+/* Le glow est réservé uniquement pour la séquence active */
+.sequence-button.active {
+  box-shadow: 0 4px 16px rgba(255, 0, 255, 0.4), 0 0 20px rgba(255, 0, 255, 0.3) !important;
+}
+
+/* En-tête section séquences dans page SCENES */
+.sequences-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #1a1a1a;
+  border-top: 2px solid #333;
+  border-bottom: 2px solid #333;
+  color: #888;
+  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Bouton "+" pour nouvelle séquence */
+.add-sequence-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #00ffaa;
+  color: #000;
+  border: none;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.add-sequence-btn:hover {
+  background: #00ffbb;
+  transform: scale(1.1);
+  box-shadow: 0 0 12px rgba(0, 255, 170, 0.5);
+}
+
+.add-sequence-btn:active {
+  transform: scale(0.95);
+}
+
+/* Liste des séquences dans page SCENES */
+.sequences-list-items {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Item de séquence dans la liste (page SCENES) */
+.sequence-list-item {
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid #222;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+}
+
+.sequence-list-item:hover {
+  background: #1a1a1a;
+}
+
+.sequence-list-item-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  border: 2px solid #00ffaa;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sequence-list-item-color:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 12px rgba(0, 255, 170, 0.5);
+}
+
+.sequence-list-item-color.active {
+  border: 3px solid #ff00ff !important;
+  box-shadow: 0 0 16px rgba(255, 0, 255, 0.6);
+}
+
+.sequence-list-item-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #e0e0e0;
+  font-weight: 600;
+}
+
+.sequence-list-item-info {
+  font-size: 11px;
+  color: #888;
+}
+
+.sequence-list-edit-btn,
+.sequence-list-delete-btn {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.sequence-list-edit-btn {
+  background: rgba(102, 126, 234, 0.2);
+  color: #667eea;
+}
+
+.sequence-list-edit-btn:hover {
+  background: #667eea;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.sequence-list-delete-btn {
+  background: rgba(255, 68, 68, 0.2);
+  color: #ff4444;
+}
+
+.sequence-list-delete-btn:hover {
+  background: #ff4444;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+/* Modal d'édition de séquence */
+.sequence-modal {
+  min-width: 500px;
+  max-width: 600px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.sequence-steps-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 2px solid #333;
+}
+
+.sequence-steps-section h3 {
+  color: #00ffaa;
+  font-size: 16px;
+  margin-bottom: 15px;
+}
+
+.sequence-add-step {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+  align-items: center;
+}
+
+.scene-select {
+  flex: 1;
+  padding: 10px;
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #e0e0e0;
+  font-size: 14px;
+}
+
+.empty-steps {
+  padding: 20px;
+  text-align: center;
+  color: #666;
+  font-style: italic;
+}
+
+.sequence-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sequence-step {
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 12px;
+  transition: all 0.2s;
+}
+
+.sequence-step:hover {
+  border-color: #444;
+  background: #1f1f1f;
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.step-number {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #00ffaa;
+  color: #000;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-scene-name {
+  flex: 1;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.btn-step-up,
+.btn-step-down,
+.btn-step-delete {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #444;
+  border-radius: 4px;
+  background: #222;
+  color: #e0e0e0;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.btn-step-up:hover,
+.btn-step-down:hover {
+  background: #333;
+  border-color: #667eea;
+  color: #667eea;
+}
+
+.btn-step-delete {
+  color: #ff4444;
+}
+
+.btn-step-delete:hover {
+  background: #ff4444;
+  border-color: #ff4444;
+  color: #fff;
+}
+
+.btn-step-up[disabled],
+.btn-step-down[disabled] {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.btn-step-up[disabled]:hover,
+.btn-step-down[disabled]:hover {
+  background: #222;
+  border-color: #444;
+  color: #e0e0e0;
+}
+
+.step-params {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-left: 38px;
+}
+
+.step-param {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.step-param label {
+  font-size: 11px;
+  color: #888;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.step-param input[type="number"] {
+  padding: 8px;
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 4px;
+  color: #e0e0e0;
+  font-size: 14px;
+}
+
+.step-param input[type="number"]:focus {
+  border-color: #00ffaa;
+  outline: none;
+}
+
+/* ========================================
+   Preview Mode Toggle (Scene Editor)
+   ======================================== */
+
+.scene-preview-mode-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.scene-preview-mode-toggle label {
+  font-weight: 600;
+  color: #aaa;
+  font-size: 13px;
+}
+
+.preview-mode-btn {
+  padding: 6px 14px;
+  border: 1px solid #444;
+  background: #2a2a2a;
+  color: #aaa;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.preview-mode-btn:hover {
+  background: #333;
+  border-color: #666;
+  color: #ddd;
+}
+
+.preview-mode-btn.active {
+  background: #5a67d8;
+  color: white;
+  border-color: #5a67d8;
+  box-shadow: 0 0 8px rgba(90, 103, 216, 0.4);
+}
+
+.preview-mode-info {
+  margin-left: auto;
+  font-size: 11px;
+  color: #888;
+  font-style: italic;
+}

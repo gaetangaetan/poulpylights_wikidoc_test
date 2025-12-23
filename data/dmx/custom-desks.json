@@ -1,0 +1,32 @@
+{
+  "customDesks": [
+    {
+      "id": "custom1",
+      "name": "Custom 1",
+      "width": 1024,
+      "height": 768,
+      "gridSize": 10,
+      "baseSet": null,
+      "elements": []
+    },
+    {
+      "id": "custom2",
+      "name": "Custom 2",
+      "width": 1024,
+      "height": 768,
+      "gridSize": 10,
+      "baseSet": null,
+      "elements": []
+    },
+    {
+      "id": "custom3",
+      "name": "Custom 3",
+      "width": 1024,
+      "height": 768,
+      "gridSize": 10,
+      "baseSet": null,
+      "elements": []
+    }
+  ]
+}
+

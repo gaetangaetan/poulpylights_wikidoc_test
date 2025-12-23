@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Console DMX - PoulpyLights</title>
+  
+  <!-- PWA : permettre le mode plein écran quand ajoutée à l'écran d'accueil -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <!-- iOS : compatibilité avec les anciennes versions (déprécié mais conservé pour compatibilité) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PoulpyLights">
+  
+  <!-- Icône utilisée sur l'écran d'accueil -->
+  <script>
+    // Charger le logo depuis le serveur distant
+    (function() {
+      const isAPMode = window.location.hostname === '192.168.4.1' || 
+                       (!navigator.onLine && window.location.hostname !== 'poulpylights.local');
+      const USE_LOCAL_FILES = localStorage.getItem('useLocalFiles') === 'true' || isAPMode;
+      const STATIC_SERVER = 'https://poulpylights.gaetanstreel.com/data';
+      const logoUrl = USE_LOCAL_FILES ? '/logo.webp' : `${STATIC_SERVER}/logo.webp`;
+      
+      const link = document.createElement('link');
+      link.rel = 'apple-touch-icon';
+      link.href = logoUrl;
+      document.head.appendChild(link);
+    })();
+  </script>
+  
+  <!-- PWA basique (utile pour Android / Chrome) -->
+  <script>
+    // Charger le manifest depuis le serveur distant
+    (function() {
+      const isAPMode = window.location.hostname === '192.168.4.1' || 
+                       (!navigator.onLine && window.location.hostname !== 'poulpylights.local');
+      const USE_LOCAL_FILES = localStorage.getItem('useLocalFiles') === 'true' || isAPMode;
+      const STATIC_SERVER = 'https://poulpylights.gaetanstreel.com/data';
+      const manifestUrl = USE_LOCAL_FILES ? '/manifest.webmanifest' : `${STATIC_SERVER}/manifest.webmanifest`;
+      
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = manifestUrl;
+      document.head.appendChild(link);
+    })();
+  </script>
+  
+  <!-- Script de chargement des CSS avec fallback serveur externe -> ESP32 -->
+  <script>
+    // Configuration
+    // Détecter si on est en mode AP (IP 192.168.4.1) ou si on n'a pas d'accès Internet
+    const isAPMode = window.location.hostname === '192.168.4.1' || 
+                     (!navigator.onLine && window.location.hostname !== 'poulpylights.local');
+    const USE_LOCAL_FILES = localStorage.getItem('useLocalFiles') === 'true' || isAPMode;
+    const STATIC_SERVER = 'https://poulpylights.gaetanstreel.com/data';
+    
+    // Fonction pour charger CSS avec fallback
+    function loadCSS(path) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      // En mode AP ou si fichiers locaux forcés, utiliser directement les fichiers locaux
+      link.href = USE_LOCAL_FILES ? path : `${STATIC_SERVER}${path}`;
+      link.onerror = function() {
+        if (!USE_LOCAL_FILES) {
+          // Fallback vers ESP32
+          console.warn('Fallback vers ESP32 pour:', path);
+          this.href = path;
+        }
+      };
+      document.head.appendChild(link);
+    }
+    
+    // Charger tous les CSS (depuis serveur/ESP32)
+    const cssFiles = [
+      '/css/dmx-app.css',
+      '/css/dmx-faders.css',
+      '/css/dmx-scenes.css',
+      '/css/dmx-scenes2.css',
+      '/css/dmx-modals.css',
+      '/css/dmx-colorpicker.css',
+      '/css/dmx-patch.css',
+      '/css/dmx-links.css',
+      '/css/dmx-monitor2d.css',
+      '/css/dmx-custom-desks.css',
+      '/css/dmx-canvas-editor.css'
+    ];
+    cssFiles.forEach(loadCSS);
+  </script>
+</head>
+<body>
+  <!-- Écran de chargement -->
+  <div id="loading-screen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0a0a0a; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10000;">
+    <div style="color: #667eea; font-size: 24px; font-weight: 600; margin-bottom: 30px;">PoulpyLights</div>
+    
+    <!-- Barre de progression plus large -->
+    <div id="loading-progress-container" style="width: 300px; height: 8px; background: #222; border-radius: 4px; overflow: hidden; margin-bottom: 20px;">
+      <div id="loading-progress" style="width: 0%; height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); transition: width 0.15s ease-out; position: relative;">
+        <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); animation: shimmer 2s infinite;"></div>
+      </div>
+    </div>
+    
+    <!-- Nom du fichier en cours -->
+    <div id="loading-file-name" style="color: #888; font-size: 13px; min-height: 20px; margin-bottom: 30px; text-align: center; transition: opacity 0.3s;"></div>
+    
+    <!-- Visuels de groupes -->
+    <div id="loading-groups-visuals" style="display: flex; gap: 20px; align-items: center;">
+      <div class="loading-group-visual" data-group="fixtures" style="width: 40px; height: 40px; border-radius: 8px; background: #1a1a1a; border: 2px solid #333; display: flex; align-items: center; justify-content: center; color: #666; font-size: 20px; transition: all 0.3s; opacity: 0.3;"></div>
+      <div class="loading-group-visual" data-group="midi" style="width: 40px; height: 40px; border-radius: 8px; background: #1a1a1a; border: 2px solid #333; display: flex; align-items: center; justify-content: center; color: #666; font-size: 20px; transition: all 0.3s; opacity: 0.3;"></div>
+      <div class="loading-group-visual" data-group="monitor" style="width: 40px; height: 40px; border-radius: 8px; background: #1a1a1a; border: 2px solid #333; display: flex; align-items: center; justify-content: center; color: #666; font-size: 20px; transition: all 0.3s; opacity: 0.3;"></div>
+      <div class="loading-group-visual" data-group="desks" style="width: 40px; height: 40px; border-radius: 8px; background: #1a1a1a; border: 2px solid #333; display: flex; align-items: center; justify-content: center; color: #666; font-size: 20px; transition: all 0.3s; opacity: 0.3;"></div>
+      <div class="loading-group-visual" data-group="editors" style="width: 40px; height: 40px; border-radius: 8px; background: #1a1a1a; border: 2px solid #333; display: flex; align-items: center; justify-content: center; color: #666; font-size: 20px; transition: all 0.3s; opacity: 0.3;"></div>
+    </div>
+  </div>
+  
+  <style>
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    
+    .loading-group-visual.active {
+      opacity: 1 !important;
+      border-color: #667eea !important;
+      background: #1a1a2e !important;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    
+    .loading-group-visual.completed {
+      opacity: 1 !important;
+      border-color: #4ade80 !important;
+      background: #1a2e1a !important;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+  </style>
+  
+  <!-- Script pour démarrer l'animation de chargement immédiatement -->
+  <script type="module">
+    // Importer et démarrer l'animation de chargement dès que possible
+    import('/js/loading-tracker.js').then(module => {
+      const LoadingTracker = module.LoadingTracker;
+      const tracker = new LoadingTracker(13);
+      
+      // Références aux éléments DOM
+      const loadingProgress = document.getElementById('loading-progress');
+      const loadingFileName = document.getElementById('loading-file-name');
+      
+      // Callback pour mettre à jour la barre de progression
+      tracker.onProgressUpdate = (progressPercent) => {
+        if (loadingProgress) {
+          loadingProgress.style.width = `${progressPercent}%`;
+        }
+      };
+      
+      // Callback pour afficher le nom du fichier chargé
+      tracker.onFileLoaded = (fileName, group) => {
+        if (loadingFileName) {
+          loadingFileName.textContent = fileName;
+          loadingFileName.style.opacity = '0';
+          setTimeout(() => {
+            loadingFileName.style.opacity = '1';
+          }, 10);
+        }
+      };
+      
+      // Callback pour démarrer un groupe
+      tracker.onGroupStart = (group) => {
+        const visual = document.querySelector(`.loading-group-visual[data-group="${group}"]`);
+        if (visual) {
+          visual.classList.add('active');
+          // Afficher le symbole du groupe
+          const symbols = {
+            fixtures: '💡',
+            midi: '🎹',
+            monitor: '🖥️',
+            desks: '📋',
+            editors: '✏️'
+          };
+          visual.textContent = symbols[group] || '●';
+        }
+      };
+      
+      // Callback pour terminer un groupe
+      tracker.onGroupComplete = (group) => {
+        const visual = document.querySelector(`.loading-group-visual[data-group="${group}"]`);
+        if (visual) {
+          visual.classList.remove('active');
+          visual.classList.add('completed');
+          visual.textContent = '✓';
+        }
+      };
+      
+      // Exposer le tracker globalement pour que app.js puisse vérifier si l'animation est terminée
+      window.loadingTracker = tracker;
+      
+      // Démarrer l'animation immédiatement
+      tracker.start();
+    }).catch(err => {
+      console.error('Erreur lors du chargement de loading-tracker.js:', err);
+    });
+  </script>
+  
+  <div id="app" style="display: none;">
+    <!-- Barre principale unifiée -->
+    <div class="main-bar">
+      <!-- Titre application -->
+      <a href="/ledtubes" class="app-title" id="btn-tubes" onclick="return window.dmxApp.handleTubesClick(event)">TUBES</a>
+      
+      <!-- Onglets inline -->
+      <div class="tabs-inline">
+        <button 
+          id="btn-back-to-desk"
+          onclick="dmxApp.backToDesk()"
+          style="display: none;"
+        >DESK</button>
+        <button 
+          id="desk-1"
+          class="active"
+          onclick="dmxApp.switchDesk(1)"
+        >DESK 1</button>
+        <button 
+          id="desk-2"
+          onclick="dmxApp.switchDesk(2)"
+        >DESK 2</button>
+        <button 
+          id="tab-full"
+          onclick="dmxApp.switchTab('full')"
+        >CHANNELS</button>
+        <button 
+          id="tab-patch"
+          onclick="dmxApp.switchTab('patch')"
+        >PATCH</button>
+        <button 
+          id="tab-scenes-matrix"
+          onclick="dmxApp.switchTab('scenes-matrix')"
+        >EDITORS</button>
+      </div>
+      
+      <!-- Contrôles inline (snapshots, links, VD) -->
+      <div class="controls-inline">
+        <!-- Snapshots save (visible en mode EDIT uniquement) -->
+        <div class="snapshots-inline">
+          <button class="snapshot-save-btn" onclick="dmxApp.snapshotsManager.saveEmbeddedSnapshot(1)" title="Sauvegarder dans slot 1">1</button>
+          <button class="snapshot-save-btn" onclick="dmxApp.snapshotsManager.saveEmbeddedSnapshot(2)" title="Sauvegarder dans slot 2">2</button>
+          <button class="snapshot-save-btn" onclick="dmxApp.snapshotsManager.saveEmbeddedSnapshot(3)" title="Sauvegarder dans slot 3">3</button>
+        </div>
+        
+        <!-- Snapshots load -->
+        <div class="snapshots-inline">
+          <button class="snapshot-load-btn" onclick="dmxApp.snapshotsManager.loadEmbeddedSnapshot(1)" title="Charger depuis slot 1">1</button>
+          <button class="snapshot-load-btn" onclick="dmxApp.snapshotsManager.loadEmbeddedSnapshot(2)" title="Charger depuis slot 2">2</button>
+          <button class="snapshot-load-btn" onclick="dmxApp.snapshotsManager.loadEmbeddedSnapshot(3)" title="Charger depuis slot 3">3</button>
+        </div>
+        
+        <!-- Nouveau document vide -->
+        <button class="snapshot-file-btn new-doc" onclick="dmxApp.newDocument()" title="Nouveau document vide">📄</button>
+        
+        <!-- Importer projet QLC+ -->
+        <button class="snapshot-file-btn qlc-import" onclick="dmxApp.qlcImporter.showImportDialog()" title="Importer projet QLC+">📥</button>
+        
+        <!-- PUSH et SYNC -->
+        <div class="sync-inline">
+          <button class="sync-btn push" onclick="dmxApp.pushToESP32()" title="Pousser la config du navigateur vers ESP32">📤 PUSH</button>
+          <button class="sync-btn sync" onclick="dmxApp.syncFromESP32()" title="Synchroniser depuis ESP32">🔄 SYNC</button>
+        </div>
+        
+        <!-- File save/load -->
+        <div class="file-inline">
+          <button class="snapshot-file-btn save" onclick="dmxApp.snapshotsManager.saveToFile()" title="Télécharger configuration">💾</button>
+          <button class="snapshot-file-btn load" onclick="dmxApp.snapshotsManager.loadFromFile()" title="Charger depuis fichier">📂</button>
+        </div>
+        
+        <!-- Monitor 2D button (LINKS, VIRTUAL FADERS et MIDI LEARN sont maintenant dans le panneau de config) -->
+        <button
+          id="btn-monitor2d"
+          onclick="dmxApp.cycleMonitor2DMode()"
+        >MONITOR: <span id="monitor2d-mode-label">FLOAT</span></button>
+      </div>
+      
+      <!-- Navigation Channels (visible uniquement en mode CHANNELS) -->
+      <div class="channels-navigation-inline" style="display: none;">
+        <button class="btn btn-nav btn-sm" onclick="dmxApp.cycleChannelsRowCount()" title="Nombre de lignes">
+          <span id="channels-rows-label">2L</span>
+        </button>
+        <button class="btn btn-nav btn-sm" onclick="dmxApp.cycleChannelsPerRow()" title="Canaux par ligne">
+          <span id="channels-per-row-label">12</span>
+        </button>
+        <button class="btn btn-nav" onclick="dmxApp.prevChannelsPage()">◀</button>
+        <span id="channels-info-inline">Canaux 1-24 / 512</span>
+        <button class="btn btn-nav" onclick="dmxApp.nextChannelsPage()">▶</button>
+        <button class="btn btn-nav" onclick="dmxApp.clearAllLocks()" title="Déverrouiller tous les canaux">Clear All Locks</button>
+        <button class="btn btn-nav" onclick="dmxApp.toggleChannelsViewMode()" title="Basculer entre tous les canaux et seulement les verrouillés">
+          View: <span id="channels-view-mode-label">All</span>
+        </button>
+      </div>
+      
+      <!-- LED de connexion -->
+      <span id="status-connection" class="connection-led">○</span>
+      
+      <!-- Bouton mode EDIT/LIVE (visible en mode EDIT) -->
+      <button 
+        id="btn-mode-edit"
+        class="mode-btn"
+        onclick="dmxApp.switchMode(dmxApp.store.mode === 'EDIT' ? 'LIVE' : 'EDIT')"
+      >LIVE</button>
+    </div>
+    
+    <!-- Bouton rond pour afficher les contrôles LIVE (visible uniquement en mode LIVE) -->
+    <button 
+      id="btn-show-live-controls"
+      class="live-control-toggle"
+      onclick="dmxApp.showLiveControls()"
+      style="display: none;"
+    ></button>
+    
+    <!-- Bouton rond rose pour activer le mode Arrange (visible uniquement en mode LIVE sur DESK1/DESK2) -->
+    <button 
+      id="btn-arrange-mode"
+      class="arrange-mode-toggle"
+      onclick="dmxApp.toggleArrangeMode()"
+      style="display: none;"
+      title="Mode Arrangement"
+    ></button>
+    
+    <!-- Bouton rond blanc pour activer le MIDI Learn (visible uniquement en mode LIVE) -->
+    <button 
+      id="btn-midi-learn"
+      class="midi-learn-toggle"
+      onclick="dmxApp.toggleMidiLearn()"
+      style="display: none;"
+      title="MIDI Learn"
+    >🎹</button>
+    
+    <!-- Bouton rond orange pour afficher le 2D Monitor (visible uniquement en mode LIVE) -->
+    <button 
+      id="btn-monitor2d-toggle"
+      class="monitor2d-toggle"
+      onclick="dmxApp.toggleMonitor2D()"
+      style="display: none;"
+      title="Monitor 2D"
+    >🖥️</button>
+    
+    <!-- Boutons LIVE (cachés par défaut, visibles au clic sur le rond) -->
+    <div id="live-controls-panel" class="live-controls-panel" style="display: none;">
+      <button 
+        id="btn-mode-live"
+        class="mode-btn"
+        onclick="dmxApp.switchMode('EDIT'); dmxApp.resetLiveControlsTimer();"
+      >EDIT</button>
+      
+      <button 
+        id="desk-1-live"
+        class="mode-btn live-desk-btn"
+        onclick="dmxApp.switchDesk(1); dmxApp.resetLiveControlsTimer();"
+      >DESK 1</button>
+      
+      <button 
+        id="desk-2-live"
+        class="mode-btn live-desk-btn"
+        onclick="dmxApp.switchDesk(2); dmxApp.resetLiveControlsTimer();"
+      >DESK 2</button>
+      
+      <button 
+        id="btn-custom-desk"
+        class="mode-btn live-desk-btn"
+        onclick="dmxApp.cycleCustomDesk(); dmxApp.resetLiveControlsTimer();"
+      >CUSTOM 1</button>
+    </div>
+    
+    <!-- Contenu -->
+    <div class="content">
+      <!-- Vue Fixtures -->
+      <div id="fixtures-view" class="fixtures-view active desk-1-view">
+        <!-- Fixtures ET Scènes dans la même grille -->
+        <div class="fixtures-grid" id="fixtures-container">
+          <!-- Bouton Add Fixture à la fin -->
+          <button class="btn btn-primary add-fixture" onclick="dmxApp.fixturesManager.showAddFixtureModal()">
+            + Add Fixture
+          </button>
+        </div>
+        
+        <!-- Moniteur 2D (mode SPLIT) -->
+        <div id="monitor2d-split" class="monitor2d-container split" style="display: none;">
+          <div class="monitor2d-header">
+            <span>Moniteur 2D</span>
+            <button id="monitor2d-zoom-out-s" onclick="dmxApp.monitor2dManager.zoomOut()" title="Zoom -">−</button>
+            <button id="monitor2d-zoom-in-s" onclick="dmxApp.monitor2dManager.zoomIn()" title="Zoom +">+</button>
+            <button onclick="dmxApp.monitor2dManager.openSettings()" title="Paramètres">⚙️</button>
+          </div>
+          <div class="monitor2d-grid" id="monitor2d-grid-split"></div>
+        </div>
+      </div>
+      
+      <!-- Vue Channels (Full Universe) -->
+      <div id="full-view" class="full-universe-view">
+        <div class="channels-container" id="channels-container">
+          <div class="channels-row" id="channels-row-1"></div>
+          <div class="channels-row" id="channels-row-2"></div>
+          <div class="channels-row" id="channels-row-3" style="display: none;"></div>
+          <div class="channels-row" id="channels-row-4" style="display: none;"></div>
+        </div>
+      </div>
+      
+      <!-- Vue Scenes -->
+      <div id="scenes-view" class="scenes-view">
+        <div id="sets-section" class="sets-section">
+          <div class="sets-grid" id="sets-container"></div>
+        </div>
+        <div class="scenes-grid" id="scenes-container"></div>
+      </div>
+      
+      <!-- Vue Scenes Matrix (NOUVELLE PAGE SCENES) -->
+      <div id="scenes-matrix-view" class="scenes-matrix-view">
+        <!-- Navigation par onglets -->
+        <div class="scenes-tabs">
+          <button id="scenes-tab-desks" class="scenes-tab active" onclick="if (window.dmxApp && window.dmxApp.scenesPage) window.dmxApp.scenesPage.switchTab('desks')">DESKS</button>
+          <button id="scenes-tab-scenes" class="scenes-tab" onclick="if (window.dmxApp && window.dmxApp.scenesPage) window.dmxApp.scenesPage.switchTab('scenes')">SCENES</button>
+          <button id="scenes-tab-sequences" class="scenes-tab" onclick="if (window.dmxApp && window.dmxApp.scenesPage) window.dmxApp.scenesPage.switchTab('sequences')">SEQUENCES</button>
+        </div>
+
+        <!-- Conteneur split gauche/droite -->
+        <div class="scenes-split-container">
+          <!-- Panneau gauche : liste de sélection dynamique -->
+          <div class="scenes-left-panel" id="scenes-left-panel">
+            <div class="scenes-selector">
+              <div class="scenes-selector-header">
+                <h3 id="scenes-selector-title">DESKS</h3>
+                <button class="scenes-collapse-btn" onclick="dmxApp.toggleScenesLeftPanel()" title="Réduire/Étendre">◄</button>
+              </div>
+              <div id="scenes-selector-content" class="scenes-selector-content"></div>
+            </div>
+          </div>
+
+          <!-- Panneau droit : zone d'édition contextuelle -->
+          <div class="scenes-right-panel">
+            <div class="scenes-editor">
+              <div id="scenes-editor-content" class="scenes-editor-content">
+                <div class="scenes-editor-empty">
+                  <span>Sélectionnez un élément pour l'éditer</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Vue Patch -->
+      <div id="patch-view" class="patch-view">
+        <div class="patch-toolbar">
+          <div class="patch-tab-group">
+            <button id="patch-tab-matrix" class="patch-tab-button active" onclick="dmxApp.patchManager.setView('matrix')">
+              Matrix
+            </button>
+            <button id="patch-tab-list" class="patch-tab-button" onclick="dmxApp.patchManager.setView('list')">
+              List
+            </button>
+            <button id="patch-tab-locked" class="patch-tab-button" onclick="dmxApp.patchManager.setView('locked')">
+              Locked Channels
+            </button>
+          </div>
+          <button id="patch-apply-button" class="btn btn-primary" onclick="dmxApp.patchManager.applyAndClose()">
+            Appliquer et Fermer
+          </button>
+        </div>
+        <div class="patch-content">
+          <div class="patch-sidebar" id="patch-sidebar">
+            <div class="patch-sidebar-header">
+              <h3>Fixtures disponibles</h3>
+              <div style="display: flex; gap: 4px;">
+                <button class="patch-collapse-btn" onclick="dmxApp.togglePatchSidebar()" title="Réduire/Étendre">◄</button>
+              <button class="patch-add-type-btn" title="Ajouter un type" onclick="dmxApp.fixtureTypesManager.showCreateTypeModal()">+</button>
+              </div>
+            </div>
+            <div id="patch-available-fixtures" class="patch-available-fixtures-list"></div>
+          </div>
+          <div class="patch-main">
+            <div id="patch-grid-container" class="patch-grid-container"></div>
+            <div id="patch-list-container" class="patch-list-container"></div>
+            <div id="patch-locked-container" class="patch-locked-container"></div>
+          </div>
+          <div id="patch-info-panel" class="patch-info-panel">
+            <div class="patch-info-title">
+              Détails
+              <button class="patch-collapse-btn" onclick="dmxApp.togglePatchInfoPanel()" title="Réduire/Étendre" style="margin-left: auto;">►</button>
+            </div>
+            <div id="patch-info-text" class="patch-info-text">
+              Cliquez sur une fixture pour voir ses détails
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- Modal Virtual Dimmer Parameter Selection -->
+  <div id="vd-param-selection-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Sélectionner les paramètres à contrôler</h2>
+        <button class="modal-close" onclick="dmxApp.cancelVdParamSelection()">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: #888; font-size: 13px; margin-bottom: 16px;">
+          Choisissez quels paramètres de cette fixture seront affectés par le Virtual Dimmer :
+        </p>
+        <div id="vd-param-selection-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="dmxApp.cancelVdParamSelection()">Annuler</button>
+        <button class="btn btn-primary" onclick="dmxApp.saveVdParamSelection()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Color Picker -->
+  <div class="color-picker-overlay" id="colorPickerModal">
+    <div class="color-picker-content">
+      <div class="color-picker-header">
+        <h2 id="modalTitle">Sélecteur de couleur</h2>
+        <button class="color-picker-close" onclick="window.dmxApp.colorPicker.close()">✕</button>
+      </div>
+
+      <div class="picker-main-layout">
+        <!-- Roue de couleur -->
+        <div class="picker-wheel-section">
+          <div class="color-wheel-container">
+            <canvas id="colorWheel" width="300" height="300"></canvas>
+            <div class="wheel-cursor" id="wheelCursor"></div>
+          </div>
+        </div>
+
+        <!-- Prévisualisation + valeurs RGB -->
+        <div class="picker-info-section">
+          <div class="color-preview" id="colorPreview"></div>
+          <div class="rgb-values">
+            <div>R: <span id="rgbR">0</span></div>
+            <div>G: <span id="rgbG">0</span></div>
+            <div>B: <span id="rgbB">0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Brightness Slider -->
+      <div class="brightness-section">
+        <div class="brightness-label">
+          <span>Luminosité</span>
+          <span id="brightnessValue">100%</span>
+        </div>
+        <div class="brightness-slider-container">
+          <div id="brightnessSlider">
+            <div class="brightness-cursor" id="brightnessCursor"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Scripts JS avec support serveur distant -->
+  <script>
+    // Utiliser les variables déjà définies dans le script CSS
+    // Charger scenes-page.js
+    const script1 = document.createElement('script');
+    script1.src = USE_LOCAL_FILES ? '/js/scenes-page.js' : `${STATIC_SERVER}/js/scenes-page.js`;
+    script1.onerror = function() {
+      if (!USE_LOCAL_FILES) {
+        console.warn('Fallback vers ESP32 pour scenes-page.js');
+        this.src = '/js/scenes-page.js';
+      }
+    };
+    
+    // Charger app.js APRES que scenes-page.js soit chargé
+    script1.onload = function() {
+      const script2 = document.createElement('script');
+      script2.type = 'module';
+      script2.src = USE_LOCAL_FILES ? '/js/app.js' : `${STATIC_SERVER}/js/app.js`;
+      script2.onerror = function() {
+        if (!USE_LOCAL_FILES) {
+          console.warn('Fallback vers ESP32 pour app.js');
+          this.src = '/js/app.js';
+        }
+      };
+      document.head.appendChild(script2);
+    };
+    
+    document.head.appendChild(script1);
+  </script>
+  <script>
+    // UI Update Loop (utilise window.dmxApp défini dans app.js)
+    // Gestion des contrôles LIVE (bouton rond + panel)
+    let liveControlsTimer = null;
+    
+    function showLiveControls() {
+      const toggleBtn = document.getElementById('btn-show-live-controls');
+      const panel = document.getElementById('live-controls-panel');
+      
+      if (toggleBtn && panel) {
+        toggleBtn.style.display = 'none';
+        panel.style.display = 'flex';
+        resetLiveControlsTimer();
+      }
+    }
+    
+    function hideLiveControls() {
+      const toggleBtn = document.getElementById('btn-show-live-controls');
+      const panel = document.getElementById('live-controls-panel');
+      
+      if (toggleBtn && panel) {
+        panel.style.display = 'none';
+        toggleBtn.style.display = 'block';
+      }
+      
+      if (liveControlsTimer) {
+        clearTimeout(liveControlsTimer);
+        liveControlsTimer = null;
+      }
+    }
+    
+    function resetLiveControlsTimer() {
+      if (liveControlsTimer) {
+        clearTimeout(liveControlsTimer);
+      }
+      
+      liveControlsTimer = setTimeout(() => {
+        hideLiveControls();
+      }, 4000); // 4 secondes
+    }
+    
+    function updateUI() {
+      if (!window.dmxApp) {
+        setTimeout(updateUI, 100);
+        return;
+      }
+      
+      const app = window.dmxApp;
+      const store = app.store;
+      
+      // Mettre à jour les boutons mode (EDIT et LIVE)
+      const modeBtnEdit = document.getElementById('btn-mode-edit');
+      const modeBtnLive = document.getElementById('btn-mode-live');
+      
+      if (modeBtnEdit) {
+        modeBtnEdit.textContent = store.mode === 'EDIT' ? 'LIVE' : 'EDIT';
+        modeBtnEdit.style.display = store.mode === 'EDIT' ? 'inline-block' : 'none';
+      }
+      
+      // Gérer l'affichage du bouton rond et du panel en mode LIVE
+      const toggleBtn = document.getElementById('btn-show-live-controls');
+      const panel = document.getElementById('live-controls-panel');
+      
+      if (store.mode === 'LIVE') {
+        // Afficher le bouton rond en mode LIVE (si le panel n'est pas déjà affiché)
+        if (toggleBtn && panel) {
+          if (panel.style.display === 'none' || !panel.style.display) {
+            toggleBtn.style.display = 'block';
+          }
+        }
+        
+        // Mettre à jour l'état des boutons dans le panel
+        const desk1Btn = document.getElementById('desk-1-live');
+        const desk2Btn = document.getElementById('desk-2-live');
+        const customBtn = document.getElementById('btn-custom-desk');
+        
+        if (desk1Btn) desk1Btn.classList.toggle('active', store.currentDesk === 1);
+        if (desk2Btn) desk2Btn.classList.toggle('active', store.currentDesk === 2);
+        
+        // Mettre à jour le texte et l'état du bouton CUSTOM
+        if (customBtn) {
+          if (typeof store.currentDesk === 'string' && store.currentDesk.startsWith('custom')) {
+            // Trouver le custom desk actuel et utiliser son nom
+            const desk = store.customDesks.find(d => d.id === store.currentDesk);
+            customBtn.textContent = desk ? desk.name : `CUSTOM ${store.currentDesk.replace('custom', '')}`;
+            customBtn.classList.add('active');
+          } else {
+            // Afficher le nom du premier custom desk par défaut
+            const firstDesk = store.customDesks[0];
+            customBtn.textContent = firstDesk ? firstDesk.name : 'CUSTOM 1';
+            customBtn.classList.remove('active');
+          }
+        }
+      } else {
+        // Masquer le bouton rond et le panel en mode EDIT
+        if (toggleBtn) toggleBtn.style.display = 'none';
+        if (panel) panel.style.display = 'none';
+        if (liveControlsTimer) {
+          clearTimeout(liveControlsTimer);
+          liveControlsTimer = null;
+        }
+      }
+      
+      // Gérer l'affichage du bouton Arrange Mode (uniquement en LIVE sur DESK1/DESK2)
+      const arrangeBtn = document.getElementById('btn-arrange-mode');
+      if (arrangeBtn) {
+        const isStandardDesk = store.mode === 'LIVE' && typeof store.currentDesk === 'number';
+        arrangeBtn.style.display = isStandardDesk ? 'block' : 'none';
+        arrangeBtn.classList.toggle('active', store.arrangeMode);
+        document.body.classList.toggle('arrange-mode-active', store.arrangeMode && isStandardDesk);
+        
+        // Si on quitte un desk standard, désactiver le mode arrange
+        if (!isStandardDesk && store.arrangeMode) {
+          store.arrangeMode = false;
+        }
+      }
+      
+      // Gérer l'affichage du bouton MIDI Learn (visible en LIVE)
+      const midiLearnBtn = document.getElementById('btn-midi-learn');
+      if (midiLearnBtn) {
+        midiLearnBtn.style.display = store.mode === 'LIVE' ? 'block' : 'none';
+        midiLearnBtn.classList.toggle('active', store.midiLearnMode);
+      }
+      
+      // Gérer l'affichage du bouton Monitor 2D (visible en LIVE)
+      const monitor2dBtn = document.getElementById('btn-monitor2d-toggle');
+      if (monitor2dBtn) {
+        monitor2dBtn.style.display = store.mode === 'LIVE' ? 'block' : 'none';
+        monitor2dBtn.classList.toggle('active', store.monitor2d.mode !== 'off');
+      }
+      
+      // Mettre à jour status (LED uniquement)
+      const statusConn = document.getElementById('status-connection');
+      if (statusConn) {
+        if (store.connected) {
+          statusConn.textContent = '●';
+          statusConn.classList.add('connected');
+        } else {
+          statusConn.textContent = '○';
+          statusConn.classList.remove('connected');
+        }
+      }
+      
+      // Mettre à jour tabs (seulement pour CHANNELS, PATCH, SCENES, les desks sont gérés par switchDesk)
+      document.getElementById('tab-full')?.classList.toggle('active', store.activeTab === 'full');
+      document.getElementById('tab-patch')?.classList.toggle('active', store.activeTab === 'patch');
+      document.getElementById('tab-scenes-matrix')?.classList.toggle('active', store.activeTab === 'scenes-matrix');
+      
+      // Mettre à jour vues
+      document.getElementById('fixtures-view')?.classList.toggle('active', store.activeTab === 'fixtures');
+      document.getElementById('full-view')?.classList.toggle('active', store.activeTab === 'full');
+      document.getElementById('scenes-view')?.classList.toggle('active', store.activeTab === 'scenes');
+      document.getElementById('patch-view')?.classList.toggle('active', store.activeTab === 'patch');
+      document.getElementById('scenes-matrix-view')?.classList.toggle('active', store.activeTab === 'scenes-matrix');
+      
+      // Mettre à jour pagination info
+      if (store.activeTab === 'full') {
+        const paginationInfo = document.getElementById('pagination-info');
+        if (paginationInfo) {
+          const start = app.universePageStart;
+          const end = app.universePageEnd;
+          paginationInfo.textContent = `Showing ${start}-${end} of 512`;
+        }
+      }
+      
+      requestAnimationFrame(updateUI);
+    }
+    
+    // Render Fixtures - Now handled by fixtures-renderer.js module
+    
+    // Interval pour full universe
+    let fullUniverseUpdateInterval = null;
+    
+    // Render Full Universe
+    function renderFullUniverse() {
+      if (!window.dmxApp) {
+        setTimeout(renderFullUniverse, 100);
+        return;
+      }
+      
+      const container = document.getElementById('full-universe-container');
+      if (!container) {
+        setTimeout(renderFullUniverse, 100);
+        return;
+      }
+      
+      const store = window.dmxApp.store;
+      
+      // Nettoyer l'ancien interval avant d'en créer un nouveau
+      if (fullUniverseUpdateInterval) {
+        clearInterval(fullUniverseUpdateInterval);
+      }
+      
+      // Update loop
+      let lastPage = -1;
+      fullUniverseUpdateInterval = setInterval(() => {
+        if (store.activeTab !== 'full') return;
+        if (!container) return;
+        
+        // Re-render si page change
+        if (lastPage !== store.universePage) {
+          lastPage = store.universePage;
+          container.innerHTML = '';
+          
+          // Obtenir la plage de canaux à afficher
+          let range = [];
+          if (window.dmxApp && window.dmxApp.currentUniverseRange && Array.isArray(window.dmxApp.currentUniverseRange)) {
+            range = window.dmxApp.currentUniverseRange;
+          } else {
+            // Valeur par défaut : canaux 1-512 ou calculer depuis universePage si disponible
+            const page = store.universePage || 0;
+            const channelsPerPage = 64;
+            const startChannel = page * channelsPerPage + 1;
+            const endChannel = Math.min(startChannel + channelsPerPage - 1, 512);
+            for (let ch = startChannel; ch <= endChannel; ch++) {
+              range.push(ch);
+            }
+          }
+          
+          for (const ch of range) {
+            const faderDiv = document.createElement('div');
+            faderDiv.className = 'horizontal-fader';
+            faderDiv.innerHTML = `
+              <label>CH ${ch}</label>
+              <input 
+                type="range" 
+                min="0" 
+                max="255" 
+                value="${store.dmx[ch - 1]}"
+                id="hfader-${ch}"
+                data-channel="${ch}"
+              >
+              <span id="hval-${ch}">${store.dmx[ch - 1]}</span>
+            `;
+            container.appendChild(faderDiv);
+            
+            // Event listener
+            const input = document.getElementById(`hfader-${ch}`);
+            input.addEventListener('input', (e) => {
+              const val = parseInt(e.target.value);
+              window.dmxApp.setChannel(ch, val);
+              document.getElementById(`hval-${ch}`).textContent = val;
+            });
+          }
+        }
+        
+        // Update values
+        let range = [];
+        if (window.dmxApp && window.dmxApp.currentUniverseRange && Array.isArray(window.dmxApp.currentUniverseRange)) {
+          range = window.dmxApp.currentUniverseRange;
+        } else {
+          // Valeur par défaut : utiliser la même logique que le rendu initial
+          const page = store.universePage || 0;
+          const channelsPerPage = 64;
+          const startChannel = page * channelsPerPage + 1;
+          const endChannel = Math.min(startChannel + channelsPerPage - 1, 512);
+          for (let ch = startChannel; ch <= endChannel; ch++) {
+            range.push(ch);
+          }
+        }
+        
+        for (const ch of range) {
+          const val = store.dmx[ch - 1];
+          const input = document.getElementById(`hfader-${ch}`);
+          const span = document.getElementById(`hval-${ch}`);
+          if (input && !input.matches(':active')) {
+            input.value = val;
+          }
+          if (span) {
+            span.textContent = val;
+          }
+        }
+      }, 100);
+    }
+    
+    // Rendre les sets
+    function renderSets() {
+      if (!window.dmxApp) {
+        setTimeout(renderSets, 100);
+        return;
+      }
+
+      const container = document.getElementById('sets-container');
+      const section = document.getElementById('sets-section');
+      if (!container || !section) return;
+
+      const sets = window.dmxApp.store.sets || [];
+      const mode = window.dmxApp.store.mode;
+
+      container.innerHTML = '';
+
+      if ((!sets || sets.length === 0) && mode === 'LIVE') {
+        section.style.display = 'none';
+        return;
+      }
+
+      section.style.display = 'block';
+
+      if (Array.isArray(sets)) {
+        sets.forEach(set => {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'set-card';
+          wrapper.style.position = 'relative';
+
+          const btn = document.createElement('div');
+          btn.className = 'set-button';
+          const background = set.color || '#444';
+          const textColor = window.dmxApp.getReadableTextColor
+            ? window.dmxApp.getReadableTextColor(background)
+            : '#fff';
+          btn.style.background = background;
+          btn.style.color = textColor;
+          btn.innerHTML = `
+            <div class="set-name">${set.name}</div>
+            <div class="set-count">${(set.items?.length || 0)} éléments</div>
+          `;
+          btn.onclick = () => window.dmxApp.openSet(set.id);
+          wrapper.appendChild(btn);
+
+          if (mode === 'EDIT') {
+            const controls = document.createElement('div');
+            controls.className = 'set-edit-controls';
+            controls.innerHTML = `
+              <button class="set-edit-btn" data-set-id="${set.id}">Edit</button>
+              <button class="set-delete-btn" data-set-id="${set.id}">Del</button>
+            `;
+            controls.querySelector('.set-edit-btn').onclick = (e) => {
+              e.stopPropagation();
+              window.dmxApp.setsManager.editSet(set.id);
+            };
+            controls.querySelector('.set-delete-btn').onclick = async (e) => {
+              e.stopPropagation();
+              await window.dmxApp.setsManager.deleteSet(set.id);
+            };
+            wrapper.appendChild(controls);
+          }
+
+          container.appendChild(wrapper);
+        });
+      }
+
+      if (mode === 'EDIT' && window.dmxApp.setsManager) {
+        const addWrapper = document.createElement('div');
+        addWrapper.className = 'set-card';
+        const addBtn = document.createElement('div');
+        addBtn.className = 'set-button add-set-button';
+        addBtn.innerHTML = `
+          <div class="set-name">+</div>
+          <div class="set-count">Nouveau set</div>
+        `;
+        addBtn.onclick = () => window.dmxApp.setsManager.showCreateModal();
+        addWrapper.appendChild(addBtn);
+        container.appendChild(addWrapper);
+      }
+    }
+
+    // Rendre les scènes dans un conteneur donné
+    function renderScenesInContainer(containerId, showAddButton = true) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      
+      const store = window.dmxApp.store;
+      
+      container.innerHTML = '';
+      
+      const scenesPerColumn = 4; // 4 boutons par colonne
+      const allScenes = [...store.scenes];
+      
+      // Ajouter le bouton "+" à la fin
+      if (showAddButton) {
+        allScenes.push({ id: 'add', isAddButton: true });
+      }
+      
+      // Grouper en colonnes
+      let currentColumn = null;
+      let sceneInColumn = 0;
+      
+      for (let i = 0; i < allScenes.length; i++) {
+        const scene = allScenes[i];
+        
+        // Créer une nouvelle colonne si nécessaire
+        if (sceneInColumn === 0) {
+          currentColumn = document.createElement('div');
+          currentColumn.className = 'scene-column';
+          container.appendChild(currentColumn);
+        }
+        
+        // Créer le bouton avec son wrapper (pour les contrôles d'édition)
+        const wrapper = document.createElement('div');
+        wrapper.style.position = 'relative';
+        wrapper.style.width = '100%';
+        wrapper.style.aspectRatio = '1 / 1'; // Carré comme le bouton
+        
+        // Créer le bouton
+        if (scene.isAddButton) {
+          // Bouton "+"
+          const addBtn = document.createElement('div');
+          addBtn.className = 'scene-button add-scene-button';
+          addBtn.innerHTML = '<div class="scene-name">+</div>';
+          addBtn.onclick = () => window.dmxApp.scenesManager.showCreateSceneModal();
+          wrapper.appendChild(addBtn);
+        } else {
+          // Bouton de scène normal
+          const btn = document.createElement('div');
+          btn.className = 'scene-button';
+          btn.style.backgroundColor = scene.color;
+          btn.onclick = () => window.dmxApp.recallScene(scene.id);
+          btn.innerHTML = `
+            <div class="scene-name">${scene.name}</div>
+            <div class="scene-fade">${(scene.fadeTime / 1000).toFixed(1)}s</div>
+          `;
+          
+          // Contrôles d'édition (update/edit) - visibles en mode EDIT uniquement
+          const controls = document.createElement('div');
+          controls.className = 'scene-edit-controls';
+          controls.innerHTML = `
+            <button class="scene-update-btn" data-scene-id="${scene.id}">Update</button>
+            <button class="scene-edit-btn" data-scene-id="${scene.id}">Edit</button>
+          `;
+          
+          // Event listeners pour les boutons
+          controls.querySelector('.scene-update-btn').onclick = (e) => {
+            e.stopPropagation();
+            window.dmxApp.scenesManager.updateScene(scene.id);
+          };
+          
+          controls.querySelector('.scene-edit-btn').onclick = (e) => {
+            e.stopPropagation();
+            window.dmxApp.scenesManager.editScene(scene.id);
+          };
+          
+          // Bouton suppression (clic droit)
+          btn.oncontextmenu = (e) => {
+            e.preventDefault();
+            window.dmxApp.scenesManager.removeScene(scene.id);
+          };
+          
+          wrapper.appendChild(btn);
+          wrapper.appendChild(controls);
+        }
+        
+        currentColumn.appendChild(wrapper);
+        
+        // Incrémenter le compteur et reset si on a atteint la limite
+        sceneInColumn++;
+        if (sceneInColumn >= scenesPerColumn) {
+          sceneInColumn = 0;
+        }
+      }
+    }
+    
+    // Render Scenes (seulement pour l'onglet Scenes)
+    function renderScenes() {
+      if (!window.dmxApp) {
+        setTimeout(renderScenes, 100);
+        return;
+      }
+      
+      renderSets();
+      // Rendre uniquement dans l'onglet Scenes
+      renderScenesInContainer('scenes-container', true);
+    }
+    
+    // Activer la source DMX Console au chargement
+    async function activateDMXConsoleSource() {
+      try {
+        await fetch('/api/set_source', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({source: 'dmx_console'})
+        });
+        console.log('✅ Source DMX Console activée');
+      } catch (error) {
+        console.error('❌ Erreur activation source:', error);
+      }
+    }
+    
+    // Init renders - attendre que l'app soit prête
+    function initRenders() {
+      if (!window.dmxApp || !window.dmxApp.store.setup) {
+        setTimeout(initRenders, 100);
+        return;
+      }
+      
+      // Vérifier que les données sont chargées
+      if (window.dmxApp.store.fixtureTypes.length === 0) {
+        setTimeout(initRenders, 100);
+        return;
+      }
+      
+      console.log('Initialisation des vues avec', window.dmxApp.store.setup.fixtures.length, 'fixtures et', window.dmxApp.store.scenes.length, 'scènes');
+      
+      // renderFixtures est déjà appelé par app.js au chargement initial
+      renderFullUniverse();
+      renderScenes();
+      updateUI();
+    }
+    
+    // Activer source et initialiser
+    activateDMXConsoleSource();
+    initRenders();
+  </script>
+  
+  <!-- Modal de mapping de paramètres (pour links) -->
+  <div id="param-mapping-modal" class="modal">
+    <div class="modal-content">
+      <h2>Associer les paramètres</h2>
+      <p style="color: #888; font-size: 13px; margin-bottom: 16px;">
+        Pour chaque paramètre du type de base, choisissez le paramètre correspondant dans la nouvelle fixture :
+      </p>
+      <div id="param-mapping-list"></div>
+      <button onclick="dmxApp.linksManager.saveParamMapping()">OK</button>
+      <button onclick="dmxApp.linksManager.cancelParamMapping()">Annuler</button>
+    </div>
+  </div>
+
+  <!-- Modal ABOUT -->
+  <div id="about-modal" class="about-modal">
+    <div class="modal-content">
+      <h2>À propos</h2>
+      <div style="margin: 20px 0;">
+        <p><strong>Version Firmware:</strong> <span id="about-fw-version">Chargement...</span></p>
+        <p><strong>Version LittleFS:</strong> <span id="about-fs-version">Chargement...</span></p>
+      </div>
+      
+      <!-- Boutons de mise à jour principaux -->
+      <div style="margin: 30px 0; display: flex; gap: 15px; flex-direction: column;">
+        <button onclick="dmxApp.updateToLatest()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 30px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);">
+          🚀 UPDATE - Dernière version
+        </button>
+        <button id="btn-show-version-selector" onclick="dmxApp.showVersionSelector('about')" style="background: #444; color: white; padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">
+          📋 Choose version
+        </button>
+      </div>
+      
+      <!-- Section de sélection de version (cachée par défaut) -->
+      <div id="version-selector-section" style="display: none; margin: 20px 0; padding: 20px; background: #1a1a1a; border-radius: 6px; border: 1px solid #333;">
+        <label for="ota-version-select" style="display: block; margin-bottom: 8px; font-weight: bold; color: #888;">
+          Sélectionner une version:
+        </label>
+        <select id="ota-version-select" style="width: 100%; padding: 10px; font-size: 14px; background: #2a2a2a; color: #fff; border: 1px solid #444; border-radius: 4px; margin-bottom: 15px;">
+          <option value="">Chargement des versions...</option>
+        </select>
+        <button onclick="dmxApp.startOTAUpdate()" style="background: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; width: 100%;">
+          Installer cette version
+        </button>
+      </div>
+      
+      <div style="margin: 20px 0;">
+        <button onclick="dmxApp.closeAboutModal()" style="background: #666; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; width: 100%;">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal configuration Monitor 2D -->
+  <div id="monitor2d-settings-modal" style="display: none;">
+    <div class="monitor2d-settings-content">
+      <div class="monitor2d-settings-header">
+        <h2>Configuration Moniteur 2D</h2>
+        <button onclick="dmxApp.monitor2dManager.closeSettings()">×</button>
+      </div>
+      
+      <div class="monitor2d-settings-section">
+        <h3>Dimensions de la grille</h3>
+        <div class="monitor2d-settings-row">
+          <label for="monitor2d-grid-width">Largeur (colonnes)</label>
+          <input type="number" id="monitor2d-grid-width" min="4" max="32" value="12">
+        </div>
+        <div class="monitor2d-settings-row">
+          <label for="monitor2d-grid-height">Hauteur (lignes)</label>
+          <input type="number" id="monitor2d-grid-height" min="4" max="32" value="8">
+        </div>
+      </div>
+      
+      <div class="monitor2d-settings-section">
+        <h3>Fréquence de mise à jour</h3>
+        <div class="monitor2d-settings-row">
+          <label for="monitor2d-stream-frequency">
+            <span id="monitor2d-frequency-value">10</span> Hz
+          </label>
+          <input type="range" id="monitor2d-stream-frequency" min="1" max="25" value="10" step="1"
+                 oninput="document.getElementById('monitor2d-frequency-value').textContent = this.value;"
+                 onchange="dmxApp.monitor2dManager.setStreamFrequency(parseInt(this.value))"
+                 style="width: 100%; margin-top: 8px;">
+          <div style="display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-top: 4px;">
+            <span>1 Hz</span>
+            <span>25 Hz</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="monitor2d-settings-section">
+        <h3>Fixtures à afficher</h3>
+        <div id="monitor2d-fixtures-list" style="max-height: 300px; overflow-y: auto; border: 1px solid #333; border-radius: 4px; padding: 10px;"></div>
+      </div>
+      
+      <div class="monitor2d-settings-section">
+        <h3>Couleurs des dimmers</h3>
+        <div id="dimmer-colors-list"></div>
+      </div>
+      
+      <div class="monitor2d-settings-buttons">
+        <button class="danger" onclick="dmxApp.monitor2dManager.resetPositions()">Réinitialiser positions</button>
+        <button class="secondary" onclick="dmxApp.monitor2dManager.autoPlace()">Placer automatiquement</button>
+        <button onclick="dmxApp.monitor2dManager.applySettings()">Appliquer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Moniteur 2D (mode FLOAT) -->
+  <div id="monitor2d-float" class="monitor2d-container float" style="display: none;">
+    <div class="monitor2d-header draggable">
+      <span>Moniteur 2D</span>
+      <button id="monitor2d-zoom-out-f" onclick="dmxApp.monitor2dManager.zoomOut()" title="Zoom -">−</button>
+      <button id="monitor2d-zoom-in-f" onclick="dmxApp.monitor2dManager.zoomIn()" title="Zoom +">+</button>
+      <button onclick="dmxApp.monitor2dManager.openSettings()" title="Paramètres">⚙️</button>
+      <button onclick="dmxApp.monitor2dManager.setMode('off')" title="Fermer">×</button>
+    </div>
+    <div class="monitor2d-drag-handle"></div>
+    <div class="monitor2d-content">
+      <div class="monitor2d-grid" id="monitor2d-grid-float"></div>
+    </div>
+    <div class="monitor2d-resize-handle"></div>
+  </div>
+
+  <!-- Overlay de mise à jour OTA -->
+  <div id="ota-update-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); z-index: 99999; display: none; align-items: center; justify-content: center;">
+    <div style="text-align: center; color: white; max-width: 500px; padding: 40px; background: #1a1a1a; border-radius: 12px; border: 2px solid #667eea; box-shadow: 0 8px 32px rgba(102, 126, 234, 0.4);">
+      <h2 style="margin: 0 0 30px 0; font-size: 28px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        MISE À JOUR EN COURS
+      </h2>
+      
+      <div id="ota-status-container" style="margin: 30px 0;">
+        <div id="ota-status-download" class="ota-status-item" style="opacity: 0.3; transition: opacity 0.3s;">
+          <div style="font-size: 48px; margin-bottom: 10px;">📥</div>
+          <div style="font-size: 16px; font-weight: bold;">Téléchargement...</div>
+        </div>
+        <div id="ota-status-install" class="ota-status-item" style="opacity: 0.3; transition: opacity 0.3s; margin-top: 20px;">
+          <div style="font-size: 48px; margin-bottom: 10px;">⚙️</div>
+          <div style="font-size: 16px; font-weight: bold;">Installation...</div>
+        </div>
+        <div id="ota-status-reboot" class="ota-status-item" style="opacity: 0.3; transition: opacity 0.3s; margin-top: 20px;">
+          <div style="font-size: 48px; margin-bottom: 10px;">🔄</div>
+          <div style="font-size: 16px; font-weight: bold;">Redémarrage...</div>
+        </div>
+        <div id="ota-status-reconnect" class="ota-status-item" style="opacity: 0.3; transition: opacity 0.3s; margin-top: 20px;">
+          <div style="font-size: 48px; margin-bottom: 10px;">🔗</div>
+          <div style="font-size: 16px; font-weight: bold;">Reconnexion...</div>
+        </div>
+      </div>
+      
+      <!-- Spinner animé -->
+      <div class="ota-spinner" style="margin: 40px auto; width: 60px; height: 60px; border: 6px solid #333; border-top: 6px solid #667eea; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+      
+      <p style="margin: 30px 0 0 0; color: #888; font-size: 14px;">
+        ⚠️ Ne fermez pas cette page
+      </p>
+      
+      <!-- Message d'erreur (caché par défaut) -->
+      <div id="ota-error-message" style="display: none; margin-top: 20px; padding: 15px; background: #ff4444; border-radius: 6px; color: white;">
+        <strong>⚠️ Erreur de mise à jour</strong>
+        <p id="ota-error-text" style="margin: 10px 0 0 0; font-size: 14px;"></p>
+        <button onclick="location.reload()" style="margin-top: 15px; padding: 10px 20px; background: white; color: #ff4444; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+          Recharger la page
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <style>
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .ota-status-item.active {
+      opacity: 1 !important;
+    }
+    
+    #about-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 360px;
+      max-width: calc(100vw - 32px);
+      background: #121214;
+      border: 1px solid rgba(102, 126, 234, 0.4);
+      border-radius: 12px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+      z-index: 4000;
+      display: none;
+      backdrop-filter: blur(4px);
+      --arrow-offset: 32px;
+    }
+
+    #about-modal .modal-content {
+      padding: 24px;
+      color: #e8e8f1;
+    }
+
+    #about-modal h2 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 20px;
+    }
+
+    #about-modal.visible {
+      display: block;
+    }
+
+    #about-modal::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: inherit;
+      border-left: inherit;
+      border-top: inherit;
+      transform: rotate(45deg);
+      top: -8px;
+      right: var(--arrow-offset);
+      box-shadow: -4px -4px 10px rgba(0,0,0,0.3);
+      display: none;
+    }
+
+    #about-modal.has-anchor::after {
+      display: block;
+    }
+
+    #about-modal.above-anchor::after {
+      top: auto;
+      bottom: -8px;
+      box-shadow: 4px 4px 10px rgba(0,0,0,0.3);
+    }
+  </style>
+
+  <!-- Modal CONFIG -->
+  <div id="config-modal" class="config-modal" style="display: none;">
+    <div class="config-modal-content">
+      <div class="config-modal-header">
+        <h2>⚙️ Configuration</h2>
+        <button class="close-btn" onclick="window.dmxApp.closeConfigModal()">×</button>
+      </div>
+      
+      <div class="config-modal-body">
+        <!-- Section Affichage RGB -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🎨</div>
+            <h3>Affichage RGB</h3>
+          </div>
+          <div class="radio-group">
+            <div class="radio-option">
+              <input type="radio" name="rgb-display-mode" value="full" id="rgb-mode-full" onchange="window.dmxApp.setRgbDisplayMode('full')">
+              <label for="rgb-mode-full">Complet</label>
+            </div>
+            <div class="radio-option">
+              <input type="radio" name="rgb-display-mode" value="compact" id="rgb-mode-compact" onchange="window.dmxApp.setRgbDisplayMode('compact')">
+              <label for="rgb-mode-compact">Réduit</label>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Section Animation des faders -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🎬</div>
+            <h3>Animation des faders</h3>
+          </div>
+          <div class="config-row">
+            <label for="fader-animation-rate">
+              Fréquence de rafraîchissement :
+              <span id="fader-animation-rate-value">10</span> Hz
+            </label>
+            <input type="range" id="fader-animation-rate" min="1" max="25" value="10" step="1"
+                   oninput="document.getElementById('fader-animation-rate-value').textContent = this.value;"
+                   onchange="window.dmxApp.setFaderAnimationRate(parseInt(this.value))"
+                   style="width: 100%; margin-top: 8px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-top: 4px;">
+              <span>1 Hz</span>
+              <span>25 Hz</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Section Debug JavaScript -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🐛</div>
+            <h3>Debug JavaScript</h3>
+          </div>
+          
+          <div class="toggle-container">
+            <label class="toggle-label">
+              <input type="checkbox" id="debug-enabled" onchange="window.dmxApp.toggleDebugEnabled(this.checked)">
+              <div class="toggle-switch"></div>
+              <span class="toggle-label-text">Activer le debug</span>
+            </label>
+          </div>
+          
+          <div id="debug-levels" style="display: none;" class="debug-levels">
+            <div class="debug-level-item">
+              <div>
+                <div class="debug-level-name">ℹ️ Info</div>
+                <div class="debug-level-desc">Initialisation, sauvegarde, etc.</div>
+              </div>
+              <label class="toggle-label" style="flex: 0;">
+                <input type="checkbox" id="debug-level-info" onchange="window.dmxApp.setDebugLevel('info', this.checked)">
+                <div class="toggle-switch"></div>
+              </label>
+            </div>
+            
+            <div class="debug-level-item">
+              <div>
+                <div class="debug-level-name">🎹 MIDI</div>
+                <div class="debug-level-desc">Messages CC, Notes, etc.</div>
+              </div>
+              <label class="toggle-label" style="flex: 0;">
+                <input type="checkbox" id="debug-level-midi" onchange="window.dmxApp.setDebugLevel('midi', this.checked)">
+                <div class="toggle-switch"></div>
+              </label>
+            </div>
+            
+            <div class="debug-level-item">
+              <div>
+                <div class="debug-level-name">💡 DMX</div>
+                <div class="debug-level-desc">Mises à jour de canaux</div>
+              </div>
+              <label class="toggle-label" style="flex: 0;">
+                <input type="checkbox" id="debug-level-dmx" onchange="window.dmxApp.setDebugLevel('dmx', this.checked)">
+                <div class="toggle-switch"></div>
+              </label>
+            </div>
+            
+            <div class="debug-level-item">
+              <div>
+                <div class="debug-level-name">🔄 Render</div>
+                <div class="debug-level-desc">Rendu des fixtures/scènes</div>
+              </div>
+              <label class="toggle-label" style="flex: 0;">
+                <input type="checkbox" id="debug-level-render" onchange="window.dmxApp.setDebugLevel('render', this.checked)">
+                <div class="toggle-switch"></div>
+              </label>
+            </div>
+            
+            <div class="debug-level-item">
+              <div>
+                <div class="debug-level-name">🔍 Verbose</div>
+                <div class="debug-level-desc">Détails internes</div>
+              </div>
+              <label class="toggle-label" style="flex: 0;">
+                <input type="checkbox" id="debug-level-verbose" onchange="window.dmxApp.setDebugLevel('verbose', this.checked)">
+                <div class="toggle-switch"></div>
+              </label>
+            </div>
+            
+            <div class="debug-actions">
+              <button class="btn-secondary success" onclick="window.dmxApp.setAllDebugLevels(true)">Tout activer</button>
+              <button class="btn-secondary" onclick="window.dmxApp.setAllDebugLevels(false)">Tout désactiver</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🎚️</div>
+            <h3>Adresse de départ pour ESP-NOW</h3>
+          </div>
+          <p class="info-text">Définit le premier canal DMX utilisé pour contrôler les appareils connectés via ESP-NOW. Cette valeur correspond donc à l'adresse de LED MODE.</p>
+          <div class="offset-control">
+            <input type="range" id="dmx-offset-slider" min="1" max="512" value="1" oninput="window.dmxApp.syncDMXAddressInputs(this.value)">
+            <input type="number" id="dmx-offset-input" min="1" max="512" value="1" oninput="window.dmxApp.syncDMXAddressInputs(this.value)">
+          </div>
+          <div class="offset-actions">
+            <button class="btn-primary" onclick="window.dmxApp.saveDMXOffset()">✅ Appliquer l'adresse</button>
+            <span class="offset-status" id="dmx-offset-status">Chargement...</span>
+          </div>
+        </div>
+        
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">📡</div>
+            <h3>Canal WIFI</h3>
+          </div>
+          <p class="info-text">Canal WiFi actuel utilisé pour la communication ESP-NOW.</p>
+          <div class="offset-actions">
+            <div style="margin-bottom: 10px;">
+              <span style="font-weight: bold;">Canal actuel : </span>
+              <span id="wifi-channel-display">Chargement...</span>
+            </div>
+            <button class="btn-primary" onclick="window.dmxApp.broadcastChannel()">📡 Diffusion du canal</button>
+            <span class="offset-status" id="wifi-channel-status"></span>
+          </div>
+        </div>
+        
+        <!-- Section Serial Debug -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">📡</div>
+            <h3>Debug Serial (Firmware)</h3>
+          </div>
+          <p class="info-text">Contrôle les messages de debug envoyés sur le port Serial de l'ESP32. Les messages d'erreur critiques restent toujours visibles.</p>
+          <div class="toggle-container" style="margin-top: 16px;">
+            <label class="toggle-label">
+              <input type="checkbox" id="serial-debug-enabled" onchange="window.dmxApp.setSerialDebugState(this.checked)">
+              <div class="toggle-switch"></div>
+              <span class="toggle-label-text">Activer les messages Serial debug</span>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Section Color Feedback APC Mini MK2 -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🎹</div>
+            <h3>Color Feedback APC Mini MK2</h3>
+          </div>
+          <p class="info-text">Active le feedback visuel des couleurs sur les pads de l'APC Mini MK2. Les pads s'allumeront avec la couleur des scènes/séquences auxquelles ils sont assignés.</p>
+          <div class="toggle-container" style="margin-top: 16px;">
+            <label class="toggle-label">
+              <input type="checkbox" id="apc-mini-mk2-color-feedback" onchange="window.dmxApp.setApcMiniMk2ColorFeedback(this.checked)">
+              <div class="toggle-switch"></div>
+              <span class="toggle-label-text">Activer le color feedback</span>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Section Source des fichiers statiques -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🌐</div>
+            <h3>Source des fichiers</h3>
+          </div>
+          <p class="info-text">Par défaut, les fichiers CSS et JavaScript sont chargés depuis le serveur externe pour un chargement plus rapide. Activez cette option pour forcer l'utilisation des fichiers locaux sur l'ESP32 (utile pour les anciennes versions de firmware).</p>
+          <div class="toggle-container" style="margin-top: 16px;">
+            <label class="toggle-label">
+              <input type="checkbox" id="use-local-files" onchange="window.dmxApp.toggleLocalFiles(this.checked)">
+              <div class="toggle-switch"></div>
+              <span class="toggle-label-text">Utiliser fichiers locaux (ESP32)</span>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Section About -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">ℹ️</div>
+            <h3>À propos</h3>
+          </div>
+          <div class="version-info">
+            <div class="version-item">
+              <div class="version-label">Version Firmware</div>
+              <div class="version-value" id="config-fw-version">Chargement...</div>
+              <div class="version-date" id="config-fw-date">Chargement...</div>
+            </div>
+            <div class="version-item">
+              <div class="version-label">Version LittleFS</div>
+              <div class="version-value" id="config-fs-version">Chargement...</div>
+              <div class="version-date" id="config-fs-date">Chargement...</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Section Mise à jour firmware -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🚀</div>
+            <h3>Mise à jour firmware</h3>
+          </div>
+          <p class="info-text">Mettre à jour le firmware et le système de fichiers de l'ESP32.</p>
+          
+          <button class="btn-primary" onclick="window.dmxApp.updateToLatest()">
+            🚀 Mettre à jour vers la dernière version
+          </button>
+          
+          <button class="btn-outline" id="btn-show-version-selector-config" onclick="window.dmxApp.showVersionSelector('config')">
+            📋 Choisir une version spécifique
+          </button>
+          
+          <!-- Section de sélection de version (cachée par défaut) -->
+          <div id="version-selector-section-config" style="display: none;" class="version-selector">
+            <label for="ota-version-select-config" style="display: block; margin-bottom: 8px; font-weight: 500; color: #d0d0d0;">
+              Sélectionner une version:
+            </label>
+            <select id="ota-version-select-config">
+              <option value="">Chargement des versions...</option>
+            </select>
+            <button class="btn-primary" onclick="window.dmxApp.startOTAUpdate()" style="margin-bottom: 0;">
+              Installer cette version
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Footer -->
+      <div class="config-modal-footer">
+        <button class="btn-close" onclick="window.dmxApp.closeConfigModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal HELP -->
+  <div id="help-modal" class="help-modal" style="display: none;">
+    <div class="help-modal-content">
+      <div class="help-modal-header">
+        <h2>❓ Aide - Modes PoulpyLights</h2>
+        <button class="close-btn" onclick="window.dmxApp.closeHelpModal()">×</button>
+      </div>
+      
+      <div class="help-modal-body">
+        <div class="help-section">
+          <div class="help-current-mode">
+            <div class="help-mode-label">Mode actuel :</div>
+            <div class="help-mode-value" id="help-current-mode">Chargement...</div>
+          </div>
+        </div>
+        
+        <div class="help-section">
+          <h3>Descriptions des modes</h3>
+          <div class="help-modes-list" id="help-modes-list">
+            <div class="help-mode-item">
+              <div class="help-mode-number">Mode 0</div>
+              <div class="help-mode-name">DMX → ESP-NOW</div>
+              <div class="help-mode-desc">Réception DMX512 filaire. 
+                Diffusion sans-fil vers récepteurs ESP-NOW. 
+                Offset réglable vie le menu CONFIG ou le menu OLED (sur le PCB)</div>
+            </div>
+            <div class="help-mode-item">
+              <div class="help-mode-number">Mode 1</div>
+              <div class="help-mode-name">Web(WiFi) → DMX</div>
+              <div class="help-mode-desc">Portail wifimanager pour configurer l'accès au réseau local. 
+                Interface web sur WiFi local. 
+                Console DMX à l'adresse: poulpylights.local/dmx-console</div>
+            </div>
+            <div class="help-mode-item">
+              <div class="help-mode-number">Mode 2</div>
+              <div class="help-mode-name">Web → DMX + ESP</div>
+              <div class="help-mode-desc">Portail wifimanager pour configurer l'accès au réseau local. 
+                Interface web sur WiFi local avec sortie hybride: DMX filaire + ESP-NOW sans-fil simultanés. 
+                Console DMX à l'adresse: poulpylights.local/dmx-console
+                Contrôle des TUBES ESPNOW à l'adresse: poulpylights.local/tubes
+                Offset réglable via le menu CONFIG ou le menu OLED (sur le PCB).</div>
+            </div>
+            <div class="help-mode-item">
+              <div class="help-mode-number">Mode 3</div>
+              <div class="help-mode-name">Web(AP) → DMX</div>
+              <div class="help-mode-desc">Access Point avec sortie DMX. Accès à la console DMX PoulpyLights à l'adresse 192.168.4.1 (IP fixe: 192.168.4.1).</div>
+            </div>
+            <div class="help-mode-item">
+              <div class="help-mode-number">Mode 4</div>
+              <div class="help-mode-name">Web(AP) → DMX + ESP</div>
+              <div class="help-mode-desc">Access Point avec sortie hybride DMX + ESP-NOW. Accès à la console DMX PoulpyLights à l'adresse 192.168.4.1 (IP fixe: 192.168.4.1)</div>
+            </div>
+            <div class="help-mode-item">
+              <div class="help-mode-number">Mode 5</div>
+              <div class="help-mode-name">ArtNet → DMX</div>
+              <div class="help-mode-desc">Pont entre ArtNet (réseau) et DMX512 filaire. </div>
+            </div>
+            <div class="help-mode-item">
+              <div class="help-mode-number">Mode 6</div>
+              <div class="help-mode-name">ArtNet → DMX + ESP</div>
+              <div class="help-mode-desc">ArtNet vers sortie hybride DMX + ESP-NOW.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="help-modal-footer">
+        <button class="btn-close" onclick="window.dmxApp.closeHelpModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    /* Styles pour le modal CONFIG - Design Moderne */
+    .config-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .config-modal-content {
+      background: linear-gradient(145deg, #1f1f2e 0%, #252538 100%);
+      border-radius: 20px;
+      width: 90%;
+      max-width: 700px;
+      max-height: 90vh;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5),
+                  0 0 0 1px rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .config-modal-header {
+      padding: 24px 28px;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .config-modal-header h2 {
+      font-size: 24px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: none;
+      color: #888;
+      font-size: 24px;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      padding: 0;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      transform: rotate(90deg);
+    }
+
+    .config-modal-body {
+      padding: 24px 28px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .config-modal-body::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .config-modal-body::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+    }
+
+    .config-modal-body::-webkit-scrollbar-thumb {
+      background: rgba(102, 126, 234, 0.5);
+      border-radius: 4px;
+    }
+
+    .config-modal-body::-webkit-scrollbar-thumb:hover {
+      background: rgba(102, 126, 234, 0.7);
+    }
+
+    .config-section {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .config-section:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(102, 126, 234, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+    }
+
+    .section-header h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      margin: 0;
+    }
+
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+    }
+
+    .toggle-container:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .toggle-label-text {
+      font-size: 15px;
+      color: #e0e0e0;
+      font-weight: 500;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 52px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch::before {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      top: 3px;
+      left: 3px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .config-section input[type="checkbox"]:checked + .toggle-switch {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .config-section input[type="checkbox"]:checked + .toggle-switch::before {
+      transform: translateX(24px);
+    }
+
+    .config-section input[type="checkbox"] {
+      display: none;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .radio-option {
+      flex: 1;
+      position: relative;
+    }
+
+    .radio-option input[type="radio"] {
+      display: none;
+    }
+
+    .radio-option label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+      font-weight: 500;
+      color: #b0b0b0;
+    }
+
+    .radio-option input[type="radio"]:checked + label {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+      border-color: #667eea;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .debug-levels {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .debug-level-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      transition: all 0.2s;
+    }
+
+    .debug-level-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .debug-level-name {
+      font-size: 14px;
+      color: #d0d0d0;
+    }
+
+    .debug-level-desc {
+      font-size: 12px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .debug-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      color: #e0e0e0;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary.success {
+      background: rgba(76, 175, 80, 0.2);
+      border-color: rgba(76, 175, 80, 0.4);
+      color: #4CAF50;
+    }
+
+    .btn-secondary.success:hover {
+      background: rgba(76, 175, 80, 0.3);
+    }
+
+    .info-text {
+      font-size: 13px;
+      color: #888;
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    .version-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .version-item {
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .version-label {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    .version-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #667eea;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px 24px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+      margin-bottom: 12px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-outline {
+      width: 100%;
+      padding: 14px 24px;
+      background: transparent;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      color: #e0e0e0;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-outline:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .config-modal-footer {
+      padding: 20px 28px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.2);
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-close {
+      padding: 12px 32px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      color: #e0e0e0;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-close:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .version-selector {
+      margin-top: 20px;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .version-selector select {
+      width: 100%;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      color: #e0e0e0;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .version-selector select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .version-date {
+      font-size: 0.95rem;
+      color: #a0a8c0;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .offset-control {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .offset-control input[type="range"] {
+      flex: 1;
+    }
+
+    .offset-control input[type="number"] {
+      width: 90px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    .offset-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .offset-status {
+      font-size: 0.85rem;
+      color: #a0a8c0;
+    }
+
+    @media (max-width: 600px) {
+      .config-modal-content {
+        width: 95%;
+        max-height: 95vh;
+      }
+
+      .config-modal-header,
+      .config-modal-body {
+        padding: 20px;
+      }
+
+      .radio-group {
+        flex-direction: column;
+      }
+
+      .version-info {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Styles pour le modal HELP */
+    .help-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .help-modal-content {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .help-modal-header {
+      padding: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .help-modal-header h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      color: #e0e0e0;
+    }
+
+    .help-modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .help-section {
+      margin-bottom: 24px;
+    }
+
+    .help-section h3 {
+      margin: 0 0 16px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #667eea;
+    }
+
+    .help-current-mode {
+      background: rgba(102, 126, 234, 0.1);
+      border: 1px solid rgba(102, 126, 234, 0.3);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .help-mode-label {
+      font-weight: 500;
+      color: #d0d0d0;
+    }
+
+    .help-mode-value {
+      font-weight: 600;
+      color: #667eea;
+      font-size: 16px;
+    }
+
+    .help-modes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .help-mode-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 16px;
+      transition: all 0.2s;
+    }
+
+    .help-mode-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(102, 126, 234, 0.3);
+    }
+
+    .help-mode-number {
+      font-weight: 600;
+      color: #667eea;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .help-mode-name {
+      font-weight: 600;
+      color: #e0e0e0;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .help-mode-desc {
+      color: #b0b0b0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .help-modal-footer {
+      padding: 20px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: flex-end;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    @media (max-width: 768px) {
+      .help-modal-content {
+        max-width: 100%;
+        max-height: 95vh;
+      }
+
+      .help-modal-header,
+      .help-modal-body {
+        padding: 16px;
+      }
+    }
+  </style>
+
+  <!-- Modal Split Fixture -->
+  <div id="split-fixture-modal" class="modal-overlay" style="display: none;">
+    <div class="split-fixture-modal-content">
+      <div class="split-fixture-modal-header">
+        <h2 id="split-fixture-title">Diviser Fixture</h2>
+        <button class="modal-close-btn" onclick="document.getElementById('split-fixture-modal').style.display='none'">×</button>
+      </div>
+      <div class="split-fixture-modal-body">
+        <div class="split-palette">
+          <h3>Palette de Blocs</h3>
+          <div class="split-palette-buttons">
+            <button class="split-palette-btn" data-type="dimmer">
+              <span class="split-palette-icon">💡</span>
+              <span class="split-palette-label">Dimmer</span>
+              <span class="split-palette-channels">(1 canal)</span>
+            </button>
+            <button class="split-palette-btn" data-type="dimmer-locked">
+              <span class="split-palette-icon">🔒</span>
+              <span class="split-palette-label">Dimmer Locked</span>
+              <span class="split-palette-channels">(1 canal)</span>
+            </button>
+            <button class="split-palette-btn" data-type="rgb">
+              <span class="split-palette-icon">🎨</span>
+              <span class="split-palette-label">RGB</span>
+              <span class="split-palette-channels">(3 canaux)</span>
+            </button>
+            <button class="split-palette-btn" data-type="rgbw">
+              <span class="split-palette-icon">✨</span>
+              <span class="split-palette-label">RGBW</span>
+              <span class="split-palette-channels">(4 canaux)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="split-config">
+          <div class="split-config-header">
+            <h3>Configuration</h3>
+            <div id="split-channel-counter" class="split-channel-counter">
+              Total: <span id="split-current-channels">0</span> / <span id="split-total-channels">0</span> canaux
+            </div>
+          </div>
+          <div id="split-blocks-list" class="split-blocks-list">
+            <!-- Les blocs seront ajoutés ici dynamiquement -->
+          </div>
+        </div>
+
+        <div class="split-monitor2d-section" id="split-monitor2d-section" style="display: none;">
+          <h3>Fixture pour Monitor 2D</h3>
+          <select id="split-monitor2d-select" class="split-monitor2d-select">
+            <!-- Options dynamiques -->
+          </select>
+        </div>
+
+        <div id="split-validation-message" class="split-validation-message"></div>
+      </div>
+      <div class="split-fixture-modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('split-fixture-modal').style.display='none'">Annuler</button>
+        <button id="split-validate-btn" class="btn btn-primary" disabled>Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script d'import automatique QLC+ (uniquement si paramètre ?autoimport=1 dans l'URL) -->
+  <script>
+    (async function() {
+      // Vérifier si on doit lancer l'import automatiquement
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('autoimport') === '1') {
+        console.log('🚀 Démarrage import QLC+ automatique...');
+        
+        // Attendre que window.dmxApp soit disponible
+        let retries = 0;
+        while (!window.dmxApp && retries < 100) {
+          await new Promise(r => setTimeout(r, 100));
+          retries++;
+        }
+        
+        if (!window.dmxApp) {
+          console.error('❌ window.dmxApp non disponible après 10 secondes');
+          return;
+        }
+        
+        console.log('✅ window.dmxApp disponible, lancement import...');
+        
+        try {
+          await window.dmxApp.importQLCFromLittleFS('test_import_small.qxw');
+          console.log('✅ Import terminé avec succès!');
+          // Retirer le paramètre de l'URL pour éviter de relancer à chaque rechargement
+          const newUrl = window.location.pathname;
+          window.history.replaceState({}, '', newUrl);
+        } catch (error) {
+          console.error('❌ Erreur lors de l\'import:', error);
+        }
+      }
+    })();
+  </script>
+
+</body>
+</html>
+

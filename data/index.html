@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoulpyLights - Chargement...</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .logo {
+            max-width: 300px;
+            width: 90vw;
+            min-height: 150px; 
+            height: 150px;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5));
+            opacity: 1;
+            animation: slideUp 0.8s ease;
+            display: block;
+            order: 1;
+        }
+        
+        .logo.hidden {
+            display: none;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .loading-bar-container {
+            width: 300px;
+            max-width: 90vw;
+            height: 4px;
+            background: #222;
+            border-radius: 2px;
+            overflow: hidden;
+            opacity: 1;
+            order: 2;
+        }
+
+        .loading-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s;
+            animation: loading 2s ease-in-out infinite;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .version {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            color: #495670;
+            font-size: 0.85rem;
+            opacity: 0;
+            animation: fadeIn 1s ease 1s forwards;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- L'image : en preview, charger local directement -->
+        <img id="logo" class="logo" alt="" src="logo.webp" />
+        <div class="loading-bar-container">
+            <div class="loading-bar" id="loadingBar"></div>
+        </div>
+    </div>
+    
+    <div class="version">PoulpyLights v3.0</div>
+    
+    <script>
+        (function() {
+            // Configuration
+            const index_isAPMode = window.location.hostname === '192.168.4.1' || 
+                                 (!navigator.onLine && window.location.hostname !== 'poulpylights.local');
+            const index_USE_LOCAL_FILES = localStorage.getItem('useLocalFiles') === 'true' || index_isAPMode;
+            const index_STATIC_SERVER = 'https://poulpylights.gaetanstreel.com/data';
+            
+            // Gérer le logo : NE PAS changer le src si on est en preview (déjà défini dans HTML)
+            const logoImg = document.getElementById('logo');
+            const isPreview = window.location.protocol === 'file:';
+            
+            // Seulement modifier le src si on n'est PAS en preview
+            if (!isPreview) {
+                if (window.location.hostname === '192.168.4.1') {
+                    // En AP mode, utiliser le chemin absolu local
+                    logoImg.src = '/logo.webp';
+                } else {
+                    // En production, essayer le serveur distant d'abord
+                    logoImg.src = `${index_STATIC_SERVER}/logo.webp`;
+                    // Fallback vers local si le serveur distant échoue
+                    logoImg.onerror = function() {
+                        if (!this.src.includes('/logo.webp')) {
+                            this.src = '/logo.webp';
+                        }
+                    };
+                }
+            }
+            // En preview, on ne touche à rien - le src="logo.webp" dans le HTML suffit
+            
+            // Simuler la progression
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 90) progress = 90; // Ne pas aller à 100% avant le chargement réel
+                document.getElementById('loadingBar').style.width = progress + '%';
+            }, 200);
+            
+            // Charger la console depuis le serveur distant
+            const consoleUrl = index_USE_LOCAL_FILES ? '/dmx-console.html' : `${index_STATIC_SERVER}/dmx-console.html`;
+            
+            fetch(consoleUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Erreur de chargement');
+                    }
+                    return response.text();
+                })
+                .then(html => {
+                    // Arrêter l'animation de progression
+                    clearInterval(progressInterval);
+                    document.getElementById('loadingBar').style.width = '100%';
+                    
+                    // Attendre un court instant pour que la barre atteigne 100%
+                    setTimeout(() => {
+                        // Masquer l'écran de chargement avec une transition
+                        const container = document.querySelector('.container');
+                        const version = document.querySelector('.version');
+                        if (container) {
+                            container.style.opacity = '0';
+                            container.style.transition = 'opacity 0.3s ease';
+                        }
+                        if (version) {
+                            version.style.opacity = '0';
+                        }
+                        
+                        // Attendre la fin de la transition avant de remplacer le body
+                        setTimeout(() => {
+                            // Définir les variables globales nécessaires pour dmx-console.html
+                            window.isAPMode = index_isAPMode;
+                            window.USE_LOCAL_FILES = index_USE_LOCAL_FILES;
+                            window.STATIC_SERVER = index_STATIC_SERVER;
+                            
+                            // Parser le HTML de la console
+                            const parser = new DOMParser();
+                            const doc = parser.parseFromString(html, 'text/html');
+                            
+                            // Remplacer le head (métadonnées, styles, etc.)
+                            const newHead = doc.head;
+                            Array.from(newHead.children).forEach(child => {
+                                const tagName = child.tagName.toLowerCase();
+                                if (tagName === 'script') {
+                                    // Pour les scripts, il faut les réexécuter
+                                    const src = child.getAttribute('src') || '';
+                                    const existing = document.head.querySelector(`script[src="${src}"]`);
+                                    if (!existing && src) {
+                                        // Script externe : créer un nouveau script
+                                        const newScript = document.createElement('script');
+                                        newScript.src = src;
+                                        newScript.type = child.getAttribute('type') || 'text/javascript';
+                                        document.head.appendChild(newScript);
+                                    } else if (!existing && child.textContent) {
+                                        // Script inline : exécuter le contenu
+                                        const newScript = document.createElement('script');
+                                        newScript.type = child.getAttribute('type') || 'text/javascript';
+                                        newScript.textContent = child.textContent;
+                                        document.head.appendChild(newScript);
+                                    }
+                                } else if (tagName === 'style' || tagName === 'link') {
+                                    // Éviter de dupliquer les éléments déjà présents
+                                    const href = child.getAttribute('href') || '';
+                                    const existing = document.head.querySelector(
+                                        `${tagName}[href="${href}"]`
+                                    );
+                                    if (!existing) {
+                                        document.head.appendChild(child.cloneNode(true));
+                                    }
+                                } else {
+                                    document.head.appendChild(child.cloneNode(true));
+                                }
+                            });
+                            
+                            // Remplacer le body
+                            const newBody = doc.body;
+                            document.body.innerHTML = newBody.innerHTML;
+                            
+                            // Réexécuter les scripts de la console (ceux dans le body)
+                            const scripts = doc.body.querySelectorAll('script');
+                            scripts.forEach(oldScript => {
+                                const newScript = document.createElement('script');
+                                Array.from(oldScript.attributes).forEach(attr => {
+                                    newScript.setAttribute(attr.name, attr.value);
+                                });
+                                newScript.textContent = oldScript.textContent;
+                                document.body.appendChild(newScript);
+                            });
+                        }, 300); // Attendre la fin de la transition
+                    }, 200);
+                })
+                .catch(error => {
+                    console.error('Erreur chargement console depuis serveur distant:', error);
+                    // Fallback vers ESP32
+                    clearInterval(progressInterval);
+                    document.getElementById('loadingBar').style.width = '100%';
+                    window.location.href = '/dmx-console.html';
+                });
+        })();
+    </script>
+</body>
+</html>

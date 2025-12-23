@@ -1,0 +1,559 @@
+/* ========================================
+   CSS pour l'éditeur de canevas Custom Desk
+   ======================================== */
+
+/* Overlay plein écran pour l'éditeur */
+.canvas-editor-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.95);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.canvas-editor-header {
+  padding: 15px 20px;
+  background: #1a1a1a;
+  border-bottom: 2px solid #2a2a2a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.canvas-editor-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #667eea;
+}
+
+.canvas-editor-close-btn {
+  padding: 8px 16px;
+  background: #ff5252;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.canvas-editor-close-btn:hover {
+  background: #ff1744;
+  transform: translateY(-1px);
+}
+
+.canvas-editor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 15px;
+  background: #1a1a1a;
+  border-bottom: 1px solid #2a2a2a;
+  flex-shrink: 0;
+}
+
+.canvas-editor-toolbar-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.canvas-editor-btn {
+  padding: 8px 16px;
+  background: #333;
+  color: #fff;
+  border: 1px solid #444;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.canvas-editor-btn:hover:not(:disabled) {
+  background: #667eea;
+  border-color: #667eea;
+}
+
+.canvas-editor-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.canvas-editor-btn.active {
+  background: #667eea;
+  border-color: #667eea;
+}
+
+.canvas-editor-dimensions-info {
+  color: #888;
+  font-size: 13px;
+}
+
+.canvas-editor-dimensions-info span {
+  color: #667eea;
+  font-weight: 600;
+}
+
+.canvas-editor-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: auto;
+}
+
+.canvas-editor-canvas-wrapper {
+  position: relative;
+  margin: 0 auto;
+}
+
+.canvas-editor-canvas {
+  position: relative;
+  background: #1a1a1a;
+  border: 2px solid #2a2a2a;
+  border-radius: 8px;
+  overflow: hidden;
+  background-image: 
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 9px,
+      rgba(255, 255, 255, 0.05) 9px,
+      rgba(255, 255, 255, 0.05) 10px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 9px,
+      rgba(255, 255, 255, 0.05) 9px,
+      rgba(255, 255, 255, 0.05) 10px
+    );
+}
+
+/* Fixture Group */
+.canvas-editor-canvas .fixture-group {
+  position: absolute;
+  background: #222;
+  border: none;
+  border-radius: 8px;
+  padding: 4px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  cursor: move;
+  user-select: none;
+  /* Contour pointillé pour montrer la zone alignée sur la grille */
+  outline: 1px dashed rgba(102, 126, 234, 0.6);
+  outline-offset: -1px;
+}
+
+.canvas-editor-canvas .fixture-group.dragging {
+  opacity: 0.8;
+  z-index: 1000;
+}
+
+.canvas-editor-canvas .fixture-group.selected {
+  outline: 2px solid #00ffff !important;
+  outline-offset: -2px !important;
+  box-shadow: 0 0 0 2px rgba(0, 255, 255, 0.3) !important;
+}
+
+.canvas-editor-canvas .fixture-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #333;
+  flex-shrink: 0;
+}
+
+.canvas-editor-canvas .fixture-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #667eea;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  max-width: 100%;
+  transition: font-size 0.1s ease;
+}
+
+.canvas-editor-canvas .fixture-header > div {
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Faders Row */
+.canvas-editor-canvas .faders-row {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.canvas-editor-canvas .fader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.canvas-editor-canvas .fader-value {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 2px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #ffa726;
+  min-width: 40px;
+  flex-shrink: 0;
+}
+
+.canvas-editor-canvas .fader.color-red .fader-value {
+  color: #ff5252;
+}
+
+.canvas-editor-canvas .fader.color-green .fader-value {
+  color: #4caf50;
+}
+
+.canvas-editor-canvas .fader.color-blue .fader-value {
+  color: #2196f3;
+}
+
+.canvas-editor-canvas .fader.color-cyan .fader-value {
+  color: #00bcd4;
+}
+
+.canvas-editor-canvas .fader-track-container {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  margin: 1px 0;
+  padding: 0 2px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.canvas-editor-canvas .fader-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #1a1a1a;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #2a2a2a;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.canvas-editor-canvas .fader-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background: linear-gradient(to top, #ffa726, #ffb74d);
+}
+
+.canvas-editor-canvas .fader.color-red .fader-fill {
+  background: linear-gradient(to top, #ff5252, #ff7b7b);
+}
+
+.canvas-editor-canvas .fader.color-green .fader-fill {
+  background: linear-gradient(to top, #4caf50, #6fbf73);
+}
+
+.canvas-editor-canvas .fader.color-blue .fader-fill {
+  background: linear-gradient(to top, #2196f3, #4dabf5);
+}
+
+.canvas-editor-canvas .fader.color-cyan .fader-fill {
+  background: linear-gradient(to top, #00bcd4, #4dd0e1);
+}
+
+.canvas-editor-canvas .fader-thumb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 50%;
+  height: 3px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8), 0 1px 3px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* Conteneur pour le mode compact RGB */
+.canvas-editor-canvas .rgb-compact-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.canvas-editor-canvas .rgb-compact-container .fader {
+  flex: 1;
+  min-height: 30px;
+}
+
+.canvas-editor-canvas .rgb-compact-container .fader .fader-track-container {
+  min-height: 30px;
+}
+
+/* Colorpicker pour fixtures RGB */
+.canvas-editor-canvas .colorpicker-container {
+  width: 100%;
+  padding: 0 2px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.canvas-editor-canvas .colorpicker-input {
+  width: 100%;
+  height: 24px;
+  min-height: 20px;
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  background: #1a1a1a;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* Scene Button */
+.canvas-editor-canvas .scene-button {
+  position: absolute;
+  background: linear-gradient(135deg, #3a3a3a 0%, #2a2a2a 100%);
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  cursor: move;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 40px;
+  justify-content: center;
+  align-items: center;
+  border: none;
+  z-index: 10;
+  box-sizing: border-box;
+  user-select: none;
+  /* Contour pointillé pour montrer la zone alignée sur la grille */
+  outline: 1px dashed rgba(102, 126, 234, 0.6);
+  outline-offset: -1px;
+}
+
+.canvas-editor-canvas .scene-button.dragging {
+  opacity: 0.8;
+  z-index: 1000;
+}
+
+.canvas-editor-canvas .scene-button.selected {
+  outline: 2px solid #00ffff !important;
+  outline-offset: -2px !important;
+  box-shadow: 0 0 0 2px rgba(0, 255, 255, 0.3) !important;
+}
+
+.canvas-editor-canvas .scene-name {
+  font-weight: 700;
+  font-size: 12px;
+  text-align: center;
+  color: #fff;
+  transition: font-size 0.2s ease;
+  pointer-events: none;
+}
+
+/* Sequence Button */
+.canvas-editor-canvas .sequence-button {
+  position: absolute;
+  background: linear-gradient(135deg, #2a5a2a 0%, #1a3a1a 100%);
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  cursor: move;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 40px;
+  justify-content: center;
+  align-items: center;
+  border: none;
+  z-index: 10;
+  box-sizing: border-box;
+  user-select: none;
+  /* Contour pointillé pour montrer la zone alignée sur la grille */
+  outline: 1px dashed rgba(102, 126, 234, 0.6);
+  outline-offset: -1px;
+}
+
+.canvas-editor-canvas .sequence-button.dragging {
+  opacity: 0.8;
+  z-index: 1000;
+}
+
+.canvas-editor-canvas .sequence-button.selected {
+  outline: 2px solid #00ffff !important;
+  outline-offset: -2px !important;
+  box-shadow: 0 0 0 2px rgba(0, 255, 255, 0.3) !important;
+}
+
+.canvas-editor-canvas .sequence-name {
+  font-weight: 700;
+  font-size: 12px;
+  text-align: center;
+  color: #fff;
+  transition: font-size 0.2s ease;
+  pointer-events: none;
+}
+
+/* Set Button */
+.canvas-editor-canvas .set-button {
+  position: absolute;
+  background: linear-gradient(135deg, #5a3a2a 0%, #3a2a1a 100%);
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  cursor: move;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 40px;
+  justify-content: center;
+  align-items: center;
+  border: none;
+  z-index: 10;
+  box-sizing: border-box;
+  user-select: none;
+  /* Contour pointillé pour montrer la zone alignée sur la grille */
+  outline: 1px dashed rgba(102, 126, 234, 0.6);
+  outline-offset: -1px;
+}
+
+.canvas-editor-canvas .set-button.dragging {
+  opacity: 0.8;
+  z-index: 1000;
+}
+
+.canvas-editor-canvas .set-button.selected {
+  outline: 2px solid #00ffff !important;
+  outline-offset: -2px !important;
+  box-shadow: 0 0 0 2px rgba(0, 255, 255, 0.3) !important;
+}
+
+.canvas-editor-canvas .set-name {
+  font-weight: 700;
+  font-size: 12px;
+  text-align: center;
+  color: #fff;
+  transition: font-size 0.2s ease;
+  pointer-events: none;
+}
+
+/* Resize Handles */
+.canvas-editor-canvas .resize-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #00ffff;
+  border: 1px solid #fff;
+  z-index: 1001;
+  display: block;
+}
+
+.canvas-editor-canvas .resize-handle.nw {
+  top: -5px;
+  left: -5px;
+  cursor: nwse-resize;
+}
+
+.canvas-editor-canvas .resize-handle.ne {
+  top: -5px;
+  right: -5px;
+  cursor: nesw-resize;
+}
+
+.canvas-editor-canvas .resize-handle.sw {
+  bottom: -5px;
+  left: -5px;
+  cursor: nesw-resize;
+}
+
+.canvas-editor-canvas .resize-handle.se {
+  bottom: -5px;
+  right: -5px;
+  cursor: nwse-resize;
+}
+
+.canvas-editor-canvas .resize-handle.resizing {
+  background: #ff00ff;
+}
+
+/* Toolbar d'alignement */
+.canvas-editor-alignment-toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  background: #252525;
+  border-radius: 6px;
+  border: 1px solid #333;
+}
+
+.canvas-editor-alignment-toolbar.hidden {
+  display: none;
+}
+
+.canvas-editor-alignment-btn {
+  padding: 6px 12px;
+  background: #333;
+  color: #fff;
+  border: 1px solid #444;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+
+.canvas-editor-alignment-btn:hover:not(:disabled) {
+  background: #667eea;
+  border-color: #667eea;
+}
+
+.canvas-editor-alignment-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.canvas-editor-selection-count {
+  color: #888;
+  font-size: 12px;
+  margin-left: 8px;
+}
+

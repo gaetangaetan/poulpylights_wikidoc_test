@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Configuration - PoulpyLights</title>
+  
+  <!-- Charger les CSS depuis l'ESP32 uniquement -->
+  <link rel="stylesheet" href="/css/dmx-app.css">
+  <link rel="stylesheet" href="/css/dmx-modals.css">
+  
+  <style>
+    /* Styles pour la page de configuration - basés sur le modal */
+    body {
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      color: #e0e0e0;
+    }
+
+    .config-page-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .config-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .config-header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+
+    .btn-back {
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      color: #e0e0e0;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateX(-2px);
+    }
+
+    .config-content {
+      background: linear-gradient(145deg, #1f1f2e 0%, #252538 100%);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5),
+                  0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+
+    .config-body {
+      padding: 0;
+      overflow-y: visible;
+    }
+
+    .config-body::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .config-body::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+    }
+
+    .config-body::-webkit-scrollbar-thumb {
+      background: rgba(102, 126, 234, 0.5);
+      border-radius: 4px;
+    }
+
+    .config-body::-webkit-scrollbar-thumb:hover {
+      background: rgba(102, 126, 234, 0.7);
+    }
+
+    .config-section {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .config-section:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(102, 126, 234, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+    }
+
+    .section-header h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      margin: 0;
+    }
+
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+    }
+
+    .toggle-container:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .toggle-label-text {
+      font-size: 15px;
+      color: #e0e0e0;
+      font-weight: 500;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 52px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch::before {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      top: 3px;
+      left: 3px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .config-section input[type="checkbox"]:checked + .toggle-switch {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .config-section input[type="checkbox"]:checked + .toggle-switch::before {
+      transform: translateX(24px);
+    }
+
+    .config-section input[type="checkbox"] {
+      display: none;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .radio-option {
+      flex: 1;
+      position: relative;
+    }
+
+    .radio-option input[type="radio"] {
+      display: none;
+    }
+
+    .radio-option label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+      font-weight: 500;
+      color: #b0b0b0;
+    }
+
+    .radio-option input[type="radio"]:checked + label {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+      border-color: #667eea;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .config-row {
+      margin-top: 12px;
+    }
+
+    .config-row label {
+      display: block;
+      color: #e0e0e0;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .config-row input[type="range"] {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .debug-levels {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .debug-level-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      transition: all 0.2s;
+    }
+
+    .debug-level-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .debug-level-name {
+      font-size: 14px;
+      color: #d0d0d0;
+    }
+
+    .debug-level-desc {
+      font-size: 12px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .debug-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      color: #e0e0e0;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary.success {
+      background: rgba(76, 175, 80, 0.2);
+      border-color: rgba(76, 175, 80, 0.4);
+      color: #4CAF50;
+    }
+
+    .btn-secondary.success:hover {
+      background: rgba(76, 175, 80, 0.3);
+    }
+
+    .info-text {
+      font-size: 13px;
+      color: #888;
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    .version-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .version-item {
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .version-label {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    .version-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #667eea;
+    }
+
+    .version-date {
+      font-size: 0.95rem;
+      color: #a0a8c0;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px 24px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+      margin-bottom: 12px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-outline {
+      width: 100%;
+      padding: 14px 24px;
+      background: transparent;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      color: #e0e0e0;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-outline:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .version-selector {
+      margin-top: 20px;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .version-selector select {
+      width: 100%;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      color: #e0e0e0;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .version-selector select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .offset-control {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .offset-control input[type="range"] {
+      flex: 1;
+    }
+
+    .offset-control input[type="number"] {
+      width: 90px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    .offset-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .offset-status {
+      font-size: 0.85rem;
+      color: #a0a8c0;
+    }
+
+    @media (max-width: 600px) {
+      .config-page-container {
+        padding: 10px;
+      }
+
+      .config-content {
+        padding: 20px;
+      }
+
+      .radio-group {
+        flex-direction: column;
+      }
+
+      .version-info {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="config-page-container">
+    <div class="config-header">
+      <h1>⚙️ Configuration</h1>
+      <a href="/dmx-console" class="btn-back">← Retour à la console</a>
+    </div>
+    
+    <div class="config-content">
+      <div class="config-body">
+        <!-- Section Affichage RGB -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🎨</div>
+            <h3>Affichage RGB</h3>
+          </div>
+          <div class="radio-group">
+            <div class="radio-option">
+              <input type="radio" name="rgb-display-mode" value="full" id="rgb-mode-full" onchange="window.dmxApp.setRgbDisplayMode('full')">
+              <label for="rgb-mode-full">Complet</label>
+            </div>
+            <div class="radio-option">
+              <input type="radio" name="rgb-display-mode" value="compact" id="rgb-mode-compact" onchange="window.dmxApp.setRgbDisplayMode('compact')">
+              <label for="rgb-mode-compact">Réduit</label>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Section Animation des faders -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🎬</div>
+            <h3>Animation des faders</h3>
+          </div>
+          <div class="config-row">
+            <label for="fader-animation-rate">
+              Fréquence de rafraîchissement :
+              <span id="fader-animation-rate-value">10</span> Hz
+            </label>
+            <input type="range" id="fader-animation-rate" min="1" max="25" value="10" step="1"
+                   oninput="document.getElementById('fader-animation-rate-value').textContent = this.value;"
+                   onchange="window.dmxApp.setFaderAnimationRate(parseInt(this.value))"
+                   style="width: 100%; margin-top: 8px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-top: 4px;">
+              <span>1 Hz</span>
+              <span>25 Hz</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Section Debug JavaScript -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🐛</div>
+            <h3>Debug JavaScript</h3>
+          </div>
+          
+          <div class="toggle-container">
+            <label class="toggle-label">
+              <input type="checkbox" id="debug-enabled" onchange="window.dmxApp.toggleDebugEnabled(this.checked)">
+              <div class="toggle-switch"></div>
+              <span class="toggle-label-text">Activer le debug</span>
+            </label>
+          </div>
+          
+          <div id="debug-levels" style="display: none;" class="debug-levels">
+            <div class="debug-level-item">
+              <div>
+                <div class="debug-level-name">ℹ️ Info</div>
+                <div class="debug-level-desc">Initialisation, sauvegarde, etc.</div>
+              </div>
+              <label class="toggle-label" style="flex: 0;">
+                <input type="checkbox" id="debug-level-info" onchange="window.dmxApp.setDebugLevel('info', this.checked)">
+                <div class="toggle-switch"></div>
+              </label>
+            </div>
+            
+            <div class="debug-level-item">
+              <div>
+                <div class="debug-level-name">🎹 MIDI</div>
+                <div class="debug-level-desc">Messages CC, Notes, etc.</div>
+              </div>
+              <label class="toggle-label" style="flex: 0;">
+                <input type="checkbox" id="debug-level-midi" onchange="window.dmxApp.setDebugLevel('midi', this.checked)">
+                <div class="toggle-switch"></div>
+              </label>
+            </div>
+            
+            <div class="debug-level-item">
+              <div>
+                <div class="debug-level-name">💡 DMX</div>
+                <div class="debug-level-desc">Mises à jour de canaux</div>
+              </div>
+              <label class="toggle-label" style="flex: 0;">
+                <input type="checkbox" id="debug-level-dmx" onchange="window.dmxApp.setDebugLevel('dmx', this.checked)">
+                <div class="toggle-switch"></div>
+              </label>
+            </div>
+            
+            <div class="debug-level-item">
+              <div>
+                <div class="debug-level-name">🔄 Render</div>
+                <div class="debug-level-desc">Rendu des fixtures/scènes</div>
+              </div>
+              <label class="toggle-label" style="flex: 0;">
+                <input type="checkbox" id="debug-level-render" onchange="window.dmxApp.setDebugLevel('render', this.checked)">
+                <div class="toggle-switch"></div>
+              </label>
+            </div>
+            
+            <div class="debug-level-item">
+              <div>
+                <div class="debug-level-name">🔍 Verbose</div>
+                <div class="debug-level-desc">Détails internes</div>
+              </div>
+              <label class="toggle-label" style="flex: 0;">
+                <input type="checkbox" id="debug-level-verbose" onchange="window.dmxApp.setDebugLevel('verbose', this.checked)">
+                <div class="toggle-switch"></div>
+              </label>
+            </div>
+            
+            <div class="debug-actions">
+              <button class="btn-secondary success" onclick="window.dmxApp.setAllDebugLevels(true)">Tout activer</button>
+              <button class="btn-secondary" onclick="window.dmxApp.setAllDebugLevels(false)">Tout désactiver</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🎚️</div>
+            <h3>Adresse de départ pour ESP-NOW</h3>
+          </div>
+          <p class="info-text">Définit le premier canal DMX utilisé pour contrôler les appareils connectés via ESP-NOW. Cette valeur correspond donc à l'adresse de LED MODE.</p>
+          <div class="offset-control">
+            <input type="range" id="dmx-offset-slider" min="1" max="512" value="1" oninput="window.dmxApp.syncDMXAddressInputs(this.value)">
+            <input type="number" id="dmx-offset-input" min="1" max="512" value="1" oninput="window.dmxApp.syncDMXAddressInputs(this.value)">
+          </div>
+          <div class="offset-actions">
+            <button class="btn-primary" onclick="window.dmxApp.saveDMXOffset()">✅ Appliquer l'adresse</button>
+            <span class="offset-status" id="dmx-offset-status">Chargement...</span>
+          </div>
+        </div>
+        
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">📡</div>
+            <h3>Canal WIFI</h3>
+          </div>
+          <p class="info-text">Canal WiFi actuel utilisé pour la communication ESP-NOW.</p>
+          <div class="offset-actions">
+            <div style="margin-bottom: 10px;">
+              <span style="font-weight: bold;">Canal actuel : </span>
+              <span id="wifi-channel-display">Chargement...</span>
+            </div>
+            <button class="btn-primary" onclick="window.dmxApp.broadcastChannel()">📡 Diffusion du canal</button>
+            <span class="offset-status" id="wifi-channel-status"></span>
+          </div>
+        </div>
+        
+        <!-- Section Serial Debug -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">📡</div>
+            <h3>Debug Serial (Firmware)</h3>
+          </div>
+          <p class="info-text">Contrôle les messages de debug envoyés sur le port Serial de l'ESP32. Les messages d'erreur critiques restent toujours visibles.</p>
+          <div class="toggle-container" style="margin-top: 16px;">
+            <label class="toggle-label">
+              <input type="checkbox" id="serial-debug-enabled" onchange="window.dmxApp.setSerialDebugState(this.checked)">
+              <div class="toggle-switch"></div>
+              <span class="toggle-label-text">Activer les messages Serial debug</span>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Section Color Feedback APC Mini MK2 -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🎹</div>
+            <h3>Color Feedback APC Mini MK2</h3>
+          </div>
+          <p class="info-text">Active le feedback visuel des couleurs sur les pads de l'APC Mini MK2. Les pads s'allumeront avec la couleur des scènes/séquences auxquelles ils sont assignés.</p>
+          <div class="toggle-container" style="margin-top: 16px;">
+            <label class="toggle-label">
+              <input type="checkbox" id="apc-mini-mk2-color-feedback" onchange="window.dmxApp.setApcMiniMk2ColorFeedback(this.checked)">
+              <div class="toggle-switch"></div>
+              <span class="toggle-label-text">Activer le color feedback</span>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Section Source des fichiers statiques -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🌐</div>
+            <h3>Source des fichiers</h3>
+          </div>
+          <p class="info-text">Par défaut, les fichiers CSS et JavaScript sont chargés depuis le serveur externe pour un chargement plus rapide. Activez cette option pour forcer l'utilisation des fichiers locaux sur l'ESP32 (utile pour les anciennes versions de firmware).</p>
+          <div class="toggle-container" style="margin-top: 16px;">
+            <label class="toggle-label">
+              <input type="checkbox" id="use-local-files" onchange="window.dmxApp.toggleLocalFiles(this.checked)">
+              <div class="toggle-switch"></div>
+              <span class="toggle-label-text">Utiliser fichiers locaux (ESP32)</span>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Section About -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">ℹ️</div>
+            <h3>À propos</h3>
+          </div>
+          <div class="version-info">
+            <div class="version-item">
+              <div class="version-label">Version Firmware</div>
+              <div class="version-value" id="config-fw-version">Chargement...</div>
+              <div class="version-date" id="config-fw-date">Chargement...</div>
+            </div>
+            <div class="version-item">
+              <div class="version-label">Version LittleFS</div>
+              <div class="version-value" id="config-fs-version">Chargement...</div>
+              <div class="version-date" id="config-fs-date">Chargement...</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Section Mise à jour firmware -->
+        <div class="config-section">
+          <div class="section-header">
+            <div class="section-icon">🚀</div>
+            <h3>Mise à jour firmware</h3>
+          </div>
+          <p class="info-text">Mettre à jour le firmware et le système de fichiers de l'ESP32.</p>
+          
+          <button class="btn-primary" onclick="window.dmxApp.updateToLatest()">
+            🚀 Mettre à jour vers la dernière version
+          </button>
+          
+          <button class="btn-outline" id="btn-show-version-selector-config" onclick="window.dmxApp.showVersionSelector('config')">
+            📋 Choisir une version spécifique
+          </button>
+          
+          <!-- Section de sélection de version (cachée par défaut) -->
+          <div id="version-selector-section-config" style="display: none;" class="version-selector">
+            <label for="ota-version-select-config" style="display: block; margin-bottom: 8px; font-weight: 500; color: #d0d0d0;">
+              Sélectionner une version:
+            </label>
+            <select id="ota-version-select-config">
+              <option value="">Chargement des versions...</option>
+            </select>
+            <button class="btn-primary" onclick="window.dmxApp.startOTAUpdate()" style="margin-bottom: 0;">
+              Installer cette version
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charger les scripts nécessaires depuis l'ESP32 uniquement -->
+  <!-- Charger scenes-page.js d'abord (sans type="module" car il expose ScenesPageManager globalement) -->
+  <script src="/js/scenes-page.js"></script>
+  <!-- Puis charger app.js comme module ES6 -->
+  <script type="module" src="/js/app.js"></script>
+  
+  <script>
+    // Initialiser la page après le chargement de l'application
+    window.addEventListener('load', async function() {
+      // Attendre que window.dmxApp soit disponible
+      let retries = 0;
+      while (!window.dmxApp && retries < 100) {
+        await new Promise(r => setTimeout(r, 100));
+        retries++;
+      }
+      
+      if (!window.dmxApp) {
+        console.error('❌ window.dmxApp non disponible après 10 secondes');
+        return;
+      }
+      
+      // Initialiser les valeurs de la page
+      window.dmxApp.updateConfigModalValues();
+      
+      // Charger les versions
+      try {
+        const response = await fetch('/api/version');
+        if (response.ok) {
+          const data = await response.json();
+          const fwVersionEl = document.getElementById('config-fw-version');
+          const fsVersionEl = document.getElementById('config-fs-version');
+          if (fwVersionEl) fwVersionEl.textContent = data.firmware || 'N/A';
+          if (fsVersionEl) fsVersionEl.textContent = data.littlefs || 'N/A';
+          window.dmxApp.updateVersionDates(data.firmware, data.littlefs);
+        }
+      } catch (error) {
+        console.error('Erreur chargement versions:', error);
+      }
+      
+      // Gérer l'affichage des niveaux de debug
+      const debugEnabled = document.getElementById('debug-enabled');
+      const debugLevels = document.getElementById('debug-levels');
+      if (debugEnabled && debugLevels) {
+        debugEnabled.addEventListener('change', function() {
+          debugLevels.style.display = this.checked ? 'block' : 'none';
+        });
+        // Initialiser l'état
+        debugLevels.style.display = debugEnabled.checked ? 'block' : 'none';
+      }
+    });
+  </script>
+</body>
+</html>
+

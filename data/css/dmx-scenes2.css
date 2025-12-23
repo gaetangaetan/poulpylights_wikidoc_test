@@ -1,0 +1,1491 @@
+/* ========================================
+   PAGE SCENES - NOUVELLE ARCHITECTURE
+   ======================================== */
+
+/* Vue principale */
+.scenes-matrix-view {
+  display: none;
+  flex-direction: column;
+  min-height: 100%; /* Permet l'expansion au-delà de la hauteur de l'écran */
+  width: 100%;
+  background: #0a0a0a;
+  overflow-y: auto; /* Permet le scroll si le contenu dépasse */
+  overflow-x: hidden;
+}
+
+.scenes-matrix-view.active {
+  display: flex;
+}
+
+/* Onglets de navigation */
+.scenes-tabs {
+  display: flex;
+  gap: 0;
+  padding: 0;
+  background: #1a1a1a;
+  border-bottom: 2px solid #333;
+  flex-shrink: 0;
+}
+
+.scenes-tab {
+  flex: 1;
+  padding: 16px 24px;
+  background: #1a1a1a;
+  border: none;
+  border-right: 1px solid #333;
+  color: #888;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.scenes-tab:last-child {
+  border-right: none;
+}
+
+.scenes-tab:hover {
+  background: #222;
+  color: #aaa;
+}
+
+.scenes-tab.active {
+  background: #667eea;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.scenes-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #667eea;
+}
+
+/* Conteneur split gauche/droite */
+.scenes-split-container {
+  display: flex;
+  flex: 1;
+  min-height: 0; /* Permet aux enfants flex de scroller */
+  overflow: visible; /* Permet le scroll des enfants */
+}
+
+/* Panneaux gauche et droit */
+.scenes-left-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.scenes-right-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Liste de sélection (gauche) */
+.scenes-selector {
+  width: 280px;
+  min-width: 240px;
+  max-width: 400px;
+  background: #151515;
+  border-right: 2px solid #333;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1;
+}
+
+.scenes-selector-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Items de la liste */
+.scenes-selector-item {
+  padding: 4px 18px; /* Réduit de 7px à 4px */
+  cursor: pointer;
+  border-bottom: 1px solid #222;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  user-select: none;
+  position: relative;
+}
+
+.scenes-selector-item:hover {
+  background: #1a1a1a;
+}
+
+.scenes-selector-item.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 4px 0 0 #fff;
+}
+
+.scenes-selector-item.multi-selected {
+  background: rgba(102, 126, 234, 0.12);
+  border: 1px solid rgba(102, 126, 234, 0.35);
+}
+
+.scenes-selector-item.multi-selected .scenes-selector-item-color {
+  border-color: rgba(102, 126, 234, 0.8);
+}
+
+.scenes-selector-item-color {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  border: 2px solid #444;
+  transition: border-color 0.2s ease;
+}
+
+.scenes-selector-item.active .scenes-selector-item-color {
+  border-color: #fff;
+}
+
+.scenes-selector-item-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+/* Badge pour les scènes editables (triangle dans le coin supérieur droit) */
+.scene-editable-badge {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 8px solid #fff; /* Blanc pour indiquer "editable" */
+  transform: rotate(0deg);
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.scenes-selector-item.active .scene-editable-badge {
+  border-bottom-color: #fff; /* Blanc quand la scène est active */
+  opacity: 1;
+}
+
+.scenes-selector-item-info {
+  font-size: 11px;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.scenes-selector-item.active .scenes-selector-item-info {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Bouton "+" pour créer un nouvel élément */
+.scenes-selector-item-add {
+  border: 2px dashed #555;
+  border-radius: 8px;
+  margin: 8px 12px;
+  padding: 12px 18px;
+  background: #1a1a1a;
+  color: #888;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.scenes-selector-item-add:hover {
+  border-color: #667eea;
+  background: #222;
+  color: #667eea;
+  transform: translateY(-1px);
+}
+
+.scenes-selector-item-add-icon {
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1;
+  color: inherit;
+}
+
+/* Styles pour les dossiers (accordéon) */
+.scenes-folder-header {
+  padding: 12px 18px;
+  cursor: pointer;
+  border-bottom: 1px solid #222;
+  background: #1a1a1a;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+  transition: background 0.2s ease;
+  font-weight: 600;
+  color: #aaa;
+}
+
+.scenes-folder-header:hover {
+  background: #222;
+}
+
+.scenes-folder-header.open {
+  background: #252525;
+  color: #ddd;
+}
+
+/* Icône flèche du dossier */
+.scenes-folder-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+  font-size: 12px;
+  color: #667eea;
+  flex-shrink: 0;
+}
+
+.scenes-folder-header.open .scenes-folder-icon {
+  transform: rotate(90deg);
+}
+
+.scenes-folder-icon::before {
+  content: '▶';
+}
+
+.scenes-folder-header.open .scenes-folder-icon::before {
+  content: '▼';
+}
+
+/* Nom du dossier */
+.scenes-folder-name {
+  flex: 1;
+  font-size: 14px;
+}
+
+/* Compteur de scènes dans le dossier */
+.scenes-folder-count {
+  font-size: 11px;
+  color: #666;
+  background: #333;
+  padding: 2px 8px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.scenes-folder-header.open .scenes-folder-count {
+  background: #444;
+  color: #aaa;
+}
+
+/* Conteneur des scènes du dossier (accordéon) */
+.scenes-folder-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-out;
+  background: #151515;
+}
+
+.scenes-folder-content.open {
+  max-height: 2000px; /* Ajuster selon le nombre max de scènes */
+  transition: max-height 0.3s ease-in;
+}
+
+/* Scène dans un dossier (indentation) */
+.scenes-selector-item-in-folder {
+  padding-left: 48px; /* Indentation pour être sous le dossier */
+}
+
+/* Zone d'édition (droite) */
+.scenes-editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0; /* Permet au flex child de scroller */
+  background: #0a0a0a;
+}
+
+.scenes-editor-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px;
+}
+
+.scene-meta-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 10px;
+}
+
+.scene-meta-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 160px;
+  color: #cbd5f5;
+  font-size: 13px;
+}
+
+.scene-meta-field input[type="text"],
+.scene-meta-field input[type="number"] {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  color: #e8ecff;
+  padding: 6px 10px;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.scene-meta-field input[type="text"]:focus,
+.scene-meta-field input[type="number"]:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+.scene-meta-checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 140px;
+}
+
+.scene-meta-checkbox label {
+  font-size: 14px;
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scene-meta-fadeout-field.disabled {
+  opacity: 0.6;
+}
+
+.scene-meta-fadeout-field.disabled input {
+  cursor: not-allowed;
+}
+
+.scene-meta-actions {
+  margin-left: auto;
+}
+
+.scene-meta-actions button {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border: none;
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.scene-meta-actions button:hover {
+  transform: translateY(-1px);
+  opacity: 0.9;
+}
+
+.scene-meta-actions button:disabled {
+  opacity: 0.45;
+  cursor: progress;
+  transform: none;
+}
+
+.scenes-editor-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #666;
+  font-size: 16px;
+  text-align: center;
+  padding: 40px;
+}
+
+/* ========================================
+   MODE: DECKS & SETS - MATRICE DE BOUTONS
+   ======================================== */
+
+.scenes-editor-toolbar {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #222;
+  margin-bottom: 20px;
+}
+
+.scenes-editor-toolbar button {
+  padding: 10px 20px;
+  border: 2px solid #667eea;
+  border-radius: 8px;
+  background: #1a1a1a;
+  color: #667eea;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.scenes-editor-toolbar button:hover {
+  background: #667eea;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+}
+
+.scenes-editor-toolbar button:active {
+  transform: translateY(0);
+}
+
+.scenes-editor-toolbar button.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-color: #667eea;
+  box-shadow: 0 0 16px rgba(102, 126, 234, 0.4);
+}
+
+.scenes-editor-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: #1a1a1a;
+  color: #444;
+  border-color: #333;
+  transform: none;
+  box-shadow: none;
+}
+
+.scenes-links-toolbar {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.scene-link-button {
+  position: relative;
+  min-width: 50px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 2px solid var(--link-color, #ff6b6b);
+  background: transparent;
+  color: var(--link-color, #ff6b6b);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.scene-link-button:hover {
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateY(-2px);
+}
+
+/* Bouton inactif : contour coloré (pas de fond) */
+.scene-link-button:not(.active) {
+  background: transparent !important;
+  border-color: var(--link-color, #ff6b6b) !important;
+  color: var(--link-color, #ff6b6b) !important;
+}
+
+/* Le bouton actif doit avoir la priorité sur .scenes-editor-toolbar button.active */
+.scenes-editor-toolbar .scene-link-button.active {
+  background: var(--link-color, #ff6b6b) !important;
+  border-color: var(--link-color, #ff6b6b) !important;
+  color: #0b0b0b !important;
+  box-shadow: none !important;
+}
+
+.scene-link-button.add {
+  border-style: dashed;
+  border-color: #555;
+  background: transparent;
+  color: #bbb;
+}
+
+.scene-link-button.add:hover {
+  border-color: #888;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* Section d'édition des sets */
+.scenes-set-edit-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: #151515;
+  border: 1px solid #222;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.scenes-set-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.scenes-set-edit-label {
+  min-width: 120px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.scenes-set-edit-name-input {
+  flex: 1;
+  padding: 10px 14px;
+  background: #1a1a1a;
+  border: 2px solid #333;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 14px;
+  transition: border-color 0.2s ease;
+}
+
+.scenes-set-edit-name-input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.scenes-set-edit-color-input {
+  width: 60px;
+  height: 40px;
+  border: 2px solid #333;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.scenes-set-edit-color-input:hover {
+  border-color: #555;
+}
+
+.scenes-set-edit-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #aaa;
+  user-select: none;
+}
+
+.scenes-set-edit-checkbox {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: #667eea;
+}
+
+.scenes-button-cell-color-picker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 10;
+}
+
+/* Matrice de boutons */
+.scenes-buttons-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.scenes-buttons-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scenes-buttons-section-header {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #888;
+  padding: 8px 12px;
+  background: #1a1a1a;
+  border-radius: 6px;
+  border-left: 4px solid currentColor;
+}
+
+.scenes-buttons-section-header.scenes-type {
+  color: #a78bfa;
+  border-left-color: #a78bfa;
+}
+
+.scenes-buttons-section-header.sequences-type {
+  color: #34d399;
+  border-left-color: #34d399;
+}
+
+.scenes-buttons-section-header.sets-type {
+  color: #fbbf24;
+  border-left-color: #fbbf24;
+}
+
+.scenes-buttons-section-header.fixtures-type {
+  color: #60a5fa;
+  border-left-color: #60a5fa;
+}
+
+.scenes-buttons-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-content: flex-start;
+}
+
+.scenes-button-cell {
+  width: 80px;
+  height: 64px;
+  border: 2px solid #333;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  position: relative;
+  background: #1a1a1a;
+}
+
+.scenes-button-cell:hover {
+  border-color: #555;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.scenes-button-cell.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: #667eea;
+  box-shadow: 0 0 16px rgba(102, 126, 234, 0.5);
+}
+
+.scenes-button-cell.active::after {
+  content: '✓';
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.scenes-button-cell-color {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+  margin-bottom: 4px;
+}
+
+.scenes-button-cell-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-bottom: 4px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.scenes-button-cell-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.scenes-button-cell-name-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  flex: 1;
+}
+
+.scenes-button-cell-name {
+  font-size: 10px;
+  color: #e0e0e0;
+  text-align: center;
+  max-width: 100%;
+  line-height: 1.2;
+  word-break: break-word;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+}
+
+.scenes-button-cell.active .scenes-button-cell-name {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* État dragging */
+.scenes-button-cell.dragging {
+  background: rgba(102, 126, 234, 0.3);
+  border-color: #667eea;
+  transform: scale(0.98);
+}
+
+/* ========================================
+   MODE: SCENES - MATRICE COMPACTE FIXTURES/CANAUX
+   ======================================== */
+
+.scenes-fixtures-matrix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 15px;
+}
+
+.scenes-fixtures-matrix.links-mode .scenes-channel-button {
+  cursor: pointer;
+}
+
+/* Paramètre appartenant à un groupe de link */
+.scenes-channel-button.link-member {
+  border-width: 2px;
+  border-color: var(--link-color, #ff6b6b);
+  background: var(--link-color, #ff6b6b);
+  color: #0b0b0b;
+}
+
+.scenes-channel-button.link-member .scenes-channel-name {
+  color: #0b0b0b;
+  font-weight: 700;
+}
+
+.scenes-channel-button.link-member .scenes-channel-value {
+  color: #0b0b0b;
+  font-weight: 700;
+}
+
+/* Indicateur supplémentaire pour le groupe actuellement sélectionné */
+.scenes-channel-button.link-active {
+  border-width: 4px;
+  transform: scale(1.08);
+}
+
+/* Paramètre non linké */
+.scenes-channel-button.link-available {
+  border-style: solid;
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(60, 60, 60, 0.5);
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.scenes-channel-button.link-available .scenes-channel-name {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.scenes-channel-button.link-available .scenes-channel-value {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* En mode LINKS, neutraliser les couleurs de base des canaux (sauf ceux linkés) */
+.scenes-fixtures-matrix.links-mode .scenes-channel-button {
+  background: rgba(60, 60, 60, 0.5) !important;
+}
+
+.scenes-fixtures-matrix.links-mode .scenes-channel-button.link-member {
+  background: var(--link-color, #ff6b6b) !important;
+}
+
+/* Groupe fixture (label + boutons canaux) */
+.scenes-fixture-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.scenes-fixture-group.links-mode-fixture .scenes-fixture-label {
+  cursor: pointer;
+}
+
+.scenes-fixture-group.link-member .scenes-fixture-label {
+  background: rgba(102, 126, 234, 0.25);
+  color: #dfe6ff;
+}
+
+.scenes-fixture-group.link-active .scenes-fixture-label {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+
+.scenes-fixture-group.link-base .scenes-fixture-label::before {
+  content: '★';
+  display: inline-block;
+  margin-right: 4px;
+  color: #ffd166;
+  font-size: 10px;
+}
+
+/* Conteneur du label divisé */
+.scenes-fixture-label-container {
+  display: flex;
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  overflow: hidden;
+}
+
+/* Label de la fixture (barre fine au-dessus) - partie gauche */
+.scenes-fixture-label {
+  background: #2a2a2a;
+  color: #aaa;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  padding: 3px 6px;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Bouton colorpicker - partie droite */
+.scenes-fixture-colorpicker-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 3px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scenes-fixture-colorpicker-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.scenes-fixture-label.clickable {
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.scenes-fixture-label.clickable:hover {
+  background: #667eea;
+  color: #fff;
+}
+
+.scenes-fixture-label.links-mode-label:hover {
+  background: rgba(102, 126, 234, 0.2);
+  color: #f1f5ff;
+}
+
+.scenes-fixture-label.clickable.active {
+  background: #667eea;
+  color: #fff;
+}
+
+/* Conteneur des boutons canaux pour une fixture */
+.scenes-fixture-channels {
+  display: flex;
+  gap: 4px;
+}
+
+/* Bouton de canal (style similaire à la matrice DECKS & SETS) */
+.scenes-channel-button {
+  width: 60px;
+  height: 40px;
+  background: #333;
+  border: 1px solid #555;
+  border-radius: 0 0 6px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: #ccc;
+  cursor: pointer;
+  transition: all 0.1s ease;
+  user-select: none;
+}
+
+.scenes-channel-button:hover {
+  border-color: #667eea;
+  background: #444;
+}
+
+.scenes-channel-button.selected {
+  background: #667eea;
+  border-color: #667eea;
+  color: #fff;
+}
+
+.scenes-channel-name {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.scenes-channel-value {
+  font-size: 11px;
+  color: #aaa;
+}
+
+.scenes-channel-button.selected .scenes-channel-value {
+  color: #fff;
+}
+
+/* Highlight pour fixtures avec différents types */
+.scenes-fixture-group.type-rgb .scenes-fixture-label {
+  border-left: 3px solid #e74c3c;
+}
+
+.scenes-fixture-group.type-rgbw .scenes-fixture-label {
+  border-left: 3px solid #3498db;
+}
+
+.scenes-fixture-group.type-rgbaw .scenes-fixture-label {
+  border-left: 3px solid #9b59b6;
+}
+
+.scenes-fixture-group.type-dimmer .scenes-fixture-label {
+  border-left: 3px solid #f39c12;
+}
+
+.scenes-fixture-group.type-virtualDimmer .scenes-fixture-label {
+  border-left: 3px solid #2ecc71;
+}
+
+/* En mode LINKS, neutraliser les couleurs des labels de fixtures */
+.scenes-fixtures-matrix.links-mode .scenes-fixture-label {
+  background: rgba(60, 60, 60, 0.5) !important;
+  color: rgba(255, 255, 255, 0.5) !important;
+  border-left: none !important;
+}
+
+/* ========================================
+   MODE: SEQUENCES - ÉDITEUR INLINE
+   ======================================== */
+
+.scenes-sequence-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.scenes-sequence-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: #1a1a1a;
+  border-radius: 10px;
+  border-left: 4px solid #34d399;
+}
+
+.scenes-sequence-color {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  border: 2px solid #444;
+  flex-shrink: 0;
+}
+
+.scenes-sequence-info {
+  flex: 1;
+}
+
+.scenes-sequence-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #e0e0e0;
+  margin-bottom: 4px;
+}
+
+.scenes-sequence-meta {
+  font-size: 12px;
+  color: #888;
+}
+
+.scenes-sequence-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scenes-sequence-step {
+  padding: 12px 16px;
+  background: #1a1a1a;
+  border-radius: 8px;
+  border: 2px solid #333;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.scenes-sequence-step:hover {
+  border-color: #555;
+  background: #222;
+}
+
+.scenes-sequence-step-number {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #667eea;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.scenes-sequence-step-scene {
+  flex: 1;
+  font-size: 14px;
+  color: #e0e0e0;
+}
+
+.scenes-sequence-step-duration {
+  font-size: 12px;
+  color: #888;
+  padding: 4px 8px;
+  background: #0a0a0a;
+  border-radius: 4px;
+}
+
+/* Scrollbar personnalisée */
+.scenes-selector-content::-webkit-scrollbar,
+.scenes-editor-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scenes-selector-content::-webkit-scrollbar-track,
+.scenes-editor-content::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+
+.scenes-selector-content::-webkit-scrollbar-thumb,
+.scenes-editor-content::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 4px;
+}
+
+.scenes-selector-content::-webkit-scrollbar-thumb:hover,
+.scenes-editor-content::-webkit-scrollbar-thumb:hover {
+  background: #444;
+}
+
+/* ========================================
+   ÉDITEUR DE SÉQUENCES/STEPS
+   ======================================== */
+
+/* Menu déroulant de sélection de séquence */
+.sequence-selector-container {
+  padding: 12px;
+  border-bottom: 1px solid #333;
+}
+
+.sequence-selector {
+  width: 100%;
+  padding: 12px;
+  background: #1a1a1a;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sequence-selector:hover {
+  border-color: #667eea;
+  background: #222;
+}
+
+.sequence-selector:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Liste des steps */
+.sequence-steps-list {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.sequence-steps-empty {
+  padding: 24px;
+  text-align: center;
+  color: #666;
+  font-style: italic;
+}
+
+.sequence-step-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sequence-step-item:hover {
+  background: #222;
+  border-color: #444;
+}
+
+.sequence-step-item.active {
+  background: #222;
+  border-color: #667eea;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+}
+
+.sequence-step-item.dragging {
+  opacity: 0.5;
+}
+
+.sequence-step-item.drag-over {
+  border-color: #667eea;
+  background: #2a2a3a;
+}
+
+.sequence-step-number {
+  font-size: 12px;
+  font-weight: 700;
+  color: #667eea;
+  min-width: 60px;
+}
+
+.sequence-step-info {
+  flex: 1;
+  display: flex;
+  gap: 16px;
+  font-size: 11px;
+  color: #888;
+}
+
+.sequence-step-fade,
+.sequence-step-hold {
+  color: #aaa;
+}
+
+/* Boutons d'actions */
+.sequence-actions-container {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid #333;
+}
+
+.sequence-action-btn {
+  padding: 10px 16px;
+  background: #1a1a1a;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sequence-action-btn:hover:not(:disabled) {
+  background: #222;
+  border-color: #667eea;
+}
+
+.sequence-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sequence-action-btn-primary {
+  background: #667eea;
+  border-color: #667eea;
+  font-weight: 600;
+}
+
+.sequence-action-btn-primary:hover:not(:disabled) {
+  background: #7b8ef5;
+  border-color: #7b8ef5;
+}
+
+.sequence-action-btn-test {
+  background: #28a745;
+  border-color: #28a745;
+  font-weight: 600;
+}
+
+.sequence-action-btn-test:hover:not(:disabled) {
+  background: #34ce57;
+  border-color: #34ce57;
+}
+
+/* Panneau de métadonnées de step */
+.step-meta-panel {
+  padding: 16px;
+  background: #1a1a1a;
+  border-bottom: 1px solid #333;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.step-meta-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 120px;
+}
+
+.step-meta-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.step-meta-field input[type="number"] {
+  padding: 10px;
+  background: #0a0a0a;
+  border: 1px solid #333;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.step-meta-field input[type="number"]:hover {
+  border-color: #444;
+}
+
+.step-meta-field input[type="number"]:focus {
+  outline: none;
+  border-color: #667eea;
+  background: #111;
+}
+
+/* Ligne input + bouton ALL */
+.step-meta-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.step-meta-input-row input[type="number"] {
+  flex: 1;
+  min-width: 80px;
+}
+
+/* Bouton ALL */
+.step-meta-apply-all {
+  padding: 8px 10px;
+  background: #333;
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #aaa;
+  font-size: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.step-meta-apply-all:hover {
+  background: #9c27b0;
+  border-color: #9c27b0;
+  color: #fff;
+}
+
+.step-meta-apply-all:active {
+  transform: scale(0.95);
+}
+
+.step-meta-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.step-meta-actions button {
+  padding: 10px 16px;
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.step-meta-actions button:hover {
+  background: #2a2a2a;
+  border-color: #667eea;
+}
+
+.step-meta-copy-from-scene {
+  background: #2a4a3a !important;
+  border-color: #3a6a4a !important;
+}
+
+.step-meta-copy-from-scene:hover {
+  background: #3a6a4a !important;
+  border-color: #4a8a5a !important;
+}
+
+.step-meta-duplicate {
+  background: #3a3a4a !important;
+  border-color: #4a4a6a !important;
+}
+
+.step-meta-duplicate:hover {
+  background: #4a4a6a !important;
+  border-color: #667eea !important;
+}
+
+.step-meta-delete {
+  background: #4a2a2a !important;
+  border-color: #6a3a3a !important;
+}
+
+.step-meta-delete:hover {
+  background: #6a3a3a !important;
+  border-color: #ff4444 !important;
+}
+
+/* ========================================
+   PANNEAUX RÉDUCTIBLES (Collapsible Panels)
+   ======================================== */
+
+/* Left panel collapsible */
+.scenes-left-panel {
+  transition: width 0.3s ease;
+}
+
+.scenes-left-panel.collapsed {
+  width: 24px;
+  min-width: 24px;
+}
+
+.scenes-left-panel.collapsed .scenes-selector {
+  width: 24px;
+  min-width: 24px;
+}
+
+.scenes-left-panel.collapsed .scenes-selector-content {
+  display: none;
+}
+
+.scenes-left-panel.collapsed .scenes-selector-header {
+  padding: 4px;
+}
+
+.scenes-left-panel.collapsed .scenes-selector-header h3 {
+  display: none;
+}
+
+/* Bouton de réduction dans le header */
+.scenes-collapse-btn {
+  background: #2a2a2a;
+  border: none;
+  color: #888;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.scenes-collapse-btn:hover {
+  background: #333;
+  color: #fff;
+}
+
+.scenes-left-panel.collapsed .scenes-collapse-btn {
+  transform: rotate(180deg);
+}
+
+/* Ajuster le selector header pour le bouton */
+.scenes-selector-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 2px solid #222;
+  background: #1a1a1a;
+  flex-shrink: 0;
+}
+
+.scenes-selector-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+

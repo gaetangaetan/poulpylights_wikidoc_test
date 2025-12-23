@@ -1,0 +1,1053 @@
+/* Console DMX - Styles principaux */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overscroll-behavior: contain;
+  touch-action: manipulation; /* évite certains scrolls accidentels */
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: #0a0a0a;
+  color: #e0e0e0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Mode standalone (PWA plein écran) */
+body.standalone {
+  /* Ajustements pour le mode plein écran - safe areas pour iPhone X+ */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Barre principale unifiée */
+.main-bar {
+  background: #151515;
+  border-bottom: 2px solid #333;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+/* Titre application */
+.app-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #667eea;
+  white-space: nowrap;
+  padding-right: 8px;
+  border-right: 1px solid #333;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.app-title:hover {
+  color: #5568d3;
+  text-shadow: 0 0 8px rgba(102, 126, 234, 0.5);
+}
+
+/* Onglets inline */
+.tabs-inline {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.tabs-inline button {
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  color: #888;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 4px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.tabs-inline button:hover {
+  color: #fff;
+  background: #252525;
+}
+
+.tabs-inline button.active {
+  color: #fff;
+  background: #667eea;
+}
+
+/* Masquer les boutons DESK en mode EDIT */
+body.mode-edit #desk-1,
+body.mode-edit #desk-2 {
+  display: none;
+}
+
+/* Contrôles inline */
+.controls-inline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Navigation Channels inline */
+.channels-navigation-inline {
+  display: none;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.channels-navigation-inline span {
+  color: #888;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Boutons de configuration des channels (taille réduite) */
+.channels-navigation-inline .btn-sm {
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 36px;
+  background: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 4px;
+  color: #bbb;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.channels-navigation-inline .btn-sm:hover {
+  background: #3a3a3a;
+  border-color: #667eea;
+  color: #fff;
+}
+
+.channels-navigation-inline .btn-sm span {
+  color: inherit;
+  font-size: inherit;
+}
+
+/* Snapshots inline */
+.snapshots-inline {
+  display: flex;
+  gap: 2px;
+}
+
+.file-inline {
+  display: flex;
+  gap: 2px;
+  padding-left: 4px;
+}
+
+/* LED de connexion */
+.connection-led {
+  font-size: 16px;
+  color: #666;
+  margin-left: 8px;
+}
+
+.connection-led.connected {
+  color: #4caf50;
+}
+
+/* Bouton mode (LIVE/EDIT) */
+.mode-btn {
+  padding: 6px 16px;
+  border: 2px solid #667eea;
+  background: #667eea;
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mode-btn:hover {
+  background: #5568d3;
+  border-color: #5568d3;
+  box-shadow: 0 0 8px rgba(102, 126, 234, 0.5);
+}
+
+.mode-btn:active {
+  transform: scale(0.95);
+}
+
+/* Bouton switch desk (visible en mode LIVE) */
+.switch-desk-btn {
+  padding: 8px 14px;
+  border: 2px solid #444;
+  background: #2a2a2a;
+  color: #aaa;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.switch-desk-btn:hover {
+  background: #333;
+  border-color: #667eea;
+  color: #667eea;
+  box-shadow: 0 0 12px rgba(102, 126, 234, 0.3);
+}
+
+.switch-desk-btn:active {
+  transform: scale(0.95);
+}
+
+/* Boutons Links/VD */
+.btn-edit-mode {
+  padding: 8px 12px;
+  border: 1px solid #444;
+  background: #222;
+  color: #888;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  transition: all 0.2s;
+  white-space: nowrap;
+  width: 100%; /* Prendre toute la largeur dans la barre de config */
+  text-align: center;
+}
+
+.btn-edit-mode:hover {
+  background: #2a2a2a;
+  border-color: #555;
+  color: #fff;
+}
+
+.btn-edit-mode.active {
+  background: #ff2abf; /* fuschia */
+  border-color: #ff2abf;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(255, 42, 191, 0.4);
+}
+
+/* Contenu principal */
+.content {
+  flex: 1;
+  min-height: 0; /* Permet au flex child de scroller correctement */
+  padding: 20px;
+  overflow-y: auto;
+}
+
+/* En mode LIVE avec custom desk actif, supprimer le padding */
+body.mode-live .content.custom-desk-active {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Vues */
+.fixtures-view,
+.full-universe-view,
+.scenes-view {
+  display: none;
+}
+
+.fixtures-view.active,
+.full-universe-view.active,
+.scenes-view.active {
+  display: block;
+}
+
+/* Grid de fixtures - Layout en ligne continue */
+.fixtures-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+  align-items: flex-start; /* Empêcher l'étirement vertical des éléments */
+}
+
+/* En mode LIVE : réduire l'espace entre fixtures */
+body.mode-live .fixtures-grid {
+  gap: 3px;
+  margin-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  align-items: flex-start; /* Empêcher l'étirement vertical des éléments */
+}
+
+/* Groupes de fixtures */
+.fixture-group {
+  background: #222;
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 12px;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+}
+
+.fixture-group:hover {
+  border-color: #444;
+  background: #252525;
+}
+
+/* En mode LIVE : optimiser pour afficher deux rangées sur iPad horizontal */
+body.mode-live .fixture-group {
+  max-height: none;
+  padding: 3px;
+  flex-grow: 0;
+  flex-shrink: 0;
+}
+
+body.mode-live .fixture-group.single-channel {
+  max-height: none;
+  padding: 3px;
+  flex-grow: 0;
+  flex-shrink: 0;
+}
+
+/* Fixtures multicanales (RGB, RGBW, etc.) */
+.fixture-group.multi-channel {
+  flex: 1 1 auto;
+  min-width: 140px;
+  max-width: 180px;
+}
+
+/* Dimmers (1 canal) - Plus compacts */
+.fixture-group.single-channel {
+  flex: 0 1 auto;
+  min-width: 70px;
+  max-width: 90px;
+}
+
+/* Header de la fixture */
+.fixture-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #333;
+  gap: 6px;
+  position: relative;
+}
+
+/* En mode LIVE : réduire l'espacement du header */
+body.mode-live .fixture-header {
+  margin-bottom: 2px;
+  padding-bottom: 2px;
+}
+
+/* Bouton delete dans le header */
+.fixture-delete-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+}
+
+/* Quand le bouton delete est dans les contrôles d'édition, utiliser position normale */
+.fixture-edit-controls .fixture-delete-btn {
+  position: static;
+  margin: 0;
+}
+
+/* Masquer le bouton delete en mode LIVE */
+body.mode-live .fixture-delete-btn {
+  display: none;
+}
+
+.fixture-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.fixture-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: #667eea;
+  margin-bottom: 2px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.2;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  max-height: 2.4em; /* 2 lignes max */
+}
+
+.fixture-details {
+  font-size: 10px;
+  color: #666;
+  line-height: 1.3;
+}
+
+/* Contrôles d'édition en bas de la fixture */
+.fixture-edit-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #333;
+}
+
+.edit-controls-row {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+
+.edit-controls-row.edit-controls-bottom {
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.btn-icon {
+  background: transparent;
+  border: 1px solid #333;
+  color: #666;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  font-size: 11px;
+}
+
+.btn-icon:hover {
+  background: #2a2a2a;
+  color: #fff;
+  border-color: #444;
+}
+
+.btn-icon.delete:hover {
+  background: #ff5252;
+  border-color: #ff5252;
+  color: #fff;
+}
+
+/* Boutons */
+.btn {
+  padding: 10px 20px;
+  border: 1px solid #444;
+  background: #222;
+  color: #e0e0e0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.btn:hover {
+  background: #2a2a2a;
+  border-color: #555;
+}
+
+.btn-primary {
+  background: #667eea;
+  border-color: #667eea;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #5568d3;
+}
+
+.add-fixture {
+  margin: 30px auto 20px;
+  display: block;
+  flex-basis: 100%;
+  width: 100%;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-top: 20px;
+  padding: 15px;
+  background: #1a1a1a;
+  border-radius: 8px;
+}
+
+.pagination span {
+  color: #888;
+  font-size: 14px;
+}
+
+/* Messages */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.empty-state h3 {
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+/* Mode EDIT : masquer contrôles en mode EDIT (pas encore utilisé) */
+body:not(.mode-live) .controls-inline {
+  display: flex;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .main-bar {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+  
+  .app-title {
+    font-size: 12px;
+  }
+  
+  .tabs-inline button {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+  
+  .controls-inline {
+    gap: 4px;
+  }
+}
+
+/* Section Scènes dans la vue Fixtures */
+.scenes-section {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 2px solid #333;
+}
+
+.section-title {
+  color: #667eea;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  padding-left: 4px;
+}
+
+/* Boutons snapshots dans main-bar */
+.snapshot-save-btn,
+.snapshot-load-btn {
+  width: 24px;
+  height: 24px;
+  border: 2px solid;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  transition: all 0.2s;
+  background: #1a1a1a;
+}
+
+.snapshot-save-btn {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.snapshot-save-btn:hover {
+  background: #dc2626;
+  color: #fff;
+  box-shadow: 0 0 6px rgba(220, 38, 38, 0.5);
+}
+
+.snapshot-load-btn {
+  border-color: #10b981;
+  color: #10b981;
+}
+
+.snapshot-load-btn:hover {
+  background: #10b981;
+  color: #fff;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
+}
+
+.snapshot-save-btn:active,
+.snapshot-load-btn:active {
+  transform: scale(0.9);
+}
+
+.snapshot-file-btn {
+  width: 32px;
+  height: 24px;
+  border: 2px solid #667eea;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+  background: #1a1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.snapshot-file-btn:hover {
+  background: #667eea;
+  box-shadow: 0 0 6px rgba(102, 126, 234, 0.5);
+}
+
+.snapshot-file-btn:active {
+  transform: scale(0.9);
+}
+
+/* Boutons PUSH et SYNC */
+.sync-inline {
+  display: flex;
+  gap: 4px;
+  padding-left: 4px;
+}
+
+.sync-btn {
+  height: 24px;
+  padding: 0 10px;
+  border: 2px solid #ccc;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  transition: all 0.2s;
+  background: white;
+  color: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.sync-btn:hover {
+  background: #f0f0f0;
+  border-color: #999;
+  box-shadow: 0 0 6px rgba(150, 150, 150, 0.3);
+}
+
+.sync-btn:active {
+  transform: scale(0.95);
+}
+
+/* Mode LIVE : masquer les contrôles d'édition */
+body.mode-live .fixture-edit-controls {
+  display: none;
+}
+
+/* Mode LIVE : masquer les éléments d'édition pour maximiser l'espace */
+body.mode-live .add-fixture,
+body.mode-live .add-scene-button,
+body.mode-live .controls-inline,
+body.mode-live .fixture-details {
+  display: none !important;
+}
+
+/* Bouton rond pour afficher les contrôles LIVE */
+.live-control-toggle {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #667eea;
+  border: none;
+  cursor: pointer;
+  z-index: 1000;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+}
+
+.live-control-toggle:hover {
+  background: #5568d3;
+  box-shadow: 0 2px 12px rgba(102, 126, 234, 0.6);
+  transform: scale(1.1);
+}
+
+.live-control-toggle:active {
+  transform: scale(0.95);
+}
+
+/* Bouton rond rose pour le mode Arrange */
+.arrange-mode-toggle {
+  position: fixed;
+  top: 40px;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #e91e63;
+  border: none;
+  cursor: pointer;
+  z-index: 1000;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(233, 30, 99, 0.4);
+}
+
+.arrange-mode-toggle:hover {
+  background: #c2185b;
+  box-shadow: 0 2px 12px rgba(233, 30, 99, 0.6);
+  transform: scale(1.1);
+}
+
+.arrange-mode-toggle:active {
+  transform: scale(0.95);
+}
+
+.arrange-mode-toggle.active {
+  background: #ff4081;
+  box-shadow: 0 0 16px rgba(255, 64, 129, 0.8);
+  animation: pulse-arrange 1.5s infinite;
+}
+
+@keyframes pulse-arrange {
+  0%, 100% { box-shadow: 0 0 16px rgba(255, 64, 129, 0.8); }
+  50% { box-shadow: 0 0 24px rgba(255, 64, 129, 1); }
+}
+
+/* Bouton rond blanc pour le MIDI Learn */
+.midi-learn-toggle {
+  position: fixed;
+  top: 70px;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: none;
+  cursor: pointer;
+  z-index: 1000;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(255, 255, 255, 0.3);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.midi-learn-toggle:hover {
+  background: #f0f0f0;
+  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.5);
+  transform: scale(1.1);
+}
+
+.midi-learn-toggle:active {
+  transform: scale(0.95);
+}
+
+.midi-learn-toggle.active {
+  background: #4caf50;
+  color: #fff;
+  box-shadow: 0 0 16px rgba(76, 175, 80, 0.8);
+  animation: pulse-midi-learn 1.5s infinite;
+}
+
+@keyframes pulse-midi-learn {
+  0%, 100% { box-shadow: 0 0 16px rgba(76, 175, 80, 0.8); }
+  50% { box-shadow: 0 0 24px rgba(76, 175, 80, 1); }
+}
+
+/* Bouton rond orange pour le 2D Monitor */
+.monitor2d-toggle {
+  position: fixed;
+  top: 100px;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ff9800;
+  border: none;
+  cursor: pointer;
+  z-index: 1000;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(255, 152, 0, 0.4);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.monitor2d-toggle:hover {
+  background: #fb8c00;
+  box-shadow: 0 2px 12px rgba(255, 152, 0, 0.6);
+  transform: scale(1.1);
+}
+
+.monitor2d-toggle:active {
+  transform: scale(0.95);
+}
+
+.monitor2d-toggle.active {
+  background: #ffa726;
+  box-shadow: 0 0 16px rgba(255, 152, 0, 0.8);
+  animation: pulse-monitor2d 1.5s infinite;
+}
+
+@keyframes pulse-monitor2d {
+  0%, 100% { box-shadow: 0 0 16px rgba(255, 152, 0, 0.8); }
+  50% { box-shadow: 0 0 24px rgba(255, 152, 0, 1); }
+}
+
+/* Mode Arrange - éléments draggables */
+body.arrange-mode-active .fixture-group,
+body.arrange-mode-active .scene-button,
+body.arrange-mode-active .sequence-button,
+body.arrange-mode-active .set-button {
+  cursor: grab;
+  border: 2px dashed #e91e63 !important;
+  transition: all 0.2s;
+}
+
+body.arrange-mode-active .fixture-group:hover,
+body.arrange-mode-active .scene-button:hover,
+body.arrange-mode-active .sequence-button:hover,
+body.arrange-mode-active .set-button:hover {
+  border-color: #ff4081 !important;
+  box-shadow: 0 0 12px rgba(233, 30, 99, 0.5);
+}
+
+body.arrange-mode-active .fixture-group.dragging,
+body.arrange-mode-active .scene-button.dragging,
+body.arrange-mode-active .sequence-button.dragging,
+body.arrange-mode-active .set-button.dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+}
+
+body.arrange-mode-active .fixture-group.drag-over,
+body.arrange-mode-active .scene-button.drag-over,
+body.arrange-mode-active .sequence-button.drag-over,
+body.arrange-mode-active .set-button.drag-over {
+  border-color: #4caf50 !important;
+  box-shadow: 0 0 16px rgba(76, 175, 80, 0.7);
+}
+
+/* Désactiver les interactions en mode Arrange */
+body.arrange-mode-active .fader-track-container,
+body.arrange-mode-active .fader-thumb,
+body.arrange-mode-active .scene-button .scene-content,
+body.arrange-mode-active .color-picker-trigger {
+  pointer-events: none !important;
+}
+
+/* Indicateur visuel du mode Arrange */
+body.arrange-mode-active::after {
+  content: "MODE ARRANGEMENT";
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #e91e63, #ff4081);
+  color: white;
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: bold;
+  z-index: 10000;
+  box-shadow: 0 4px 16px rgba(233, 30, 99, 0.5);
+  animation: slide-up 0.3s ease-out;
+}
+
+@keyframes slide-up {
+  from { transform: translateX(-50%) translateY(20px); opacity: 0; }
+  to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+/* Panel des contrôles LIVE */
+.live-controls-panel {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+/* Uniformiser les dimensions et le style de tous les boutons dans le panel LIVE */
+.live-controls-panel .mode-btn,
+.live-controls-panel .live-desk-btn {
+  width: 100px;
+  height: 35px;
+  padding: 0;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  border: 2px solid #444;
+  background: #2a2a2a;
+  color: #aaa;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.live-controls-panel .mode-btn:hover,
+.live-controls-panel .live-desk-btn:hover {
+  border-color: #667eea;
+  color: #667eea;
+  box-shadow: 0 0 12px rgba(102, 126, 234, 0.3);
+}
+
+.live-controls-panel .mode-btn:active,
+.live-controls-panel .live-desk-btn:active {
+  transform: scale(0.95);
+}
+
+.live-controls-panel .mode-btn.active,
+.live-controls-panel .live-desk-btn.active {
+  background: #667eea;
+  border-color: #667eea;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(102, 126, 234, 0.5);
+}
+
+/* En mode LIVE, masquer la barre principale classique sauf éléments essentiels */
+body.mode-live .main-bar {
+  display: none;
+}
+
+/* En mode EDIT, garder le bouton mode visible */
+body.mode-edit .mode-btn {
+  display: inline-block;
+}
+
+/* Édition inline du nom de fixture */
+.fixture-name input {
+  background: #2a2a2a;
+  border: 1px solid #667eea;
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  width: 100%;
+  outline: none;
+}
+
+/* ========================================
+   MIDI LEARN
+   ======================================== */
+
+/* Badge MIDI sur les contrôles */
+.midi-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: #9b59b6;
+  color: white;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 100;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Style du bouton MIDI LEARN actif */
+#btn-midi-learn.active {
+  background: #9b59b6;
+  color: white;
+  box-shadow: 0 0 12px rgba(155, 89, 182, 0.6);
+}
+
+/* Surbrillance des contrôles en mode MIDI Learn */
+body.midi-learn-active .fader {
+  position: relative;
+  cursor: pointer;
+  outline: 2px dashed #9b59b6;
+  outline-offset: 2px;
+  transition: outline 0.2s;
+}
+
+body.midi-learn-active .scene-button {
+  position: relative;
+  cursor: pointer;
+  outline: 2px dashed #9b59b6;
+  outline-offset: 2px;
+  transition: outline 0.2s;
+}
+
+body.midi-learn-active .fader:hover,
+body.midi-learn-active .scene-button:hover {
+  outline-color: #8e44ad;
+  outline-width: 3px;
+}
+
+/* Boutons D1/D2 pour filtrage par desk */
+.desk-toggle-btn {
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid #444;
+  border-radius: 4px;
+  background: #222;
+  color: #888;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.desk-toggle-btn:hover {
+  background: #2a2a2a;
+  border-color: #555;
+}
+
+.desk-toggle-btn.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-color: #667eea;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+/* Conteneur pour les boutons D1/D2 des scènes */
+.scene-desk-controls {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.2);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+

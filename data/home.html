@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PoulpyLights Control</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 50px;
+      color: white;
+    }
+    
+    .header h1 {
+      font-size: 3rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .header p {
+      font-size: 1.2rem;
+      opacity: 0.9;
+    }
+    
+    .cards-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      max-width: 800px;
+      width: 100%;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    }
+    
+    .card-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+    }
+    
+    .card-title {
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #333;
+    }
+    
+    .card-description {
+      font-size: 1rem;
+      color: #666;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    
+    .card-button {
+      display: inline-block;
+      padding: 12px 30px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 25px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: opacity 0.3s ease;
+    }
+    
+    .card-button:hover {
+      opacity: 0.9;
+    }
+    
+    .card.ledtubes {
+      border-top: 5px solid #667eea;
+    }
+    
+    .card.console {
+      border-top: 5px solid #764ba2;
+    }
+    
+    .footer {
+      margin-top: 50px;
+      text-align: center;
+      color: white;
+      opacity: 0.8;
+      font-size: 0.9rem;
+    }
+    
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .cards-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🎨 PoulpyLights Control</h1>
+    <p>Système de contrôle d'éclairage DMX/ESP-NOW</p>
+  </div>
+  
+  <div class="cards-container">
+    <a href="/ledtubes" class="card ledtubes">
+      <div class="card-icon">🎭</div>
+      <div class="card-title">LED Tubes</div>
+      <div class="card-description">
+        Contrôle des rubans LED via ESP-NOW<br>
+        Gestion par groupes (0-9)<br>
+        Modes Single, Group, FX
+      </div>
+      <div class="card-button">Accéder</div>
+    </a>
+    
+    <a href="/dmx-console" class="card console">
+      <div class="card-icon">🎛️</div>
+      <div class="card-title">Console DMX</div>
+      <div class="card-description">
+        Console d'éclairage avancée<br>
+        Fixtures, Scènes, Full Universe<br>
+        512 canaux DMX + WebSocket temps réel
+      </div>
+      <div class="card-button">Accéder</div>
+    </a>
+  </div>
+  
+  <div class="footer">
+    <p>PoulpyLights v43 | ESP32-S3</p>
+  </div>
+  
+  <script>
+    // Rediriger vers l'IP pour la console DMX si on est sur mDNS
+    document.addEventListener('DOMContentLoaded', async () => {
+      const consoleLink = document.querySelector('a.card.console');
+      const isMDNS = window.location.hostname.endsWith('.local');
+      
+      if (isMDNS && consoleLink) {
+        try {
+          const response = await fetch('/api/network-info');
+          const data = await response.json();
+          if (data.ip) {
+            consoleLink.href = `http://${data.ip}/dmx-console`;
+          }
+        } catch (e) {
+          console.warn('Impossible de récupérer l\'IP', e);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+
